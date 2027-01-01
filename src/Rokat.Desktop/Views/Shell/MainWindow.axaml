@@ -571,7 +571,7 @@
                         </StackPanel>
                       </DataTemplate>
                       <DataTemplate DataType="voice:VoiceChannelItem" x:DataType="voice:VoiceChannelItem">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,2,0,8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,2">
                           <Button Tag="ChannelTarget" Classes="quiet navigationItem voiceRoom"
                                   Classes.current="{Binding IsWorkspaceSelected}" Classes.joining="{Binding IsJoining}"
                                   Classes.connected="{Binding IsConnected}"
@@ -608,7 +608,7 @@
                         </Grid>
                       </DataTemplate>
                       <DataTemplate DataType="voice:VoiceChannelMemberItem" x:DataType="voice:VoiceChannelMemberItem">
-                        <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="4" MinHeight="32" Margin="16,0,0,4"
+                        <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="4" MinHeight="32" Margin="16,0,0,2"
                               SizeChanged="OnVoiceMemberLayoutChanged">
                           <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" MinHeight="32" />
