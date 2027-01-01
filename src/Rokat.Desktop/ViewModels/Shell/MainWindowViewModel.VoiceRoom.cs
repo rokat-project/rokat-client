@@ -86,5 +86,6 @@ public sealed partial class MainWindowViewModel
         LeaveAdministration();
         CurrentPage = WorkspacePage.Main;
         ShowChannelWorkspace(null);
+        Voice?.Video?.MinimizeExpandedViewer();
     }
 }

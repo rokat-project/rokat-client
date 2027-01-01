@@ -111,6 +111,12 @@ public sealed partial class VideoViewModel
 
     public TextValue ViewerCloseLabel => TextValue.Resource(IsViewerEnded ? "UiClose" : "VideoStopWatching");
 
+    /// <summary>Reveals the conversation even when the expanded viewer shows an end-of-stream notice.</summary>
+    internal void MinimizeExpandedViewer()
+    {
+        if (IsViewerExpanded) MinimizeViewer();
+    }
+
     [RelayCommand(CanExecute = nameof(IsWatchingSelectedStream))]
     private void MinimizeViewer()
     {
