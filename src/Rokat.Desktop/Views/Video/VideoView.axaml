@@ -43,7 +43,6 @@
                   <LucideIcon Kind="Video" Size="16" IsVisible="{Binding IsCamera}" />
                   <TextBlock Text="{loc:Text {Binding DisplayName}}" MaxWidth="160" TextTrimming="CharacterEllipsis"
                              FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
-                  <LucideIcon Kind="Check" Size="14" IsVisible="{Binding IsSelected}" />
                 </StackPanel>
               </Button>
             </DataTemplate>
