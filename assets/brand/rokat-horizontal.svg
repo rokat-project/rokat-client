@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1048" height="248" viewBox="0 0 1048 248" role="img"
+     aria-labelledby="title desc">
+    <title id="title">Rokat — основной горизонтальный логотип</title>
+    <desc id="desc">Знак и надпись выровнены по центру основной высоты букв. Прозрачный фон.</desc>
+    <defs>
+        <linearGradient id="mark-accent" x1="0" y1="196" x2="287" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#B259FF"/>
+            <stop offset=".48" stop-color="#7B61FF"/>
+            <stop offset="1" stop-color="#5CC2FF"/>
+        </linearGradient>
+        <linearGradient id="letter-accent" x1="0" y1="1" x2="1" y2="0">
+            <stop stop-color="#B259FF"/>
+            <stop offset=".48" stop-color="#7B61FF"/>
+            <stop offset="1" stop-color="#5CC2FF"/>
+        </linearGradient>
+    </defs>
+    <g transform="translate(32 26)" fill="url(#mark-accent)">
+        <path d="M28 0H235L287 57L203 122L263 187H187L126 121L212 52H76Z"/>
+        <path d="M64 76H157L0 196Z"/>
+    </g>
+    <g transform="translate(379 71.5)">
+        <g fill="#E8ECF5">
+            <path
+                d="M15.7219 0L131.9519 0L161.1497 32.0053L113.984 68.5027L147.6738 105L105 105L70.7487 67.9412L119.0374 29.1979L42.6738 29.1979ZM35.9358 42.6738L88.1551 42.6738L0 110.0535Z"/>
+            <path fill-rule="evenodd"
+                  d="M211.5 0L285.5 0L296.7 16L274.8 89L254 105L180 105L168.8 89L190.7 16ZM211.4649 30.3062L196.2567 81L245.8371 81L254.0351 74.6938L269.2433 24L219.6629 24Z"/>
+            <path
+                d="M325.9716 0L294.4716 105L319.5284 105L351.0284 0ZM329.6343 61.7118L412.2105 0L373.7895 0L315.8657 43.2882ZM313.6655 59.5513L348.9423 105L378.0577 105L331.8345 45.4487Z"/>
+            <path
+                d="M417.5863 105L493.9373 1.823L491.777 0L466.6737 0L388.9737 105ZM475.903 0L490.603 105L514.837 105L501.257 8L491.777 0Z"/>
+            <path fill="url(#letter-accent)" d="M473.7771 42.5154L481.405 97L433.4585 97Z"/>
+            <path d="M534.5 0H632.5L635.3 4L629.3 24H594.8284L570.5284 105H545.4716L569.7716 24H527.3Z"/>
+        </g>
+    </g>
+</svg>

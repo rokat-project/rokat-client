@@ -1,0 +1,212 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:views="using:Rokat.Desktop.Views.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.ConnectionLinksView"
+             x:DataType="administration:ConnectionLinksViewModel"
+             Container.Name="connectionLinksView" Container.Sizing="Width"
+             IsVisible="{Binding CanManageConnectionLinks}">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="StackPanel.linkLifetimeField">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Button.linkCreateAction">
+      <Setter Property="Grid.Column" Value="2" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="Grid.linkListRow > WrapPanel.linkRowActions">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Grid.Row" Value="0" />
+    </Style>
+    <ContainerQuery Name="connectionLinksView" Query="max-width:620">
+      <Style Selector="Grid.linkCreationFields">
+        <Setter Property="RowSpacing" Value="{DynamicResource RokatSettingsItemSpacing}" />
+      </Style>
+      <Style Selector="StackPanel.linkNameField">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="StackPanel.linkLifetimeField">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Button.linkCreateAction">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="2" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+      <Style Selector="Grid.linkListRow > WrapPanel.linkRowActions">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <StackPanel Classes="settingsPage settingsBlocks">
+    <StackPanel Classes="settingsField">
+      <TextBlock Text="{loc:Text AdminConnectingTitle}" Classes="sectionTitle" />
+      <Border Classes="settingsCard">
+        <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+          <Grid Classes="adminRowTitle settingsLabel" ColumnDefinitions="Auto,*">
+            <LucideIcon Kind="Link2" Classes="settingsIcon" />
+            <StackPanel Grid.Column="1" Classes="settingsDescription">
+              <TextBlock Text="{loc:Text AdminParticipantsGeneralLink}" Classes="settingsTitle" />
+              <TextBlock Text="{loc:Text {Binding $parent[views:AdministrationView].((administration:AdministrationViewModel)DataContext).PublicLinkHelp}}" Classes="settingsHelp" />
+            </StackPanel>
+          </Grid>
+          <Button Classes="adminRowAction accent" Command="{Binding CopyPublicConnectionLinkCommand}"
+                  VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="Copy" Size="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text UiCopyLink}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+    </StackPanel>
+    <StackPanel Classes="settingsField">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+        <TextBlock Text="{loc:Text TrackedLinksTitle}" Classes="sectionTitle" VerticalAlignment="Center" />
+        <ui:HelpIndicator x:Name="TrackedLinksInfo" Grid.Column="1" Width="28" Height="28"
+                          AutomationProperties.Name="{loc:Text TrackedLinksHelp}">
+          <LucideIcon Kind="Info" Size="16" />
+          <ToolTip.Tip>
+            <TextBlock Text="{loc:Text TrackedLinksHelp}" TextWrapping="Wrap" MaxWidth="320" />
+          </ToolTip.Tip>
+        </ui:HelpIndicator>
+        <Button x:Name="NewLinkButton" Grid.Column="2" Command="{Binding OpenTrackedLinkFormCommand}"
+                IsEnabled="{Binding CanEdit}" IsVisible="{Binding ShowNewLinkIcon}" AutomationProperties.Name="{loc:Text TrackedLinkNewTitle}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <LucideIcon Kind="Plus" Size="16" VerticalAlignment="Center" IsVisible="{Binding ShowNewLinkIcon}" />
+            <TextBlock Text="{loc:Text TrackedLinkNewTitle}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+        <settings:SettingsReveal IsExpanded="{Binding IsTrackedLinkFormOpen}" IsEnabled="{Binding CanEdit}">
+        <Border Classes="settingsCard">
+          <StackPanel Classes="settingsField">
+              <Grid Classes="linkCreationFields" ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto,Auto"
+                  ColumnSpacing="{DynamicResource RokatSettingsFieldSpacing}">
+              <StackPanel Classes="linkNameField settingsField">
+                <TextBlock Text="{loc:Text TrackedLinkName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBox Text="{Binding ConnectionLinkName}" MaxLength="80"
+                         PlaceholderText="{loc:Text TrackedLinkNameHint}" />
+              </StackPanel>
+              <StackPanel Classes="linkLifetimeField settingsField">
+                <TextBlock Text="{loc:Text TrackedLinkLifetime}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <ComboBox ItemsSource="{Binding ConnectionLinkLifetimeOptions}"
+                          SelectedItem="{Binding SelectedConnectionLinkLifetime}" HorizontalAlignment="Stretch">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="local1:AdministrationFilterOption">
+                      <TextBlock Text="{loc:Text {Binding Name}}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+            <settings:SettingsReveal IsExpanded="{Binding IsConnectionLinkCustomLifetime}">
+              <StackPanel Classes="settingsField">
+                <TextBlock Text="{loc:Text TrackedLinkCustomLifetimeHours}" Classes="settingsTitle" />
+                <settings:DraftNumberInput Value="{Binding ConnectionLinkLifetimeHours, Mode=TwoWay}"
+                                           Width="200" HorizontalAlignment="Left" />
+                <TextBlock Text="{loc:Text TrackedLinkCustomLifetimeHint}"
+                           Classes.settingsHelp="{Binding HasConnectionLinkExpiryPreview}"
+                           Classes.errorMessage="{Binding !HasConnectionLinkExpiryPreview}" />
+              </StackPanel>
+            </settings:SettingsReveal>
+              <WrapPanel>
+                <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelTrackedLinkFormCommand}"
+                        Margin="0,0,8,4" />
+                <Button Classes="accent" Command="{Binding CreateTrackedLinkCommand}"
+                        Content="{loc:Text TrackedLinkCreateAction}" Margin="0,0,0,4" />
+              </WrapPanel>
+          </StackPanel>
+        </Border>
+      </settings:SettingsReveal>
+      <Border Classes="settingsCard">
+        <StackPanel>
+          <StackPanel IsVisible="{Binding !ConnectionLinks.Count}">
+            <Border IsVisible="{Binding !IsBusy}">
+              <StackPanel Classes="settingsDescription">
+                <TextBlock Text="{loc:Text TrackedLinksEmptyTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Text TrackedLinksEmptyHint}" Classes="settingsHelp" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <ItemsControl Classes="adminTable" ItemsSource="{Binding ConnectionLinks}" loading:LoadingState.IsLoading="{Binding IsBusy}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local1:AdministrationConnectionLinkItem">
+                <Border Classes="adminTableRow">
+                  <StackPanel Classes="settingsField">
+                    <Grid Classes="adminFlexibleRow linkListRow" ColumnDefinitions="*,Auto"
+                          RowDefinitions="Auto,Auto">
+                      <Grid Classes="adminRowTitle" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <LucideIcon Kind="Link2" Classes="settingsIcon" />
+                        <StackPanel Grid.Column="1" Classes="settingsDescription">
+                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="{Binding Source.Name}" Classes="settingsTitle" TextWrapping="Wrap" />
+                            <Border Grid.Column="1" Classes="adminWorkspaceBadge">
+                              <TextBlock Text="{loc:Text {Binding StateText}}" Classes="settingsHelp"
+                                         VerticalAlignment="Center" />
+                            </Border>
+                          </Grid>
+                          <TextBlock Text="{loc:Text {Binding MetaText}}" Classes="settingsHelp" />
+                        </StackPanel>
+                      </Grid>
+                      <WrapPanel Classes="adminRowActions settingsActions linkRowActions" VerticalAlignment="Center">
+                        <Button Classes="iconButton quiet"
+                                Command="{Binding $parent[UserControl].((administration:ConnectionLinksViewModel)DataContext).CopyTrackedLinkCommand}"
+                                CommandParameter="{Binding}"
+                                ToolTip.Tip="{loc:Text UiCopyLink}">
+                          <LucideIcon Kind="Copy" Size="16" />
+                        </Button>
+                        <Button Classes="quiet" Foreground="{DynamicResource RokatDangerBrush}" Content="{loc:Text TrackedLinkRevoke}"
+                                IsVisible="{Binding CanRevoke}"
+                                Command="{Binding $parent[UserControl].((administration:ConnectionLinksViewModel)DataContext).RevokeTrackedLinkCommand}"
+                                CommandParameter="{Binding}" />
+                      </WrapPanel>
+                    </Grid>
+                    <Border Classes="adminConfirmation" Classes.expanded="True" IsVisible="{Binding IsRevocationPending}">
+                      <StackPanel Classes="settingsField"
+                                  IsEnabled="{Binding $parent[UserControl].((administration:ConnectionLinksViewModel)DataContext).CanEdit}">
+                        <TextBlock Text="{loc:Text TrackedLinkRevokeTitle}" Classes="settingsTitle" />
+                        <TextBlock
+                            Text="{loc:Text {Binding $parent[UserControl].((administration:ConnectionLinksViewModel)DataContext).TrackedLinkRevocationDescription}}"
+                            Classes="settingsHelp" />
+                        <WrapPanel Classes="settingsActions">
+                          <Button Classes="danger" Content="{loc:Text TrackedLinkRevoke}"
+                                  Command="{Binding $parent[UserControl].((administration:ConnectionLinksViewModel)DataContext).ConfirmTrackedLinkRevocationCommand}" />
+                          <Button Classes="quiet" Content="{loc:Text Cancel}"
+                                  Command="{Binding $parent[UserControl].((administration:ConnectionLinksViewModel)DataContext).CancelTrackedLinkRevocationCommand}" />
+                        </WrapPanel>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <WrapPanel HorizontalAlignment="Right" Classes="settingsActions" IsVisible="{Binding ShowConnectionLinksPagination}">
+        <Button Classes="iconButton quiet" Command="{Binding PreviousLinksCommand}"
+                ToolTip.Tip="{loc:Text UiBack}">
+          <LucideIcon Kind="ChevronLeft" Size="18" />
+        </Button>
+        <TextBlock Text="{loc:Text {Binding ConnectionLinksPageText}}" Classes="settingsHelp"
+                   VerticalAlignment="Center" />
+        <Button Classes="iconButton quiet" Command="{Binding NextLinksCommand}"
+                ToolTip.Tip="{loc:Text UiNext}">
+          <LucideIcon Kind="ChevronRight" Size="18" />
+        </Button>
+      </WrapPanel>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

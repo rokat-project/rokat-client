@@ -1,0 +1,48 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:measurements="clr-namespace:Rokat.Desktop.Controls.Measurements">
+  <ControlTheme x:Key="RokatSliderTrackButton" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template"><ControlTemplate><Border Background="Transparent" /></ControlTemplate></Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="RokatSliderThumb" TargetType="Thumb">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Background" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="Template">
+      <ControlTemplate><Grid Background="Transparent"><Border Width="2" Height="16" Background="{TemplateBinding Background}" VerticalAlignment="Center" HorizontalAlignment="Center" /></Grid></ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="RokatSegmentedSlider" TargetType="Slider">
+    <Setter Property="Background" Value="{DynamicResource RokatTrackBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentBrush}" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DataValidationErrors>
+          <Border x:Name="FocusFrame" BorderThickness="2" BorderBrush="Transparent" CornerRadius="{DynamicResource ControlCornerRadius}">
+            <Grid Background="Transparent" MinHeight="28" Margin="{TemplateBinding Padding}">
+              <measurements:SegmentedTrack x:Name="Rail" Height="{DynamicResource RokatMeterTrackHeight}" Margin="6,0" VerticalAlignment="Center"
+                                    Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}"
+                                    IsDirectionReversed="{TemplateBinding IsDirectionReversed}" IsHitTestVisible="False"
+                                    ActiveBrush="{TemplateBinding Foreground}" InactiveBrush="{TemplateBinding Background}"
+                                    SegmentWidth="{DynamicResource RokatMeterSegmentWidth}" SegmentGap="{DynamicResource RokatMeterSegmentGap}" />
+              <Track x:Name="PART_Track" Orientation="Horizontal" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                     Value="{TemplateBinding Value, Mode=TwoWay}" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                <Track.DecreaseButton><RepeatButton x:Name="PART_DecreaseButton" Theme="{StaticResource RokatSliderTrackButton}" /></Track.DecreaseButton>
+                <Track.IncreaseButton><RepeatButton x:Name="PART_IncreaseButton" Theme="{StaticResource RokatSliderTrackButton}" /></Track.IncreaseButton>
+                <Track.Thumb><Thumb x:Name="ValueMarker" Theme="{StaticResource RokatSliderThumb}" /></Track.Thumb>
+              </Track>
+            </Grid>
+          </Border>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:focus-visible /template/ Border#FocusFrame"><Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" /></Style>
+    <Style Selector="^:pointerover:not(:disabled) /template/ Thumb#ValueMarker"><Setter Property="Background" Value="{DynamicResource RokatAccentTextBrush}" /></Style>
+    <Style Selector="^:disabled /template/ measurements|SegmentedTrack#Rail"><Setter Property="ActiveBrush" Value="{DynamicResource RokatDisabledBrush}" /></Style>
+    <Style Selector="^:disabled /template/ Thumb#ValueMarker"><Setter Property="Background" Value="{DynamicResource RokatDisabledBrush}" /></Style>
+  </ControlTheme>
+</ResourceDictionary>

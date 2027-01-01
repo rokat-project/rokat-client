@@ -1,0 +1,271 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:contracts="using:Rokat.Contracts.Security"
+             xmlns:administration="using:Rokat.Desktop.ViewModels.Administration"
+             xmlns:loading="using:Rokat.Desktop.Controls.Loading"
+             xmlns:models="using:Rokat.Desktop.Models.Administration"
+             xmlns:brushes="using:Rokat.Desktop.Converters"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:views="using:Rokat.Desktop.Views.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationRolesView" x:Name="RoleRoot"
+             x:DataType="administration:AdministrationViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="Grid.roleWorkspace.wide">
+      <Setter Property="ColumnSpacing" Value="24" />
+    </Style>
+    <Style Selector="Grid.roleWorkspace.wide Border.roleDirectory">
+      <Setter Property="Padding" Value="0,0,24,0" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    </Style>
+    <Style Selector="Border.adminRoleRow">
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="Border.adminRoleRow:pointerover">
+      <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    </Style>
+    <Style Selector="Border.adminRoleRow.selected">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    </Style>
+    <Style Selector="Button.roleOpen">
+      <Setter Property="Padding" Value="4,6,8,6" />
+      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.roleOpen:pointerover:not(:pressed) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    </Style>
+    <Style Selector="Button.roleOpen:pointerover:not(:pressed):not(:focus-visible) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    </Style>
+    <Style Selector="Grid.roleWorkspace">
+      <Setter Property="Margin" Value="32,24,32,0" />
+    </Style>
+    <Style Selector="TextBox.roleFilter">
+      <Setter Property="Width" Value="168" />
+    </Style>
+    <Style Selector=":is(UserControl).narrowSettings Grid.roleWorkspace">
+      <Setter Property="Margin" Value="24,24,24,0" />
+    </Style>
+    <Style Selector=":is(UserControl).compactRoleFilter TextBox.roleFilter">
+      <Setter Property="Width" Value="126" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid IsEnabled="{Binding CanEdit}">
+    <Grid x:Name="RoleWorkspaceGrid" ColumnDefinitions="*,0"
+          Classes="roleWorkspace adminContentColumn" Classes.wide="{Binding #RoleRoot.IsWideLayout}">
+      <Border Classes="roleDirectory">
+        <Grid Grid.Row="0" RowDefinitions="Auto,*">
+          <Grid.IsVisible>
+            <MultiBinding Converter="{x:Static converters:BoolConverters.Or}">
+              <Binding Path="ShowRoleList" />
+              <Binding Path="#RoleRoot.IsWideLayout" />
+            </MultiBinding>
+          </Grid.IsVisible>
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}" Margin="0,0,0,10">
+            <TextBlock Text="{loc:Text {Binding RoleListTitle}}" Classes="sectionTitle" VerticalAlignment="Center" />
+            <Button Grid.Column="1" x:Name="NewRoleButton" Classes="quiet" Padding="6,4" Command="{Binding NewRoleCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <LucideIcon Kind="Plus" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Text UiCreate}" Foreground="{DynamicResource RokatAccentTextBrush}" FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <ScrollViewer Grid.Row="1" Classes="settingsContent" Padding="0,0,0,24"
+                        HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+            <StackPanel Spacing="12">
+              <ItemsControl x:Name="AdministrationRoles" ItemsSource="{Binding RoleRows}"
+                            loading:LoadingState.IsLoading="{Binding IsBusy}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:AdministrationRoleRow">
+                    <Border Classes="adminRoleRow reorderRow" Classes.selected="{Binding IsSelected}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="0">
+                        <LucideIcon Kind="Lock" Size="14" Width="24" IsVisible="{Binding !CanMove}"
+                                    Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center"
+                                    ToolTip.Tip="{loc:Text AdminRoleCannotMove}" />
+                        <Border Classes="roleDragHandle reorderHandle" MinWidth="24" Width="24" MinHeight="40" IsVisible="{Binding CanMove}"
+                                Background="Transparent" Cursor="SizeAll" Focusable="True"
+                                IsEnabled="{Binding CanMove}" PointerPressed="OnRoleHandlePressed"
+                                KeyDown="OnRoleHandleKeyDown" ToolTip.Tip="{loc:Text AdminRoleDrag}">
+                          <LucideIcon Kind="GripVertical" Size="16" HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Button Grid.Column="1" Classes="quiet roleOpen"
+                                Command="{Binding $parent[UserControl].((administration:AdministrationViewModel)DataContext).EditRoleCommand}"
+                                CommandParameter="{Binding Role}">
+                          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+                            <Border Classes="adminRoleColor">
+                              <Ellipse Fill="{Binding Color, Converter={x:Static brushes:ServerCoverBrushConverter.Background}}" />
+                            </Border>
+                            <Grid Grid.Column="1" VerticalAlignment="Center" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                         ToolTip.Tip="{Binding Name}" />
+                              <Border Grid.Column="1" Width="6" Height="6" CornerRadius="3" IsVisible="{Binding HasDraft}"
+                                      Background="{DynamicResource RokatAccentTextBrush}" ToolTip.Tip="{loc:Text UiUnsavedChanges}"
+                                      AutomationProperties.Name="{loc:Text UiUnsavedChanges}" />
+                            </Grid>
+                            <TextBlock Grid.Column="2" Text="{Binding MemberCount}" Classes="adminWorkspaceMeta"
+                                       VerticalAlignment="Center" />
+                          </Grid>
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{loc:Text AdminRoleOrderHelp}" Classes="settingsHelp" Margin="4,0" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+
+      <Grid Grid.Column="0" x:Name="RoleEditorPane" RowDefinitions="Auto,*" IsVisible="{Binding !ShowRoleList}">
+        <StackPanel Spacing="8">
+          <Button Classes="quiet" HorizontalAlignment="Left" Command="{Binding RequestNewRoleExitCommand}"
+                  IsVisible="{Binding SelectedRole, Converter={x:Static ObjectConverters.IsNull}}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <LucideIcon Kind="ArrowLeft" Size="16" />
+              <TextBlock Text="{loc:Text AdminRoleBack}" />
+            </StackPanel>
+          </Button>
+          <Border Classes="settingsCard" IsVisible="{Binding IsRoleExitConfirmationOpen}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:Text UiDiscardChanges}" Classes="settingsTitle" />
+              <WrapPanel>
+                <Button Content="{loc:Text UiKeepEditing}" Command="{Binding KeepRoleEditingCommand}" Margin="0,0,8,4" />
+                <Button Content="{loc:Text UiDiscardAndClose}" Command="{Binding DiscardNewRoleCommand}" Margin="0,0,0,4" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+          <Grid ColumnDefinitions="Auto,Auto,*,Auto" MinHeight="38">
+            <Panel Margin="-6,0,8,0">
+              <Panel.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                  <Binding Path="!#RoleRoot.IsWideLayout" />
+                  <Binding Path="SelectedRole" Converter="{x:Static ObjectConverters.IsNotNull}" />
+                </MultiBinding>
+              </Panel.IsVisible>
+              <Button Classes="quiet iconButton" Command="{Binding BackToRolesCommand}"
+                      IsVisible="{Binding !IsRoleMembersOpen}" VerticalAlignment="Center"
+                      ToolTip.Tip="{loc:Text AdminRoleBack}">
+                <LucideIcon Kind="ArrowLeft" Size="16" />
+              </Button>
+              <Button x:Name="RoleMembersBackButton" Classes="quiet iconButton" Click="OnBackFromRoleMembers"
+                      IsVisible="{Binding IsRoleMembersOpen}" VerticalAlignment="Center"
+                      ToolTip.Tip="{loc:Text AdminRoleWorkspaceBackToRole}">
+                <LucideIcon Kind="ArrowLeft" Size="16" />
+              </Button>
+            </Panel>
+            <Border Grid.Column="1" Classes="adminRoleColor" Margin="0,0,10,0">
+              <Ellipse Fill="{Binding RoleColor, Converter={x:Static brushes:ServerCoverBrushConverter.Background}}" />
+            </Border>
+            <TextBlock x:Name="RoleEditorHeading" Grid.Column="2" Focusable="True" VerticalAlignment="Center"
+                       Text="{loc:Text {Binding RoleEditorTitle}}" Classes="sectionTitle" TextWrapping="Wrap"
+                       MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{loc:Text {Binding RoleEditorTitle}}" />
+            <TextBox Grid.Column="3" Margin="10,0,0,0" Classes="roleFilter"
+                     Text="{Binding RolePermissionSearch, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="{loc:Text AdminRolePermissionsFilter}" VerticalAlignment="Center"
+                     IsVisible="{Binding #RolePermissionsTab.IsSelected}" />
+          </Grid>
+          <TextBlock Text="{loc:Text {Binding RoleDraftHint}}" Classes="settingsHelp"
+                     IsVisible="{Binding ShowRoleEditorHint}" />
+        </StackPanel>
+        <TabControl x:Name="RoleEditorTabs" Grid.Row="1" Margin="0,8,0,0" Classes="roleEditor"
+                    SelectionChanged="OnRoleTabChanged">
+          <TabItem x:Name="RolePermissionsTab" Header="{loc:Text AdminRoleWorkspacePermissions}">
+            <ScrollViewer x:Name="RolePermissionsScroll" Classes="settingsContent" Padding="0,16,0,24"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+              <views:AdministrationRolePermissionsView />
+            </ScrollViewer>
+          </TabItem>
+          <TabItem x:Name="RoleProfileTab" Header="{loc:Text UiProfile}">
+            <ScrollViewer x:Name="RoleProfileScroll" Classes="settingsContent" Padding="0,16,0,24"
+                          HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+              <StackPanel Classes="settingsPage" Container.Name="roleProfile" Container.Sizing="Width">
+                <Border Classes="settingsCard">
+                  <StackPanel Classes="settingsRows">
+                    <StackPanel Classes="settingsField"
+                                IsEnabled="{Binding CanEditRoleName}">
+                      <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                        <TextBlock Text="{loc:Text AdminRoleName}" Classes="settingsTitle" />
+                        <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #RoleNameInput}" />
+                      </Grid>
+                      <TextBox x:Name="RoleNameInput" Text="{Binding RoleName}" MaxLength="128" />
+                      <TextBlock Text="{loc:Text AdminRoleWorkspaceNameRequired}" Classes="settingsHelp"
+                                 IsVisible="{Binding RoleNameRequired}" />
+                    </StackPanel>
+                    <Border Classes="settingsRule" />
+                    <StackPanel Classes="settingsField" IsEnabled="{Binding CanEditRole}">
+                      <TextBlock Text="{loc:Text AdminRoleColor}" Classes="settingsTitle" />
+                      <views:AdministrationColorField Label="{loc:Text AdminRoleColor}" Value="{Binding RoleColor}"
+                          ResetCommand="{Binding UseDefaultRoleColorCommand}" />
+                      <TextBlock Text="{loc:Text AdminRoleColorHelp}" Classes="settingsHelp" />
+                      <TextBlock Text="{loc:Text AdminAppearanceColorInvalid}" Classes="settingsHelp"
+                                 IsVisible="{Binding HasInvalidRoleColor}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+                <WrapPanel Classes="settingsActions"
+                           IsVisible="{Binding SelectedRole, Converter={x:Static converters:ObjectConverters.IsNotNull}}">
+                  <Button Classes="quiet" Content="{loc:Text AdminRoleDuplicate}" IsVisible="{Binding CanEditRole}"
+                          Command="{Binding DuplicateRoleCommand}" CommandParameter="{Binding SelectedRole}" />
+                  <Button x:Name="RoleDeleteButton" Classes="danger" Content="{loc:Text UiDelete}"
+                          Command="{Binding RequestDeleteRoleCommand}" IsVisible="{Binding CanDeleteRole}"
+                          Click="OnRoleDeleteRequested" />
+                </WrapPanel>
+                <Border x:Name="RoleDeleteConfirmation" Classes="adminConfirmation"
+                        IsVisible="{Binding IsDeleteRoleConfirmationVisible}">
+                  <StackPanel Classes="settingsField">
+                    <TextBlock Text="{loc:Text {Binding DeleteRoleConfirmation}}" TextWrapping="Wrap" />
+                    <WrapPanel Classes="settingsActions">
+                      <Button Classes="danger" Content="{loc:Text UiDelete}"
+                              Command="{Binding ConfirmDeleteRoleCommand}" />
+                      <Button x:Name="RoleDeleteCancelButton" Content="{loc:Text UiKeepEditing}" Classes="quiet"
+                              Command="{Binding CancelDeleteRoleCommand}" Click="OnRoleDeleteCancelled" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+          <TabItem x:Name="RoleMembersTab" Header="{loc:Text {Binding RoleMembersTitle}}"
+                   IsVisible="{Binding SelectedRole, Converter={x:Static converters:ObjectConverters.IsNotNull}}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="12" Margin="0,16,0,0">
+              <TextBox Text="{Binding RoleMemberSearch}" PlaceholderText="{loc:Text AdminRoleSearchMembers}" />
+              <ScrollViewer x:Name="RoleMembersScroll" Grid.Row="1" Classes="settingsContent" Padding="0,0,0,24"
+                            HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+                <StackPanel Classes="adminWorkspaceList">
+                  <Border Classes="adminWorkspaceEmpty" IsVisible="{Binding !HasRoleMembers}">
+                    <TextBlock Text="{loc:Text {Binding RoleMembersEmptyDescription}}" Classes="settingsHelp" />
+                  </Border>
+                  <ItemsControl ItemsSource="{Binding RoleMembers}" loading:LoadingState.IsLoading="{Binding IsBusy}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="contracts:AdministrationUserDto">
+                        <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1" Padding="12">
+                          <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" />
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+          </TabItem>
+        </TabControl>
+      </Grid>
+      <Border Grid.Column="1" Classes="adminWorkspaceEmpty" VerticalAlignment="Top">
+        <TextBlock Text="{loc:Text AdminRoleSelectPrompt}" Classes="settingsHelp" />
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+            <Binding Path="#RoleRoot.IsWideLayout" />
+            <Binding Path="ShowRoleList" />
+          </MultiBinding>
+        </Border.IsVisible>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

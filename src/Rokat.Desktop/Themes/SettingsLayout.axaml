@@ -1,0 +1,130 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:presentation="using:Rokat.Desktop.Infrastructure.Presentation">
+  <Style Selector="Border.settingsInlineBar">
+    <Setter Property="Padding" Value="32,10" />
+  </Style>
+  <Style Selector="Border.settingsHeader, Grid.settingsNavigationHeading">
+    <Setter Property="MinHeight" Value="76" />
+  </Style>
+  <Style Selector="Border.settingsHeader">
+    <Setter Property="Padding" Value="32,12" />
+  </Style>
+  <Style Selector="Border.settingsNavigation">
+    <Setter Property="Width" Value="248" />
+    <Setter Property="Padding" Value="14,0" />
+  </Style>
+  <Style Selector="Border.personalNavigation Grid.settingsNavigationHeading">
+    <Setter Property="Margin" Value="10,0" />
+  </Style>
+  <Style Selector="Border.personalNavigation TextBlock.settingsCategory">
+    <Setter Property="Margin" Value="10,16,0,6" />
+  </Style>
+  <Style Selector="Border.personalNavigation.dense TextBlock.settingsCategory">
+    <Setter Property="Margin" Value="10,4,0,2" />
+  </Style>
+  <Style Selector="Border.personalNavigation Button.settingsTab">
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="Padding" Value="9,9,10,9" />
+  </Style>
+  <Style Selector="Border.personalNavigation.dense Button.settingsTab">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="Padding" Value="9,7,10,7" />
+  </Style>
+  <Style Selector="Border.personalNavigation Grid.settingsNavRow">
+    <Setter Property="ColumnSpacing" Value="10" />
+  </Style>
+  <Style Selector="Border.personalNavigation Button.settingsTab.current:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+  <Style Selector="Border.personalNavigation Button.settingsTab.current LucideIcon">
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+  <Style Selector="Border.personalNavigation Button.settingsTab:focus-visible:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter, Border.personalNavigation Button.settingsTab.current:focus-visible:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+  </Style>
+  <Style Selector=":is(UserControl).personalSettings StackPanel.settingsBlocks">
+    <Setter Property="Spacing" Value="{DynamicResource RokatUiLargeSpacing}" />
+  </Style>
+  <Style Selector=":is(UserControl).personalSettings StackPanel.settingsRows">
+    <Setter Property="Spacing" Value="{DynamicResource RokatSettingsSectionSpacing}" />
+  </Style>
+  <!-- Same outer row geometry as the Hotkeys filter: no separate bottom rule. -->
+  <Style Selector="DockPanel.settingsSubtabRow">
+    <Setter Property="Margin" Value="{DynamicResource RokatSettingsSubtabRowMargin}" />
+  </Style>
+  <Style Selector="ScrollViewer.settingsContent">
+    <Setter Property="Padding" Value="32,24,32,32" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+  </Style>
+  <Style Selector="ScrollViewer.settingsContent.settingsBelowSubtabs">
+    <Setter Property="Padding" Value="32,0,32,32" />
+  </Style>
+  <Style Selector="ScrollViewer.settingsContent, ScrollViewer.settingsNavigationScroll">
+    <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
+    <Setter Property="BringIntoViewOnFocusChange" Value="False" />
+    <Setter Property="presentation:ScrollFocus.BringIntoViewOnNonPointerFocus" Value="True" />
+  </Style>
+  <Style Selector="ScrollViewer.markdownHorizontalScroll">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Hidden" />
+  </Style>
+  <Style Selector="ComboBox, TextBox, ListBox">
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden" />
+  </Style>
+  <Style Selector="TextBox[AcceptsReturn=True][TextWrapping=NoWrap]">
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden" />
+  </Style>
+  <Style Selector=":is(UserControl).settingsEditor">
+    <Setter Property="Margin" Value="32,24,32,0" />
+  </Style>
+  <Style Selector="Border.settingsSaveBar">
+    <Setter Property="Background" Value="{DynamicResource RokatChatSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="32,12" />
+  </Style>
+  <Style Selector="ListBox.settingsSubtabs">
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="SelectionMode" Value="Single,AlwaysSelected" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate><WrapPanel ItemSpacing="{DynamicResource RokatUiSpacing}" LineSpacing="4" /></ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="TextBlock.settingsTitle">
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings Border.settingsHeader, :is(UserControl).narrowSettings Border.settingsSaveBar">
+    <Setter Property="Padding" Value="24,12" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings ScrollViewer.settingsContent">
+    <Setter Property="Padding" Value="24,24,24,32" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings Border.settingsInlineBar">
+    <Setter Property="Padding" Value="24,10" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings :is(UserControl).settingsEditor">
+    <Setter Property="Margin" Value="24,24,24,0" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings DockPanel.settingsSubtabRow">
+    <Setter Property="Margin" Value="{DynamicResource RokatSettingsSubtabRowNarrowMargin}" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings ScrollViewer.settingsContent.settingsBelowSubtabs">
+    <Setter Property="Padding" Value="24,0,24,32" />
+  </Style>
+  <Style Selector=":is(UserControl).compactSettings Border.settingsNavigation Button.settingsTab, :is(UserControl).compactSettings Border.personalNavigation Button.settingsTab">
+    <Setter Property="Padding" Value="6,9,4,9" />
+  </Style>
+  <Style Selector=":is(UserControl).compactSettings Border.personalNavigation.dense Button.settingsTab">
+    <Setter Property="Padding" Value="6,7,4,7" />
+  </Style>
+  <Style Selector=":is(UserControl).compactSettings Border.settingsNavigation">
+    <Setter Property="Width" Value="{DynamicResource RokatSettingsNarrowNavigationWidth}" />
+    <Setter Property="Padding" Value="8,0" />
+  </Style>
+</Styles>

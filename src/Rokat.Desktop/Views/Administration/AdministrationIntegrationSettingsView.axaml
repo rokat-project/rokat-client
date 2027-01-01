@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:views="clr-namespace:Rokat.Desktop.Views.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationIntegrationSettingsView"
+             x:DataType="administration:AdministrationViewModel"
+             IsVisible="{Binding ShowIntegrationSettings, FallbackValue=False}"
+             IsEnabled="{Binding CanEdit}">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="Grid.runtimeZoneRow TextBox">
+      <Setter Property="Width" Value="220" />
+    </Style>
+    <ContainerQuery Name="runtimeIntegrationBody" Query="max-width:560">
+      <Style Selector="Grid.runtimeZoneRow">
+        <Setter Property="RowSpacing" Value="8" />
+      </Style>
+      <Style Selector="Grid.runtimeZoneRow > StackPanel.adminRowTitle">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.runtimeZoneRow > StackPanel.adminRowDetails">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+      </Style>
+      <Style Selector="Grid.runtimeZoneRow TextBox">
+        <Setter Property="Width" Value="NaN" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <StackPanel Classes="settingsBlocks" Container.Name="runtimeIntegrationBody" Container.Sizing="Width">
+    <views:AdministrationRuntimeStatusView />
+    <StackPanel Classes="settingsField" IsVisible="{Binding ShowBotDefaults}">
+      <TextBlock Classes="sectionTitle" Text="{loc:Text AdminRuntimeBotSettings}" />
+      <Border Classes="settingsCard" IsVisible="{Binding HasRuntimeSettings}">
+        <StackPanel Classes="settingsRows">
+          <Grid Classes="adminFlexibleRow runtimeZoneRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <StackPanel Classes="adminRowTitle settingsDescription settingsCopy">
+              <TextBlock Text="{loc:Text AdminRuntimeBotTimeZone}" Classes="settingsTitle" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text AdminRuntimeBotTimeZoneHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+              <TextBlock Classes="errorMessage" Text="{loc:Text AdminRuntimeInvalidZone}"
+                         IsVisible="{Binding HasRuntimeTimeZoneError}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Classes="adminRowDetails" VerticalAlignment="Center">
+              <TextBox Text="{Binding DefaultBotTimeZone, Mode=TwoWay}"
+                       AutomationProperties.Name="{loc:Text AdminRuntimeBotTimeZone}" />
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <StackPanel Classes="settingsField" IsVisible="{Binding ShowWebhookStatus}">
+      <TextBlock Classes="sectionTitle" Text="{loc:Text AdminRuntimeWebhooksTitle}" />
+      <Border Classes="settingsCard" IsVisible="{Binding HasRuntimeSettings}">
+        <StackPanel Classes="settingsRows">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" IsVisible="{Binding IncomingWebhooksEnabled}">
+            <TextBlock Classes="settingsTitle" Text="{loc:Text UserAdminTechnicalPresence}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+              <Ellipse Width="8" Height="8" Fill="{DynamicResource RokatSuccessBrush}" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text AdminRuntimeWebhooksEnabled}" />
+            </StackPanel>
+          </Grid>
+          <Border Classes="settingsRule" IsVisible="{Binding IncomingWebhooksEnabled}" />
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" IsVisible="{Binding IncomingWebhooksEnabled}">
+            <TextBlock Classes="settingsTitle" Text="{loc:Text AdminRuntimeWebhookAddress}" />
+            <SelectableTextBlock Grid.Column="1" Text="{Binding IncomingWebhookOrigin}" TextWrapping="Wrap"
+                                 HorizontalAlignment="Right" />
+          </Grid>
+          <TextBlock Text="{loc:Text AdminRuntimeWebhooksUnavailable}" TextWrapping="Wrap"
+                     IsVisible="{Binding !IncomingWebhooksEnabled}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,105 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="TextBlock.meterWarning">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+    <Setter Property="Margin" Value="0,4,0,0" />
+  </Style>
+  <Style Selector="TextBlock.audioTitle">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSectionTitleSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.audioSectionTitle">
+    <Setter Property="FontSize" Value="{DynamicResource RokatUiFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Border.audioInset">
+    <Setter Property="Background" Value="{DynamicResource RokatPanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="Padding" Value="{DynamicResource RokatSettingsCardPadding}" />
+  </Style>
+  <Style Selector="ListBox.audioCompare">
+    <Setter Property="AutoScrollToSelectedItem" Value="False" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+  </Style>
+  <Style Selector="ListBox.audioCompare ListBoxItem">
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="42" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="MonitorRow" Padding="8,6" BorderThickness="2"
+                BorderBrush="{DynamicResource RokatClearBrush}" Background="{DynamicResource RokatClearBrush}"
+                CornerRadius="{DynamicResource ControlCornerRadius}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" VerticalAlignment="Center">
+            <Border x:Name="MonitorIndicator" Width="16" Height="16" CornerRadius="8" BorderThickness="1"
+                    BorderBrush="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center">
+              <Border Width="8" Height="8" CornerRadius="4" Background="{DynamicResource RokatAccentTextBrush}"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{TemplateBinding IsSelected}" />
+            </Border>
+            <ContentPresenter Grid.Column="1" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="Stretch" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.audioCompare ListBoxItem:pointerover /template/ Border#MonitorRow">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+  </Style>
+  <Style Selector="ListBox.audioCompare ListBoxItem:selected /template/ Border#MonitorRow">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+  </Style>
+  <Style Selector="ListBox.audioCompare ListBoxItem:pressed /template/ Border#MonitorRow">
+    <Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" />
+  </Style>
+  <Style Selector="ListBox.audioCompare ListBoxItem:selected /template/ Border#MonitorIndicator">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+  <Style Selector="ListBox.audioCompare ListBoxItem:focus-visible /template/ Border#MonitorRow">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="TextBlock.meterMode">
+    <Setter Property="Width" Value="164" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector=":is(Control).meterTrack">
+    <Setter Property="Grid.Column" Value="1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ListBox.audioCompare TextBlock.measurementValue">
+    <Setter Property="MinWidth" Value="64" />
+    <Setter Property="TextAlignment" Value="Right" />
+  </Style>
+  <Style Selector="Grid.audioColumns &gt; StackPanel.audioSecondColumn">
+    <Setter Property="Grid.Column" Value="1" />
+  </Style>
+  <ContainerQuery Name="audioSettingsBody" Query="max-width:620">
+    <Style Selector="TextBlock.meterMode">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector=":is(Control).meterTrack">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="Grid.audioColumns &gt; StackPanel">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="Grid.audioColumns &gt; StackPanel.audioSecondColumn">
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.Row" Value="1" />
+    </Style>
+  </ContainerQuery>
+</Styles>

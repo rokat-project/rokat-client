@@ -1,0 +1,259 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:profile1="clr-namespace:Rokat.Desktop.Views.Profile"
+             xmlns:profileModels="clr-namespace:Rokat.Desktop.ViewModels.Profile"
+             xmlns:views="clr-namespace:Rokat.Desktop.Views.Shell"
+             xmlns:connections="using:Rokat.Client.Core.Connections"
+             xmlns:security="using:Rokat.Contracts.Security"
+             x:Class="Rokat.Desktop.Views.Shell.DeviceSettingsView"
+             x:DataType="shell:DeviceSettingsViewModel">
+  <UserControl.Styles>
+    <Style Selector="ListBox#DeviceList ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="0,4" />
+    </Style>
+    <Style Selector="Grid.deviceEditor">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ListBox.editing ListBoxItem:selected Grid.deviceEditor">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ListBox.editing ListBoxItem:selected Grid.deviceRow">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <ContainerQuery Name="devicesPage" Query="max-width:520">
+      <Style Selector="Grid.deviceServerPicker">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+      </Style>
+      <Style Selector="Button#ExportProfileButton">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="*,Auto">
+  <ScrollViewer Grid.Row="0" Classes="settingsContent" HorizontalScrollBarVisibility="Disabled">
+    <Grid>
+    <StackPanel Classes="settingsPage settingsGroups" Container.Name="devicesPage" Container.Sizing="Width">
+      <GroupBox Classes="settingsGroup" Header="{loc:Text DevicesGroupTitle}">
+        <GroupBox.HeaderTemplate>
+          <DataTemplate x:DataType="x:Object">
+            <Grid x:DataType="shell:DeviceSettingsViewModel"
+                  DataContext="{Binding $parent[views:DeviceSettingsView].((shell:DeviceSettingsViewModel)DataContext)}"
+                  RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBlock Text="{loc:Text DevicesGroupTitle}" Classes="sectionTitle" VerticalAlignment="Center"
+                         TextWrapping="Wrap" />
+              <Grid Grid.Column="1" Classes="deviceServerPicker" ColumnDefinitions="Auto,*" ColumnSpacing="8"
+                    IsVisible="{Binding ShowServerSelector}">
+                <TextBlock Text="{loc:Text UiServer}" Classes="settingsTitle" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Contexts}" SelectedItem="{Binding SelectedContext}"
+                          IsEnabled="{Binding !IsBusy}" ToolTip.Tip="{Binding SelectedContext?.ServerName}"
+                          AutomationProperties.Name="{loc:Text UiServer}" MinWidth="124" MaxWidth="260">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="connections:ServerContextEntry">
+                      <TextBlock Text="{Binding ServerName}" TextTrimming="CharacterEllipsis" MaxLines="1"
+                                 ToolTip.Tip="{Binding ServerName}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2"
+                          IsVisible="{Binding CanManageDevices}">
+                <Button Classes="iconButton" Command="{Binding RefreshCommand}"
+                        ToolTip.Tip="{loc:Text DevicesRefresh}" AutomationProperties.Name="{loc:Text DevicesRefresh}">
+                  <LucideIcon Kind="RefreshCw" Size="18" />
+                </Button>
+                <Button Classes="iconButton" IsVisible="{Binding CanOfferDisconnectOthers}"
+                        ToolTip.Tip="{loc:Text DevicesMoreActions}" AutomationProperties.Name="{loc:Text DevicesMoreActions}">
+                  <LucideIcon Kind="Ellipsis" Size="18" />
+                  <Button.Flyout>
+                    <MenuFlyout>
+                      <MenuItem Header="{loc:Text DevicesDisconnectOthers}" Command="{Binding DisconnectOthersCommand}">
+                        <MenuItem.Icon><LucideIcon Kind="Unplug" Size="16" /></MenuItem.Icon>
+                      </MenuItem>
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </GroupBox.HeaderTemplate>
+        <StackPanel Classes="settingsField" Spacing="8">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{Binding !CanManageDevices}">
+            <LucideIcon Kind="CloudOff" Classes="settingsIcon" VerticalAlignment="Top"
+                        Foreground="{DynamicResource RokatAccentTextBrush}" />
+            <StackPanel Grid.Column="1" Classes="settingsDescription">
+              <TextBlock Text="{loc:Text DevicesOffline}" Classes="settingsNoticeTitle" />
+              <TextBlock Text="{loc:Text DevicesConnectFirst}" Classes="settingsHelp" />
+            </StackPanel>
+          </Grid>
+          <ui:StatusStack>
+            <ui:StatusCard Text="{Binding DeviceActionStatus}" IsError="{Binding IsDeviceActionError}"
+                           IsInformational="{Binding IsDeviceActionWaiting}" EventKey="{Binding DeviceActionEvent}" />
+          </ui:StatusStack>
+          <Button Content="{loc:Text UiRetry}" Command="{Binding RetryDeviceActionCommand}"
+                  IsVisible="{Binding HasRetryableDeviceAction}" HorizontalAlignment="Left" />
+          <StackPanel Classes="settingsSection" Spacing="4" IsVisible="{Binding CanManageDevices}">
+            <TextBlock Text="{loc:Text DevicesLoading}" Classes="settingsHelp"
+                       IsVisible="{Binding IsRefreshingDevices}" />
+            <TextBlock Text="{loc:Text DevicesNoItems}" Classes="settingsHelp" IsVisible="{Binding HasNoDevices}" />
+            <ListBox x:Name="DeviceList" ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}"
+                     Classes.editing="{Binding IsRenameEditing}" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     IsVisible="{Binding HasDevices}" IsEnabled="{Binding CanManageDevices}" MaxHeight="312">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="security:DeviceDto">
+                  <Grid MinHeight="42">
+                    <Grid Classes="deviceRow" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                      <LucideIcon Kind="Monitor" Size="18" VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Classes="settingsDescription" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" Classes="settingsTitle" MaxLines="2"
+                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                        <WrapPanel>
+                          <TextBlock Text="{loc:Text DevicesCurrent}" Classes="settingsHelp" IsVisible="{Binding IsCurrent}" Margin="0,0,8,0" />
+                          <TextBlock Text="{loc:Text UiOnline}" Classes="settingsHelp" IsVisible="{Binding IsOnline}"
+                                     Foreground="{DynamicResource RokatAccentTextBrush}" />
+                          <WrapPanel IsVisible="{Binding !IsOnline}">
+                            <TextBlock Text="{loc:Text UiOffline}" Classes="settingsHelp" Margin="0,0,6,0" />
+                            <TextBlock Text="{Binding LastSeenAt, StringFormat='{}{0:g}'}" Classes="settingsHelp"
+                                       ToolTip.Tip="{loc:Text UiLastActivity}" />
+                          </WrapPanel>
+                        </WrapPanel>
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="iconButton" ToolTip.Tip="{loc:Text DevicesMoreActions}"
+                              AutomationProperties.Name="{loc:Text DevicesMoreActions}" VerticalAlignment="Center">
+                        <LucideIcon Kind="Ellipsis" Size="18" />
+                        <Button.Flyout>
+                          <MenuFlyout>
+                            <MenuItem Header="{loc:Text DevicesCopyId}" Click="OnCopyDeviceIdClick" CommandParameter="{Binding}">
+                              <MenuItem.Icon><LucideIcon Kind="Copy" Size="16" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text UiRename}" Click="OnBeginRenameClick" CommandParameter="{Binding}">
+                              <MenuItem.Icon><LucideIcon Kind="Pencil" Size="16" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text DevicesDisconnect}" Click="OnDisconnectDeviceClick"
+                                      CommandParameter="{Binding}" IsEnabled="{Binding !IsCurrent}">
+                              <MenuItem.Icon><LucideIcon Kind="Unplug" Size="16" /></MenuItem.Icon>
+                            </MenuItem>
+                          </MenuFlyout>
+                        </Button.Flyout>
+                      </Button>
+                    </Grid>
+                    <Grid Classes="deviceEditor" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" RowDefinitions="Auto,Auto,Auto"
+                          RowSpacing="4" x:DataType="shell:DeviceSettingsViewModel"
+                          DataContext="{Binding $parent[ListBox].((shell:DeviceSettingsViewModel)DataContext)}">
+                      <TextBlock Grid.ColumnSpan="3" Text="{loc:Text DevicesNewName}" Classes="settingsHelp" />
+                      <TextBox Grid.Column="0" x:Name="DeviceNameField" Grid.Row="1" Text="{Binding DeviceNameDraft}" MaxLength="80" />
+                      <Button Grid.Row="1" Grid.Column="1" Classes="iconButton" Command="{Binding RenameCommand}"
+                              ToolTip.Tip="{loc:Text UiRename}" AutomationProperties.Name="{loc:Text UiRename}">
+                        <LucideIcon Kind="Check" Size="18" />
+                      </Button>
+                      <Button Grid.Row="1" Grid.Column="2" Classes="iconButton" Command="{Binding CancelRenameCommand}"
+                              ToolTip.Tip="{loc:Text Cancel}" AutomationProperties.Name="{loc:Text Cancel}">
+                        <LucideIcon Kind="X" Size="18" />
+                      </Button>
+                      <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="{loc:Text DeviceNameRequired}"
+                                 Classes="errorMessage" TextWrapping="Wrap" IsVisible="{Binding ShowDeviceNameError}" />
+                    </Grid>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Spacing="4" IsVisible="{Binding ShowDeviceInfo}">
+              <WrapPanel>
+                <TextBlock Text="{loc:Text UiConnected}" Classes="settingsHelp" Margin="0,0,6,0" />
+                <TextBlock Text="{Binding SelectedDevice?.CreatedAt, StringFormat='{}{0:g}'}" Classes="settingsHelp" />
+              </WrapPanel>
+              <TextBlock Text="{Binding RegisteredElsewhere}" Classes="settingsHelp"
+                         IsVisible="{Binding RegisteredElsewhere, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+            <ui:StatusStack>
+              <ui:StatusCard Text="{Binding DeviceCopyError}" EventKey="{Binding DeviceCopyEvent}" IsError="True" />
+            </ui:StatusStack>
+          </StackPanel>
+          <StackPanel Classes="settingsField" IsVisible="{Binding HasPendingConfirmation}">
+            <Border Classes="settingsRule" />
+            <TextBlock Text="{loc:Text DeviceConfirmRevocation}" IsVisible="{Binding HasPendingDeviceRevoke}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Text DeviceConfirmOthers}" IsVisible="{Binding IsConfirmingOtherDevices}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding ServerStatuses}" IsVisible="{Binding IsConfirmingOtherDevices}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="shell:DeviceServerStatus">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <CheckBox IsChecked="{Binding IsSelected}" />
+                    <TextBlock Text="{Binding ServerName}" Classes="settingsHelp" />
+                    <TextBlock Text="{Binding Status}" Classes="settingsHelp" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <WrapPanel Classes="settingsActions">
+              <Button Classes="danger" Content="{loc:Text UiConfirm}" Command="{Binding ConfirmDeviceActionCommand}" />
+              <Button x:Name="DeviceActionCancelButton" Content="{loc:Text Cancel}"
+                      Command="{Binding CancelDeviceActionCommand}" />
+            </WrapPanel>
+          </StackPanel>
+          <Border Classes="settingsRule" />
+          <Grid x:Name="HistorySyncRow" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <LucideIcon Kind="MessageSquare" Classes="settingsIcon" />
+            <StackPanel Grid.Column="1" Classes="settingsDescription">
+              <TextBlock Text="{loc:Text DeviceHistoryTitle}" Classes="settingsTitle" />
+              <TextBlock Text="{loc:Text {Binding HistoryStatusText}}" Classes="settingsHelp" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="iconButton" Command="{Binding SyncHistoryCommand}" IsVisible="{Binding CanManageDevices}"
+                    ToolTip.Tip="{loc:Text DeviceHistorySync}" AutomationProperties.Name="{loc:Text DeviceHistorySync}"
+                    VerticalAlignment="Center">
+              <LucideIcon Kind="RefreshCw" Size="18" />
+            </Button>
+          </Grid>
+        </StackPanel>
+      </GroupBox>
+      <GroupBox Classes="settingsGroup" Header="{loc:Text DevicesSyncGroupTitle}">
+        <StackPanel Classes="settingsField">
+          <profile1:NetworkSettingsView
+              DataContext="{Binding $parent[views:SettingsView].((shell:MainWindowViewModel)DataContext).NetworkSettings}"
+              IsVisible="{Binding $parent[views:SettingsView].((shell:MainWindowViewModel)DataContext).NetworkSettings, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+        </StackPanel>
+      </GroupBox>
+      <GroupBox Classes="settingsGroup" Header="{loc:Text DevicesProtectionGroupTitle}">
+        <GroupBox.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.Or}" FallbackValue="False">
+            <Binding ElementName="PasswordSettingsRow" Path="IsVisible" />
+            <Binding ElementName="ArchiveRow" Path="IsVisible" />
+          </MultiBinding>
+        </GroupBox.IsVisible>
+        <StackPanel Classes="settingsField">
+          <profile1:ProfilePasswordSettingsView x:Name="PasswordSettingsRow"
+              DataContext="{Binding $parent[views:SettingsView].((shell:MainWindowViewModel)DataContext).ProfilePasswordSettings}"
+              IsVisible="{Binding $parent[views:SettingsView].((shell:MainWindowViewModel)DataContext).HasProfilePasswordSettings, FallbackValue=False}" />
+          <Border Classes="settingsRule">
+            <Border.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}" FallbackValue="False">
+                <Binding ElementName="PasswordSettingsRow" Path="IsVisible" />
+                <Binding ElementName="ArchiveRow" Path="IsVisible" />
+              </MultiBinding>
+            </Border.IsVisible>
+          </Border>
+          <Grid x:Name="ArchiveRow" Classes="settingsLabel" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto"
+                x:DataType="profileModels:NetworkSettingsViewModel"
+                DataContext="{Binding $parent[views:SettingsView].((shell:MainWindowViewModel)DataContext).NetworkSettings}"
+                IsVisible="{Binding $parent[views:SettingsView].((shell:MainWindowViewModel)DataContext).NetworkSettings, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" IsEnabled="{Binding !IsConfirmationVisible}">
+            <LucideIcon Kind="FileArchive" Classes="settingsIcon" />
+            <StackPanel Grid.Column="1" Classes="settingsDescription">
+              <TextBlock Text="{loc:Text ProfileArchiveTitle}" Classes="settingsTitle" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text SettingsArchiveWarning}" Classes="settingsHelp" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="2" x:Name="ExportProfileButton" Classes="quiet" Content="{loc:Text DeviceArchiveSave}" VerticalAlignment="Center"
+                    Command="{Binding ExportZipCommand}" />
+          </Grid>
+        </StackPanel>
+      </GroupBox>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+  </Grid>
+</UserControl>

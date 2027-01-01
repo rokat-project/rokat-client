@@ -1,0 +1,29 @@
+<Styles xmlns="https://github.com/avaloniaui">
+  <Style Selector="Border.serverPanelHeader">
+    <Setter Property="Padding" Value="20,18,20,16" />
+  </Style>
+  <Style Selector="TextBlock.serverPanelTitle">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSectionTitleSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="StackPanel.serverPanelForm">
+    <Setter Property="Spacing" Value="14" />
+  </Style>
+  <Style Selector="TextBlock.serverPanelLabel">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.serverPanelHint">
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Border.serverPanelStatus">
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="Button.serverPanelAction">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+</Styles>

@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             x:Class="Rokat.Desktop.Views.Shell.NetworkSummaryView" x:DataType="shell:NetworkSummaryViewModel">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.networkValues">
+      <Setter Property="Orientation" Value="Horizontal" />
+    </Style>
+    <Style Selector="Border.transferDivider:not(.hasMetrics)">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <ContainerQuery Name="shellHeader" Query="max-width:1120">
+      <Style Selector=":is(UserControl).withVoice StackPanel.networkValues">
+        <Setter Property="Orientation" Value="Vertical" />
+      </Style>
+      <Style Selector=":is(UserControl).withVoice ContentControl.networkMetric">
+        <Setter Property="MinHeight" Value="18" />
+        <Setter Property="Padding" Value="2,0" />
+      </Style>
+      <Style Selector=":is(UserControl).withVoice Border.transferDivider">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+    <StackPanel Classes="networkValues">
+      <StackPanel Orientation="Horizontal">
+        <ContentControl Classes="networkMetric" Classes.good="{Binding PingMetric.IsGood}"
+                        Classes.fair="{Binding PingMetric.IsFair}" Classes.poor="{Binding PingMetric.IsPoor}"
+                        IsVisible="{Binding PingMetric.HasValue}" ToolTip.Tip="{loc:Text NetworkPingHint}">
+          <StackPanel Orientation="Horizontal" Spacing="1">
+            <LucideIcon Kind="Activity" Size="13" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text {Binding PingMetric.ValueText}}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text UiMillisecondsUnit}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                       VerticalAlignment="Center" />
+          </StackPanel>
+        </ContentControl>
+        <Border Classes="networkDivider" IsVisible="{Binding ShowPingDivider}" />
+        <ContentControl Classes="networkMetric" Classes.good="{Binding LossMetric.IsGood}"
+                        Classes.fair="{Binding LossMetric.IsFair}" Classes.poor="{Binding LossMetric.IsPoor}"
+                        IsVisible="{Binding LossMetric.HasValue}" ToolTip.Tip="{loc:Text NetworkLossHint}">
+          <StackPanel Orientation="Horizontal" Spacing="1">
+            <LucideIcon Kind="TriangleExclamationPoint" Size="13" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text {Binding LossMetric.ValueText}}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+            <TextBlock Text="%" FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+          </StackPanel>
+        </ContentControl>
+        <Border Classes="networkDivider transferDivider" Classes.hasMetrics="{Binding ShowTransferDivider}" />
+      </StackPanel>
+      <ContentControl Classes="networkMetric" Classes.good="{Binding IsTransferGood}"
+                      Classes.fair="{Binding IsTransferFair}" Classes.poor="{Binding IsTransferPoor}"
+                      IsVisible="{Binding HasTransferMetrics}" ToolTip.Tip="{loc:Text NetworkTransferHint}">
+        <StackPanel Orientation="Horizontal" Spacing="3">
+          <StackPanel Orientation="Horizontal" Spacing="1" IsVisible="{Binding UploadMetric.HasValue}">
+            <LucideIcon Kind="ArrowUp" Size="13" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text {Binding UploadMetric.ValueText}}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="1" IsVisible="{Binding DownloadMetric.HasValue}">
+            <LucideIcon Kind="ArrowDown" Size="13" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text {Binding DownloadMetric.ValueText}}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock Text="{loc:Text UiMegabitsPerSecondUnit}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+      </ContentControl>
+    </StackPanel>
+    <Border Classes="networkDivider" />
+  </StackPanel>
+</UserControl>

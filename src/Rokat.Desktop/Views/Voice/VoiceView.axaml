@@ -1,0 +1,440 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             xmlns:voice="clr-namespace:Rokat.Desktop.ViewModels.Voice"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Models.Voice"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             xmlns:audio="clr-namespace:Rokat.Desktop.Controls.Audio"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             x:Class="Rokat.Desktop.Views.Voice.VoiceView"
+             x:DataType="voice:VoiceViewModel" Loaded="OnLoaded" Unloaded="OnUnloaded">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/AudioSettings.axaml" />
+    <ContainerQuery Name="audioSettingsBody" Query="max-width:620">
+      <Style Selector="Grid.deviceColumns">
+        <Setter Property="RowSpacing" Value="14" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,*">
+    <DockPanel Classes="settingsSubtabRow" LastChildFill="True">
+      <Button DockPanel.Dock="Right" Classes="iconButton quiet" Command="{Binding LoadDevicesCommand}"
+              VerticalAlignment="Center"
+              IsVisible="{Binding #DevicesTab.IsSelected}"
+              ToolTip.Tip="{loc:Text UiRefresh}">
+        <LucideIcon Kind="RefreshCw" Size="17" />
+      </Button>
+      <ListBox x:Name="VoiceSections" Classes="settingsSubtabs" SelectedIndex="0">
+        <ListBoxItem x:Name="DevicesTab" Content="{loc:Text VoiceAudioDevices}" />
+        <ListBoxItem x:Name="ActivationTab" Content="{loc:Text SettingsActivation}" />
+        <ListBoxItem x:Name="ProcessingTab" Content="{loc:Text SettingsProcessing}" />
+      </ListBox>
+    </DockPanel>
+    <Border Grid.Row="1" Classes="settingsInlineBar" Margin="0,0,0,24" Background="{DynamicResource RokatInputBrush}">
+      <Border.IsVisible>
+        <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+          <Binding ElementName="DevicesTab" Path="!IsSelected" />
+          <Binding Path="MicrophoneMonitorEnabled" />
+        </MultiBinding>
+      </Border.IsVisible>
+      <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding MicrophoneMonitorEnabled, Mode=TwoWay}">
+        <StackPanel Classes="settingsDescription">
+          <TextBlock Text="{loc:Text VoiceCheckListen}" Classes="settingsTitle" />
+          <TextBlock Text="{loc:Text {Binding MicrophoneMonitorHint}}" Classes="settingsHelp" />
+        </StackPanel>
+      </ToggleSwitch>
+    </Border>
+    <ScrollViewer Grid.Row="2" Classes="settingsContent settingsBelowSubtabs" HorizontalScrollBarVisibility="Disabled">
+      <Grid>
+      <StackPanel Classes="settingsPage" Container.Name="audioSettingsBody" Container.Sizing="Width">
+        <StackPanel Classes="settingsPage" IsVisible="{Binding #DevicesTab.IsSelected}">
+          <Grid Classes="audioColumns deviceColumns" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="24">
+            <StackPanel Classes="settingsField">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="Mic" Size="17" Foreground="{DynamicResource RokatAccentTextBrush}" />
+                <TextBlock Text="{loc:Text UiMicrophone}" Classes="sectionTitle" VerticalAlignment="Center" />
+              </StackPanel>
+              <Border Classes="settingsCard">
+                <StackPanel Classes="settingsField">
+                  <ComboBox ItemsSource="{Binding Microphones}" SelectedItem="{Binding SelectedMicrophone, Mode=TwoWay}"
+                            ToolTip.Placement="Top" ToolTip.VerticalOffset="3"
+                            ToolTip.Tip="{loc:Text {Binding SelectedMicrophone.DisplayName}}"
+                            HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm1:AudioDeviceChoice">
+                        <TextBlock Text="{loc:Text {Binding DisplayName}}" TextTrimming="CharacterEllipsis" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <StackPanel Classes="settingsField settingsSliderField">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock Text="{loc:Text VoiceMicrophoneVolume}" Classes="settingsTitle" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{loc:Text {Binding MicrophoneVolume, StringFormat={}{0:0}%}}"
+                                 Classes="settingsValue" />
+                    </Grid>
+                    <Slider Classes="settingsSlider" Minimum="0" Maximum="200" Value="{Binding MicrophoneVolume}" />
+                    <Grid ColumnDefinitions="*,*,*" Margin="0,-6,0,0">
+                      <TextBlock Classes="settingsHelp" Text="0%" />
+                      <TextBlock Grid.Column="1" Classes="settingsHelp" Text="100%" HorizontalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Classes="settingsHelp" Text="200%" HorizontalAlignment="Right" />
+                    </Grid>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Classes="settingsField audioSecondColumn">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="Headphones" Size="17" Foreground="{DynamicResource RokatAccentTextBrush}" />
+                <TextBlock Text="{loc:Text SettingsSpeakers}" Classes="sectionTitle" VerticalAlignment="Center" />
+              </StackPanel>
+              <Border Classes="settingsCard">
+                <StackPanel Classes="settingsField">
+                  <ComboBox ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedOutput, Mode=TwoWay}"
+                            ToolTip.Placement="Top" ToolTip.VerticalOffset="3"
+                            ToolTip.Tip="{loc:Text {Binding SelectedOutput.DisplayName}}"
+                            HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm1:AudioDeviceChoice">
+                        <TextBlock Text="{loc:Text {Binding DisplayName}}" TextTrimming="CharacterEllipsis" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <StackPanel Classes="settingsField settingsSliderField">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock Text="{loc:Text VoiceOutputVolume}" Classes="settingsTitle" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="1" Text="{loc:Text {Binding OutputVolume, StringFormat={}{0:0}%}}"
+                                 Classes="settingsValue" />
+                    </Grid>
+                    <Slider Classes="settingsSlider" Minimum="0" Maximum="200" Value="{Binding OutputVolume}" />
+                    <Grid ColumnDefinitions="*,*,*" Margin="0,-6,0,0">
+                      <TextBlock Classes="settingsHelp" Text="0%" />
+                      <TextBlock Grid.Column="1" Classes="settingsHelp" Text="100%" HorizontalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Classes="settingsHelp" Text="200%" HorizontalAlignment="Right" />
+                    </Grid>
+                  </StackPanel>
+                  <Button Command="{Binding TestOutputCommand}" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <LucideIcon Kind="Play" Size="14" VerticalAlignment="Center" />
+                      <TextBlock Text="{loc:Text VoiceTestOutput}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+          <GroupBox Classes="settingsGroup" Header="{loc:Text SettingsDuringCall}">
+            <StackPanel>
+              <Border Classes="settingsDisclosure" Classes.expanded="{Binding MicrophoneMonitorEnabled}">
+                <StackPanel Classes="settingsSection">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                      <LucideIcon Kind="Ear" Classes="settingsIcon" />
+                      <StackPanel Grid.Column="1" Classes="settingsDescription">
+                        <TextBlock Text="{loc:Text VoiceCheckListen}" Classes="settingsTitle" />
+                        <TextBlock Text="{loc:Text {Binding MicrophoneMonitorHint}}" Classes="settingsHelp" />
+                      </StackPanel>
+                    </Grid>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding MicrophoneMonitorEnabled, Mode=TwoWay}"
+                                  AutomationProperties.Name="{loc:Text VoiceCheckListen}"
+                                  Classes="settingsSwitch" VerticalAlignment="Center" />
+                  </Grid>
+                  <settings:SettingsReveal IsExpanded="{Binding MicrophoneMonitorEnabled}">
+                    <StackPanel Classes="settingsDisclosureContent" Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+                      <ListBox Classes="audioCompare" SelectionMode="AlwaysSelected"
+                               AutomationProperties.Name="{loc:Text VoiceCheckListen}"
+                               SelectedIndex="{Binding MicrophoneMonitorModeIndex, Mode=TwoWay}">
+                        <ListBox.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Spacing="4" />
+                          </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBoxItem AutomationProperties.Name="{loc:Text VoiceCheckProcessed}">
+                          <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10">
+                            <TextBlock Classes="meterMode" Text="{loc:Text VoiceCheckProcessed}" />
+                            <audio:MicrophoneLevelMeter Classes="meterTrack" Level="{Binding MicrophoneOutputLevel}"
+                                ActiveBrush="{DynamicResource RokatAccentTextBrush}"
+                                PeakLevel="{Binding MicrophoneMeter?.MicrophoneOutputPeakLevel, TargetNullValue=0}"
+                                IsClipped="{Binding MicrophoneMeter?.MicrophoneOutputClipped, TargetNullValue=False}" />
+                            <TextBlock Grid.Column="2" Classes="measurementValue" IsVisible="{Binding IsLocalMicrophoneRunning}"
+                                       Text="{loc:Text {Binding MicrophoneOutputLevel, StringFormat={}{0:P0}}}" />
+                            <TextBlock Grid.Column="2" Text="—" Classes="measurementValue" IsVisible="{Binding !IsLocalMicrophoneRunning}" />
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="{loc:Text VoiceMicrophoneClipped}" Classes="errorMessage meterWarning"
+                                       IsVisible="{Binding MicrophoneMeter?.MicrophoneOutputClipped, TargetNullValue=False}" />
+                          </Grid>
+                        </ListBoxItem>
+                        <ListBoxItem AutomationProperties.Name="{loc:Text VoiceCheckOriginal}">
+                          <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10">
+                            <TextBlock Classes="meterMode" Text="{loc:Text VoiceCheckOriginal}" />
+                            <audio:MicrophoneLevelMeter Classes="meterTrack" Level="{Binding MicrophoneInputLevel}"
+                                PeakLevel="{Binding MicrophoneMeter?.MicrophoneInputPeakLevel, TargetNullValue=0}"
+                                IsClipped="{Binding MicrophoneMeter?.MicrophoneInputClipped, TargetNullValue=False}" />
+                            <TextBlock Grid.Column="2" Classes="measurementValue" IsVisible="{Binding IsLocalMicrophoneRunning}"
+                                       Text="{loc:Text {Binding MicrophoneInputLevel, StringFormat={}{0:P0}}}" />
+                            <TextBlock Grid.Column="2" Text="—" Classes="measurementValue" IsVisible="{Binding !IsLocalMicrophoneRunning}" />
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="{loc:Text VoiceMicrophoneClipped}" Classes="errorMessage meterWarning"
+                                       IsVisible="{Binding MicrophoneMeter?.MicrophoneInputClipped, TargetNullValue=False}" />
+                          </Grid>
+                        </ListBoxItem>
+                      </ListBox>
+                      <TextBlock Text="{loc:Text VoiceMicrophoneListenPaused}" Classes="audioSubtitle"
+                                 IsVisible="{Binding IsMicrophoneMonitorPaused}" />
+                    </StackPanel>
+                  </settings:SettingsReveal>
+
+                  <ui:StatusStack>
+                    <ui:StatusCard Text="{loc:Text {Binding MicrophoneTestStatus}}" EventKey="{Binding MicrophoneTestStatus}" IsError="True"
+                                   IsActive="{Binding HasMicrophoneCheckError}" />
+                  </ui:StatusStack>
+                </StackPanel>
+              </Border>
+              <Border Classes="settingsDisclosure" Classes.expanded="{Binding IsOtherApplicationsDuckingEnabled}">
+                <StackPanel Classes="settingsSection">
+                  <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding IsOtherApplicationsDuckingEnabled, Mode=TwoWay}">
+                    <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                      <LucideIcon Kind="Volume1" Classes="settingsIcon" />
+                      <StackPanel Grid.Column="1" Classes="settingsDescription">
+                        <TextBlock Text="{loc:Text VoiceOtherApplicationsDuckingEnabled}" Classes="settingsTitle" />
+                        <TextBlock Text="{loc:Text VoiceOtherApplicationsDuckingHint}" Classes="settingsHelp" />
+                      </StackPanel>
+                    </Grid>
+                  </ToggleSwitch>
+                  <settings:SettingsReveal IsExpanded="{Binding IsOtherApplicationsDuckingEnabled}">
+                    <StackPanel Classes="settingsField settingsSliderField settingsDisclosureContent">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{loc:Text VoiceOtherApplicationsVolume}" Classes="settingsTitle"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{loc:Text {Binding OtherApplicationsVolumePercent, StringFormat={}{0:0}%}}"
+                                   Classes="settingsValue" />
+                      </Grid>
+                      <Slider Classes="settingsSlider" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                              Value="{Binding OtherApplicationsVolumePercent, Mode=TwoWay}" />
+                    </StackPanel>
+                  </settings:SettingsReveal>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </GroupBox>
+        </StackPanel>
+        <GroupBox Classes="settingsGroup" Header="{loc:Text VoiceMicrophoneActivation}" IsVisible="{Binding #ActivationTab.IsSelected}">
+          <StackPanel>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+              <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Volume1" Classes="settingsIcon" />
+                <StackPanel Grid.Column="1" Classes="settingsDescription">
+                  <TextBlock Text="{loc:Text VoiceAutomaticSoundLeveling}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:Text VoiceHelpAutomaticSoundLeveling}" Classes="audioSubtitle" />
+                </StackPanel>
+              </Grid>
+              <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutomaticSoundLevelingEnabled}" Classes="settingsSwitch"
+                            VerticalAlignment="Center" />
+            </Grid>
+            <Border Classes="settingsDisclosure" Classes.expanded="{Binding SpeechActivationEnabled}">
+              <StackPanel Classes="settingsSection">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                  <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                    <LucideIcon Kind="MicVocal" Classes="settingsIcon" />
+                    <StackPanel Grid.Column="1" Classes="settingsDescription">
+                      <TextBlock Text="{loc:Text VoiceSpeechActivation}" Classes="settingsTitle" />
+                      <TextBlock x:Name="SpeechActivationStatus" Text="{loc:Text {Binding SpeechActivationStatusText}}"
+                                 Classes="settingsHelp"
+                                 IsVisible="{Binding #SpeechActivationStatus.Text, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                  </Grid>
+                  <ToggleSwitch Grid.Column="1" IsChecked="{Binding SpeechActivationEnabled}" Classes="settingsSwitch"
+                                VerticalAlignment="Center" />
+                </Grid>
+                <settings:SettingsReveal IsExpanded="{Binding SpeechActivationEnabled}">
+                  <StackPanel Classes="settingsField settingsSliderField settingsDisclosureContent">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBlock FontWeight="SemiBold" Text="{loc:Text VoiceSpeechSensitivity}"
+                                 VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{loc:Text {Binding SpeechSensitivityLabel}}"
+                                 Classes="settingsValue" />
+                    </Grid>
+                    <Slider Classes="settingsSlider" Minimum="1" Maximum="3" TickFrequency="1"
+                            TickPlacement="BottomRight"
+                            IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1"
+                            Value="{Binding SpeechSensitivity, Mode=TwoWay}" />
+                    <Grid ColumnDefinitions="*,*">
+                      <TextBlock Text="{loc:Text VoiceLevelLow}" Classes="settingsHelp" />
+                      <TextBlock Grid.Column="1" Text="{loc:Text VoiceLevelHigh}" Classes="settingsHelp"
+                                 HorizontalAlignment="Right" TextAlignment="Right" />
+                    </Grid>
+                    <TextBlock Text="{loc:Text VoiceSpeechSensitivityHint}" Classes="audioHelp" />
+                  </StackPanel>
+                </settings:SettingsReveal>
+              </StackPanel>
+            </Border>
+            <Border Classes="settingsDisclosure" Classes.expanded="{Binding PushToTalk}">
+              <StackPanel Classes="settingsSection">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                  <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                    <LucideIcon Kind="Keyboard" Classes="settingsIcon" />
+                    <StackPanel Grid.Column="1" Classes="settingsDescription">
+                      <TextBlock Text="{loc:Text VoicePushToTalk}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:Text VoicePushToTalkHint}" Classes="audioSubtitle" />
+                    </StackPanel>
+                  </Grid>
+                  <Button Grid.Column="1" x:Name="PushToTalkKeyButton"
+                          Content="{loc:Text {Binding PushToTalkKeyButtonLabel}}"
+                          Click="OnAssignPushToTalkKey" animation:UiMotion.IsShown="{Binding PushToTalk}"
+                          animation:UiMotion.Effect="Fade"
+                          MinWidth="48" VerticalAlignment="Center" ToolTip.Tip="{loc:Text VoiceAssignKeyHint}" />
+                  <ToggleSwitch Grid.Column="2" IsChecked="{Binding PushToTalk}" Classes="settingsSwitch"
+                                VerticalAlignment="Center" />
+                </Grid>
+                <settings:SettingsReveal
+                  IsExpanded="{Binding PushToTalkKeyCaptureHint, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}}">
+                  <TextBlock Text="{loc:Text {Binding PushToTalkKeyCaptureHint}}"
+                             Classes="audioSubtitle settingsDisclosureContent" />
+                </settings:SettingsReveal>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </GroupBox>
+
+        <GroupBox Classes="settingsGroup" Header="{loc:Text VoiceAudioProcessingTitle}" IsVisible="{Binding #ProcessingTab.IsSelected}">
+          <StackPanel>
+            <StackPanel Classes="settingsSection">
+              <StackPanel Classes="settingsSection">
+                <Border Classes="settingsDisclosure" Classes.expanded="{Binding NoiseSuppression.HasStrength}">
+                  <StackPanel Classes="settingsSection">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <LucideIcon Kind="Sparkles" Classes="settingsIcon" />
+                        <StackPanel Grid.Column="1" Classes="settingsDescription">
+                          <TextBlock Text="{loc:Text VoiceWebRtcNoise}" Classes="settingsTitle" />
+                          <TextBlock x:Name="NoiseSuppressionError" Text="{loc:Text {Binding DpdfNetStatusText}}"
+                                     Classes="settingsHelp"
+                                     IsVisible="{Binding #NoiseSuppressionError.Text, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}" />
+                        </StackPanel>
+                      </Grid>
+                      <WrapPanel Grid.Column="1" ItemSpacing="{DynamicResource RokatUiSpacing}" LineSpacing="4">
+                        <Button Classes="segmentChoice" Classes.current="{Binding NoiseSuppression.IsOff}"
+                                Content="{loc:Text NoiseModeOff}" Command="{Binding NoiseSuppression.SelectModeCommand}"
+                                CommandParameter="{x:Static voice:NoiseSuppressionMode.Off}" />
+                        <Button Classes="segmentChoice" Classes.current="{Binding NoiseSuppression.IsNormal}"
+                                Content="{loc:Text NoiseModeNormal}" Command="{Binding NoiseSuppression.SelectModeCommand}"
+                                CommandParameter="{x:Static voice:NoiseSuppressionMode.Normal}" />
+                        <Button Classes="segmentChoice" Classes.current="{Binding NoiseSuppression.IsAi}"
+                                Content="{loc:Text NoiseModeAi}" Command="{Binding NoiseSuppression.SelectModeCommand}"
+                                CommandParameter="{x:Static voice:NoiseSuppressionMode.Ai}" />
+                      </WrapPanel>
+                    </Grid>
+                    <settings:SettingsReveal IsExpanded="{Binding NoiseSuppression.HasStrength}">
+                      <StackPanel Classes="settingsField settingsSliderField settingsDisclosureContent">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <TextBlock Text="{loc:Text VoiceDpdfNetNoiseLevel}" Classes="settingsTitle" />
+                          <TextBlock Grid.Column="1" Text="{loc:Text {Binding NoiseSuppression.StrengthLabel}}" Classes="settingsValue" />
+                        </Grid>
+                        <Slider Classes="settingsSlider" Minimum="1" Maximum="4" TickFrequency="1"
+                                TickPlacement="BottomRight" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="1"
+                                Value="{Binding NoiseSuppression.Strength, Mode=TwoWay}" />
+                        <Grid ColumnDefinitions="*,2*,2*,*">
+                          <TextBlock Text="{loc:Text VoiceLevelLow}" Classes="settingsHelp" />
+                          <TextBlock Grid.Column="1" Text="{loc:Text VoiceLevelModerate}" Classes="settingsHelp" HorizontalAlignment="Center" />
+                          <TextBlock Grid.Column="2" Text="{loc:Text VoiceLevelHigh}" Classes="settingsHelp" HorizontalAlignment="Center" />
+                          <TextBlock Grid.Column="2" Grid.ColumnSpan="2" Text="{loc:Text VoiceDpdfNetNoiseMaximum}" Classes="settingsHelp" HorizontalAlignment="Right" />
+                        </Grid>
+                        <TextBlock Text="{loc:Text VoiceDpdfNetNoiseLevelHint}" Classes="audioHelp" />
+                      </StackPanel>
+                    </settings:SettingsReveal>
+                  </StackPanel>
+                </Border>
+                <ToggleSwitch IsChecked="{Binding WebRtcHighPassEnabled}" Classes="settingsSwitch">
+                  <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                    <LucideIcon Kind="Funnel" Classes="settingsIcon" />
+                    <StackPanel Grid.Column="1" Classes="settingsDescription">
+                      <TextBlock Text="{loc:Text VoiceWebRtcHighPass}" Classes="settingsTitle" />
+                      <TextBlock Text="{loc:Text VoiceHelpHighPass}" Classes="settingsHelp" />
+                    </StackPanel>
+                  </Grid>
+                </ToggleSwitch>
+              </StackPanel>
+              <Border Classes="settingsDisclosure" Classes.expanded="{Binding WebRtcEchoEnabled}">
+                <StackPanel Classes="settingsSection">
+                  <ToggleSwitch IsChecked="{Binding WebRtcEchoEnabled}" Classes="settingsSwitch">
+                    <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                      <LucideIcon Kind="VolumeX" Classes="settingsIcon" />
+                      <StackPanel Grid.Column="1" Classes="settingsDescription">
+                        <TextBlock Text="{loc:Text VoiceWebRtcEcho}" Classes="settingsTitle" />
+                        <TextBlock Text="{loc:Text VoiceHelpEcho}" Classes="settingsHelp" />
+                      </StackPanel>
+                    </Grid>
+                  </ToggleSwitch>
+                  <settings:SettingsReveal IsExpanded="{Binding WebRtcEchoEnabled}">
+                    <StackPanel Classes="settingsSection settingsDisclosureContent">
+                      <Button Click="OnOpenEchoCheck" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <LucideIcon Kind="Volume2" Size="16" VerticalAlignment="Center" />
+                          <TextBlock Text="{loc:Text VoiceEchoCheckTitle}" />
+                        </StackPanel>
+                      </Button>
+                      <StackPanel Classes="settingsField settingsSliderField">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <TextBlock FontWeight="SemiBold" Text="{loc:Text VoiceWebRtcEchoDelay}"
+                                     VerticalAlignment="Center"
+                                     TextWrapping="Wrap" />
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{loc:Text {Binding WebRtcEchoDelay, StringFormat={}{0:0}}}"
+                                       Classes="settingsValue" />
+                            <TextBlock Text="{loc:Text UiMillisecondsUnit}" Classes="settingsValue" />
+                          </StackPanel>
+                        </Grid>
+                        <Slider Classes="settingsSlider" Minimum="0" Maximum="500" TickFrequency="10"
+                                IsSnapToTickEnabled="True" Value="{Binding WebRtcEchoDelay}" />
+                        <TextBlock Text="{loc:Text VoiceHelpEchoDelay}" Classes="audioHelp" />
+                      </StackPanel>
+                    </StackPanel>
+                  </settings:SettingsReveal>
+                </StackPanel>
+              </Border>
+              <StackPanel Classes="settingsSection">
+                <ToggleSwitch IsChecked="{Binding WebRtcGainEnabled}" Classes="settingsSwitch">
+                  <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                    <LucideIcon Kind="Volume2" Classes="settingsIcon" />
+                    <StackPanel Grid.Column="1" Classes="settingsDescription">
+                      <TextBlock Text="{loc:Text VoiceWebRtcGain}" Classes="settingsTitle" />
+                      <TextBlock Text="{loc:Text VoiceHelpGain}" Classes="settingsHelp" />
+                    </StackPanel>
+                  </Grid>
+                </ToggleSwitch>
+                <Border Classes="settingsDisclosure" Classes.expanded="{Binding WebRtcPreAmpEnabled}">
+                  <StackPanel Classes="settingsSection">
+                    <ToggleSwitch IsChecked="{Binding WebRtcPreAmpEnabled}" Classes="settingsSwitch">
+                      <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                        <LucideIcon Kind="Volume2" Classes="settingsIcon" />
+                        <StackPanel Grid.Column="1" Classes="settingsDescription">
+                          <TextBlock Text="{loc:Text VoiceWebRtcPreAmp}" Classes="settingsTitle" />
+                          <TextBlock Text="{loc:Text VoiceAudioCategoryPreampHint}" Classes="settingsHelp" />
+                        </StackPanel>
+                      </Grid>
+                    </ToggleSwitch>
+                    <settings:SettingsReveal IsExpanded="{Binding WebRtcPreAmpEnabled}">
+                      <StackPanel Classes="settingsField settingsSliderField settingsDisclosureContent">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <TextBlock FontWeight="SemiBold" Text="{loc:Text VoiceWebRtcPreAmpGain}"
+                                     VerticalAlignment="Center"
+                                     TextWrapping="Wrap" />
+                          <TextBlock Grid.Column="1" Text="{loc:Text {Binding WebRtcPreAmpGain, StringFormat={}{0:0.0}×}}"
+                                     Classes="settingsValue" />
+                        </Grid>
+                        <Slider Classes="settingsSlider" Minimum="0.1" Maximum="10" TickFrequency="0.1"
+                                IsSnapToTickEnabled="True" Value="{Binding WebRtcPreAmpGain}" />
+                      </StackPanel>
+                    </settings:SettingsReveal>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </GroupBox>
+      </StackPanel>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

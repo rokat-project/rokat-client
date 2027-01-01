@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="using:Rokat.Desktop.ViewModels.Chat"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             x:Class="Rokat.Desktop.Views.Chat.DirectCallBar"
+             x:DataType="chat:DirectMessagesViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.callSurface">
+      <Setter Property="Background" Value="{DynamicResource RokatInsetBrush}" />
+    </Style>
+    <Style Selector=":is(UserControl).inConversation Button.callPeer">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(UserControl).inConversation Border.callSurface">
+      <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Border Classes="callSurface" IsVisible="{Binding HasCall}"
+          BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+          CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8,4">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+      <LucideIcon Kind="Phone" Size="18" VerticalAlignment="Center"
+                  Foreground="{DynamicResource RokatAccentTextBrush}" />
+      <WrapPanel Grid.Column="1" ItemSpacing="8" LineSpacing="2" VerticalAlignment="Center">
+        <Button Classes="quiet callPeer" Command="{Binding OpenCallConversationCommand}"
+                ToolTip.Tip="{Binding CallPeerName}"
+                VerticalAlignment="Center" MaxWidth="180">
+          <TextBlock Text="{Binding CallPeerName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        </Button>
+        <TextBlock Text="{loc:Text {Binding CallStatus}}" Classes="settingsHelp" VerticalAlignment="Center"
+                   TextWrapping="Wrap" />
+        <TextBlock Text="{loc:Text {Binding CallRouteLabel}}" IsVisible="{Binding IsCallConnected}"
+                   Classes="sectionCaption" VerticalAlignment="Center" TextWrapping="Wrap" />
+      </WrapPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+        <Button Classes="accent iconButton" Command="{Binding AcceptCallCommand}" IsVisible="{Binding IsIncomingCall}"
+                ToolTip.Tip="{loc:Text DirectCallAccept}">
+          <LucideIcon Kind="Phone" Size="18" />
+        </Button>
+        <Button Classes="iconButton quiet" Command="{Binding SilenceCallHereCommand}" IsVisible="{Binding IsIncomingCall}"
+                ToolTip.Tip="{loc:Text DirectCallSilenceHere}">
+          <LucideIcon Kind="BellOff" Size="18" />
+        </Button>
+        <Button Classes="iconButton quiet" Command="{Binding ToggleCallMuteCommand}" IsVisible="{Binding IsCallConnected}"
+                ToolTip.Tip="{loc:Text {Binding CallMuteLabel}}">
+          <Panel>
+            <LucideIcon Kind="Mic" Size="18" IsVisible="{Binding !IsCallMuted}" />
+            <LucideIcon Kind="MicOff" Size="18" IsVisible="{Binding IsCallMuted}" />
+          </Panel>
+        </Button>
+        <Button Classes="iconButton quiet" Command="{Binding CallVideo?.WatchCallScreenCommand}"
+                ToolTip.Tip="{loc:Text DirectCallWatchScreen}">
+          <Button.IsVisible>
+            <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+              <Binding Path="CallVideo?.HasCallScreen" TargetNullValue="False" />
+              <Binding Path="!CallVideo?.IsViewingCallScreen" TargetNullValue="False" />
+            </MultiBinding>
+          </Button.IsVisible>
+          <LucideIcon Kind="Monitor" Size="18" />
+        </Button>
+        <Button Classes="iconButton quiet" Command="{Binding CallVideo?.ExpandViewerCommand}"
+                ToolTip.Tip="{loc:Text VideoExpandViewer}">
+          <Button.IsVisible>
+            <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+              <Binding Path="ShowInlineCallScreen" />
+              <Binding Path="!IsInlineCallExpanded" />
+            </MultiBinding>
+          </Button.IsVisible>
+          <LucideIcon Kind="Maximize2" Size="18" />
+        </Button>
+        <Panel IsVisible="{Binding IsCallConnected}">
+          <Button Classes="iconButton quiet" Command="{Binding CallVideo?.OpenPublishPanelCommand}"
+                  IsVisible="{Binding !CallVideo?.ScreenPublishing, TargetNullValue=False}" ToolTip.Tip="{loc:Text DirectCallShareScreen}">
+            <LucideIcon Kind="MonitorUp" Size="18" />
+          </Button>
+          <Button Classes="iconButton quiet" Command="{Binding CallVideo?.StopScreenCommand}"
+                  IsVisible="{Binding CallVideo?.ScreenPublishing, TargetNullValue=False}" ToolTip.Tip="{loc:Text UiStopScreenSharing}">
+            <LucideIcon Kind="MonitorOff" Size="18" />
+          </Button>
+        </Panel>
+        <Button Classes="iconButton danger" Command="{Binding EndCallCommand}"
+                ToolTip.Tip="{loc:Text {Binding CallEndLabel}}">
+          <LucideIcon Kind="PhoneOff" Size="18" />
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

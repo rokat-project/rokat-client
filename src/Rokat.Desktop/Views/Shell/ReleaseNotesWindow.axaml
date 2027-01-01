@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:shell="clr-namespace:Rokat.Desktop.Views.Shell"
+        x:Class="Rokat.Desktop.Views.Shell.ReleaseNotesWindow" x:DataType="shell:ReleaseNotesWindow"
+        Title="{loc:Text UpdatesNotes}" Width="560" Height="420" MinWidth="320" MinHeight="220"
+        CanMinimize="False" CanMaximize="False" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        WindowDecorations="None" Background="{DynamicResource RokatWindowBrush}">
+  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+          CornerRadius="{DynamicResource ControlCornerRadius}" Padding="22,12">
+    <Grid RowDefinitions="*,Auto" RowSpacing="12">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" AllowAutoHide="False"
+                    Focusable="True">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="sectionTitle" Text="{loc:Text {Binding Heading}}" />
+          <SelectableTextBlock x:Name="ReleaseBody" Text="{loc:Text {Binding Body}}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+      <Grid Grid.Row="1" ColumnDefinitions="*,Auto" HorizontalAlignment="Right" ColumnSpacing="8">
+        <Button x:Name="OpenRelease" Classes="quiet" Click="OnOpenRelease">
+          <TextBlock Text="{loc:Text UpdatesOpenRelease}" TextWrapping="Wrap" TextAlignment="Center" />
+        </Button>
+        <Button x:Name="CloseNotes" Grid.Column="1" Classes="accent" IsDefault="True" IsCancel="True"
+                Content="{loc:Text UiClose}" VerticalAlignment="Center" Click="OnClose" />
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

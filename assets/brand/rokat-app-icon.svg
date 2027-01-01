@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img"
+     aria-labelledby="title desc">
+    <title id="title">Rokat — иконка приложения</title>
+    <desc id="desc">Квадратная иконка с актуальным градиентным знаком R и тёмной подложкой.</desc>
+    <defs>
+        <linearGradient id="surface" x1="64" y1="16" x2="448" y2="496" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#2A2F3A"/>
+            <stop offset=".48" stop-color="#191C27"/>
+            <stop offset="1" stop-color="#0E1016"/>
+        </linearGradient>
+        <linearGradient id="edge" x1="32" y1="16" x2="480" y2="496" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#8C81BB"/>
+            <stop offset=".38" stop-color="#3F4358"/>
+            <stop offset="1" stop-color="#292D3D"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(112 24) rotate(55) scale(330 280)"
+                        gradientUnits="userSpaceOnUse">
+            <stop stop-color="#7B61FF" stop-opacity=".18"/>
+            <stop offset="1" stop-color="#7B61FF" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="accent" x1="0" y1="196" x2="287" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#B259FF"/>
+            <stop offset=".48" stop-color="#7B61FF"/>
+            <stop offset="1" stop-color="#5CC2FF"/>
+        </linearGradient>
+    </defs>
+    <rect x="9" y="9" width="494" height="494" rx="110" fill="url(#surface)"/>
+    <rect x="9" y="9" width="494" height="494" rx="110" fill="url(#glow)"/>
+    <rect x="9" y="9" width="494" height="494" rx="110" fill="none" stroke="url(#edge)" stroke-width="2"/>
+    <g transform="translate(84 138) scale(1.2)" fill="url(#accent)">
+        <path d="M28 0H235L287 57L203 122L263 187H187L126 121L212 52H76Z"/>
+        <path d="M64 76H157L0 196Z"/>
+    </g>
+</svg>

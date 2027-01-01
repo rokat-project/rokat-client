@@ -1,0 +1,126 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:video="clr-namespace:Rokat.Desktop.ViewModels.Video"
+             x:Class="Rokat.Desktop.Views.Video.StreamViewer"
+             x:DataType="video:VideoViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.viewerFrame">
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.viewerFrame.detached">
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Grid.streamSurface">
+      <Setter Property="MinHeight" Value="100" />
+    </Style>
+    <Style Selector=":is(UserControl).inlineCallPreview Grid.streamSurface">
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="Grid.streamSurface Grid.hoverControls">
+      <Setter Property="Opacity" Value="0" /><Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid.streamSurface.controlsActive Grid.hoverControls, Grid.streamSurface.miniViewer Grid.hoverControls, Grid.streamSurface.statusViewer Grid.hoverControls">
+      <Setter Property="Opacity" Value="1" /><Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+    <Style Selector="Grid.hoverControls.keyboardFocus:focus-within">
+      <Setter Property="Opacity" Value="1" /><Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+    <Style Selector="Grid.viewerBackdrop, Border.viewerBackdrop">
+      <Setter Property="Margin" Value="8" />
+      <Setter Property="BackdropEffect">
+        <BlurEffect Radius="8" />
+      </Setter>
+    </Style>
+    <Style Selector="Grid.streamSurface.miniViewer Button.viewerAction">
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="MinWidth" Value="30" />
+      <Setter Property="Padding" Value="4" />
+    </Style>
+    <ContainerQuery Name="viewerFrame" Query="max-height:150">
+      <Style Selector="StackPanel.viewerStatus">
+        <Setter Property="Orientation" Value="Horizontal" />
+      </Style>
+      <Style Selector="Grid.viewerBackdrop, Border.viewerBackdrop">
+        <Setter Property="Margin" Value="8,2" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Border Classes="viewerFrame" Classes.detached="{Binding IsViewerDetached}" Container.Name="viewerFrame" Container.Sizing="Height"
+          Background="{DynamicResource RokatMediaCanvasBrush}"
+          BorderBrush="{DynamicResource RokatBorderBrush}" ClipToBounds="True">
+    <Grid x:Name="StreamSurface" Classes="streamSurface" Background="{DynamicResource RokatMediaCanvasBrush}"
+          Classes.miniViewer="{Binding IsViewerMinimized}" Classes.statusViewer="{Binding HasViewerStatus}"
+          PointerPressed="OnSurfacePointerPressed"
+          PointerExited="OnSurfacePointerExited">
+      <Image Source="{Binding ViewerImage}" Stretch="Uniform" />
+      <StackPanel Classes="viewerStatus" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6" Margin="8"
+                  IsVisible="{Binding HasViewerStatus, FallbackValue=False}" IsHitTestVisible="False">
+        <LucideIcon Kind="LoaderCircle" Size="22" Foreground="{DynamicResource RokatMediaCanvasTextBrush}"
+                    IsVisible="{Binding IsSelectedStreamPending}" HorizontalAlignment="Center" />
+        <TextBlock Text="{loc:Text {Binding ViewerStatusText}}"
+                   Foreground="{DynamicResource RokatMediaCanvasTextBrush}" TextAlignment="Center"
+                   TextWrapping="Wrap" />
+      </StackPanel>
+      <Grid x:Name="ViewerControls" Classes="hoverControls" GotFocus="OnControlsFocusChanged">
+        <Grid Classes="viewerBackdrop" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto"
+              Background="{DynamicResource RokatMediaOverlayBrush}" VerticalAlignment="Top">
+          <TextBlock Text="{loc:Text {Binding SelectedStreamTitle}}" Foreground="{DynamicResource RokatMediaTextBrush}"
+                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{loc:Text {Binding SelectedStreamTitle}}"
+                     VerticalAlignment="Center" FontSize="{DynamicResource RokatSecondaryFontSize}" Margin="8,0" />
+          <Button Grid.Column="1" Classes="viewerAction iconButton" Command="{Binding MinimizeViewerCommand}"
+                  IsVisible="{Binding CanMinimizeViewer, FallbackValue=False}"
+                  ToolTip.Tip="{loc:Text VideoMinimizeViewer}">
+            <LucideIcon Kind="Minimize2" Size="16" />
+          </Button>
+          <Button Grid.Column="1" Classes="viewerAction iconButton" Command="{Binding ExpandViewerCommand}"
+                  IsVisible="{Binding CanExpandViewer, FallbackValue=False}"
+                  ToolTip.Tip="{loc:Text VideoExpandViewer}">
+            <LucideIcon Kind="Maximize2" Size="16" />
+          </Button>
+          <Button Grid.Column="2" Classes="viewerAction iconButton" Command="{Binding DetachViewerCommand}"
+                  IsVisible="{Binding CanMinimizeViewer}"
+                  ToolTip.Tip="{loc:Text VideoDetachViewer}">
+            <LucideIcon Kind="ExternalLink" Size="16" />
+          </Button>
+          <Button Grid.Column="2" Classes="viewerAction iconButton" Command="{Binding ReturnViewerCommand}"
+                  IsVisible="{Binding CanReturnViewer}"
+                  ToolTip.Tip="{loc:Text VideoReturnViewer}">
+            <LucideIcon Kind="LogIn" Size="16" />
+          </Button>
+          <Button Grid.Column="3" Classes="viewerAction iconButton" Command="{Binding ToggleViewerFullscreenCommand}"
+                  IsVisible="{Binding ShowViewerFullscreenAction}" ToolTip.Tip="{loc:Text {Binding ViewerFullscreenLabel}}">
+            <Grid>
+              <LucideIcon Kind="Maximize" Size="16" IsVisible="{Binding !IsAnyViewerFullscreen}" />
+              <LucideIcon Kind="Minimize" Size="16" IsVisible="{Binding IsAnyViewerFullscreen}" />
+            </Grid>
+          </Button>
+          <Button Grid.Column="4" Classes="viewerAction iconButton" Command="{Binding StopViewedPublicationCommand}"
+                  IsVisible="{Binding ShowStopViewedPublication, FallbackValue=False}"
+                  ToolTip.Tip="{loc:Text VideoStopOwnPublication}">
+            <LucideIcon Kind="Square" Size="16" Foreground="{DynamicResource RokatErrorBrush}" />
+          </Button>
+          <Button Grid.Column="5" Classes="viewerAction iconButton" Command="{Binding StopWatchingCommand}"
+                  ToolTip.Tip="{loc:Text {Binding ViewerCloseLabel}}">
+            <LucideIcon Kind="X" Size="16" />
+          </Button>
+        </Grid>
+        <Border Classes="viewerBackdrop" Background="{DynamicResource RokatMediaOverlayBrush}"
+                Padding="8,2" VerticalAlignment="Bottom"
+                IsVisible="{Binding CanControlPlayback, FallbackValue=False}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <LucideIcon Kind="Volume2" Size="16" Foreground="{DynamicResource RokatMediaTextBrush}"
+                        VerticalAlignment="Center" />
+            <Slider Grid.Column="1" Classes="settingsSlider" Minimum="0" Maximum="200"
+                    Value="{Binding ScreenPlaybackVolume}"
+                    ToolTip.Tip="{loc:Text VideoPlaybackVolume}" />
+            <TextBlock Grid.Column="2" Text="{Binding ScreenPlaybackVolume, StringFormat={}{0:0}%}"
+                       Foreground="{DynamicResource RokatMediaTextBrush}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" MinWidth="36" />
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

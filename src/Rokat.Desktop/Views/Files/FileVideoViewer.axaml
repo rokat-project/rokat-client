@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:files="clr-namespace:Rokat.Desktop.Controls.Files"
+             xmlns:local1="clr-namespace:Rokat.Desktop.ViewModels.Files"
+             xmlns:files1="clr-namespace:Rokat.Desktop.Views.Files"
+             x:Class="Rokat.Desktop.Views.Files.FileVideoViewer" Focusable="True"
+             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+  <Grid Background="{DynamicResource RokatViewerBackdropBrush}">
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20" RowSpacing="10" MaxWidth="1400">
+      <Border Background="{DynamicResource RokatFloatingBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+              Padding="12,10">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+          <LucideIcon x:Name="MediaIcon" Kind="Video" Size="22" VerticalAlignment="Center"
+                      Foreground="{DynamicResource RokatAccentTextBrush}" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+            <TextBlock x:Name="NameText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{loc:Text UiSharedFiles}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                       Foreground="{DynamicResource RokatMutedBrush}" />
+          </StackPanel>
+          <Button x:Name="DownloadButton" Grid.Column="2" Classes="quiet" Click="OnDownloadClick"
+                  ToolTip.Tip="{loc:Text UiDownloadOriginal}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon x:Name="DownloadIcon" Kind="Download" Size="17" VerticalAlignment="Center" />
+              <TextBlock x:Name="DownloadLabel" Text="{loc:Text UiDownload}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="3" Classes="iconButton quiet" Click="OnCloseClick" ToolTip.Tip="{loc:Text UiClose}">
+            <LucideIcon Kind="X" Size="20" />
+          </Button>
+        </Grid>
+      </Border>
+      <files:FileVideoPlayerView x:Name="Player" Grid.Row="1" />
+      <ui:StatusStack>
+        <ui:StatusCard x:Name="ErrorNotice" Text="{loc:Text FileDownloadFailed}" IsError="True" IsActive="False" />
+      </ui:StatusStack>
+      <ScrollViewer x:Name="DownloadsArea" Grid.Row="2" x:DataType="local1:FileDownloadsViewModel"
+                    IsVisible="{Binding RowCount}" MaxHeight="120" HorizontalScrollBarVisibility="Disabled">
+        <files1:FileDownloadsView />
+      </ScrollViewer>
+      <files1:DownloadNoticesView x:Name="DownloadNoticesHost" Grid.Row="1" Height="0" />
+      <ui:NotificationHost Grid.Row="1" Grid.RowSpan="2" />
+    </Grid>
+  </Grid>
+</UserControl>

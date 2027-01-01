@@ -1,0 +1,323 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:video="clr-namespace:Rokat.Desktop.ViewModels.Video"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Models.Video"
+             xmlns:video1="clr-namespace:Rokat.Desktop.Controls.Video"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             x:Class="Rokat.Desktop.Views.Video.StreamPublisherView" x:DataType="video:VideoViewModel"
+             Container.Name="publisherBody" Container.Sizing="Width">
+  <UserControl.Styles>
+    <Style Selector="ScrollViewer.publisherDetails TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="ComboBox.streamResolutionChoices ComboBoxItem" x:DataType="vm1:StreamResolutionChoice">
+      <Setter Property="AutomationProperties.Name" Value="{loc:Text {Binding Name}}" />
+      <Setter Property="AutomationProperties.HelpText" Value="{loc:Text {Binding DimensionsHint}}" />
+    </Style>
+    <Style Selector="Expander.screenCoding /template/ ToggleButton">
+      <Setter Property="Padding" Value="0,4" />
+      <Setter Property="AutomationProperties.Name" Value="{loc:Text UiAdditionalSettings}" />
+    </Style>
+    <Style Selector="Grid.streamFields">
+      <Setter Property="ColumnSpacing" Value="{DynamicResource RokatUiSpacing}" />
+    </Style>
+    <Style Selector="Grid.streamFields.stacked">
+      <Setter Property="ColumnSpacing" Value="0" />
+      <Setter Property="RowSpacing" Value="{DynamicResource RokatUiSpacing}" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <DataTemplate x:Key="CaptureSourceTemplate" x:DataType="vm1:PublishSourceChoice">
+      <video1:CaptureSourcePreviewCard Width="184" Margin="0,0,8,8" Padding="0" HorizontalContentAlignment="Stretch"
+                                   Command="{Binding SelectCommand}" CommandParameter="{Binding}">
+        <StackPanel>
+          <Border Height="104" Background="{DynamicResource RokatInsetBrush}" ClipToBounds="True"
+                  CornerRadius="{DynamicResource ControlCornerRadius}">
+            <Grid>
+              <loading:LoadingSkeleton Kind="Image" IsVisible="{Binding IsPreviewLoading}" />
+              <Image Source="{Binding Image}" Stretch="Uniform" />
+              <TextBlock Text="{loc:Text {Binding PlaceholderText}}" IsVisible="{Binding PreviewUnavailable}"
+                         Classes="quiet" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                         TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8" />
+              <Border Background="{DynamicResource RokatAccentBrush}"
+                      CornerRadius="{DynamicResource ControlCornerRadius}" Padding="4" Margin="6"
+                      HorizontalAlignment="Right" VerticalAlignment="Top"
+                      IsVisible="{Binding IsSelected, FallbackValue=False}">
+                <LucideIcon Kind="Check" Size="16" Foreground="{DynamicResource RokatAccentForegroundBrush}" />
+              </Border>
+            </Grid>
+          </Border>
+          <StackPanel Spacing="2" Margin="8">
+            <TextBlock Text="{loc:Text {Binding DisplayName}}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                       ToolTip.Tip="{loc:Text {Binding DisplayName}}" />
+            <TextBlock Text="{loc:Text {Binding SourceLabel}}" Classes="quiet"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{loc:Text {Binding SourceLabel}}" />
+          </StackPanel>
+        </StackPanel>
+      </video1:CaptureSourcePreviewCard>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{DynamicResource RokatUiLargeSpacing}">
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <TextBlock Focusable="True" Classes="sectionTitle" Text="{loc:Text FlowStart}" />
+      <Button Grid.Column="1" Classes="iconButton quiet" Command="{Binding ClosePublishPanelCommand}"
+              ToolTip.Tip="{loc:Text UiClose}">
+        <LucideIcon Kind="X" Size="18" />
+      </Button>
+    </Grid>
+    <ScrollViewer x:Name="PublisherBodyScroll" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                  VerticalScrollBarVisibility="Disabled">
+      <Grid x:Name="PublisherColumns" ColumnDefinitions="*,360" RowDefinitions="*,0"
+            ColumnSpacing="{DynamicResource RokatUiLargeSpacing}">
+        <Grid x:Name="PublisherSources" RowDefinitions="Auto,*" RowSpacing="8">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <WrapPanel VerticalAlignment="Center">
+              <Button Classes="quiet" Margin="0,0,8,0" Content="{loc:Text VideoStopCamera}"
+                      Command="{Binding StopCameraCommand}" IsVisible="{Binding CameraPublishing, FallbackValue=False}" />
+              <Button Classes="quiet" Margin="0,0,8,0" Content="{loc:Text UiStopScreenSharing}"
+                      Command="{Binding StopScreenCommand}" IsVisible="{Binding ScreenPublishing, FallbackValue=False}" />
+            </WrapPanel>
+            <Button Grid.Column="1" Classes="quiet" Command="{Binding RefreshSourcesCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="RefreshCw" Size="16" />
+                <TextBlock Text="{loc:Text FlowRefreshSources}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedSourceTab}" IsEnabled="{Binding !Busy}">
+            <TabItem Header="{loc:Text VideoApplicationsTab}" IsEnabled="{Binding CanPublishScreen}">
+              <ScrollViewer Classes="formScroll">
+                <StackPanel Margin="0,12,0,0">
+                  <TextBlock Text="{loc:Text VideoNoApplications}" IsVisible="{Binding ApplicationsEmpty}"
+                             Classes="quiet" TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding ApplicationSources}"
+                                ItemTemplate="{StaticResource CaptureSourceTemplate}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{loc:Text VideoScreensTab}" IsEnabled="{Binding CanPublishScreen}">
+              <ScrollViewer Classes="formScroll">
+                <StackPanel Margin="0,12,0,0">
+                  <TextBlock Text="{loc:Text VideoNoDisplays}" IsVisible="{Binding DisplaysEmpty}" Classes="quiet"
+                             TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding DisplaySources}"
+                                ItemTemplate="{StaticResource CaptureSourceTemplate}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+            <TabItem Header="{loc:Text VideoCamerasTab}" IsEnabled="{Binding CanPublishCamera}">
+              <ScrollViewer Classes="formScroll">
+                <StackPanel Margin="0,12,0,0">
+                  <TextBlock Text="{loc:Text VideoNoCameras}" IsVisible="{Binding CamerasEmpty}" Classes="quiet"
+                             TextWrapping="Wrap" />
+                  <ItemsControl ItemsSource="{Binding CameraSources}"
+                                ItemTemplate="{StaticResource CaptureSourceTemplate}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </StackPanel>
+              </ScrollViewer>
+            </TabItem>
+          </TabControl>
+        </Grid>
+        <ScrollViewer x:Name="PublisherDetails" Grid.Column="1" Classes="publisherDetails formScroll">
+          <StackPanel Spacing="{DynamicResource RokatSettingsSectionSpacing}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:Text {Binding SelectedPublishSource?.DisplayName}}" FontWeight="SemiBold"
+                         TextWrapping="Wrap" />
+              <Border Background="{DynamicResource RokatInsetBrush}"
+                      CornerRadius="{DynamicResource ControlCornerRadius}" Height="180" ClipToBounds="True">
+                <Grid>
+                  <Image Source="{Binding SelectedPublishSource?.Image}" Stretch="Uniform" />
+                  <TextBlock Margin="14" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap"
+                             Classes="quiet" Text="{loc:Text {Binding SelectedPublishSource?.PlaceholderText}}"
+                             IsVisible="{Binding SelectedPublishSource?.IsPlaceholder, FallbackValue=True, TargetNullValue=True}" />
+                </Grid>
+              </Border>
+            </StackPanel>
+            <StackPanel Spacing="{DynamicResource RokatSettingsFieldSpacing}"
+                        IsVisible="{Binding IsScreenSourceSelected}" IsEnabled="{Binding !Busy}">
+              <GroupBox Classes="settingsGroup" Header="{loc:Text VideoScreenQuality}">
+                <StackPanel Spacing="{DynamicResource RokatUiSpacing}">
+                  <Grid x:Name="ScreenQualityFields" Classes="streamFields" ColumnDefinitions="3*,2*"
+                        RowDefinitions="Auto,0">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="{loc:Text VideoStreamResolution}" Classes="settingsHelp" />
+                      <ComboBox x:Name="ResolutionChoices" Classes="streamResolutionChoices" HorizontalAlignment="Stretch"
+                                ItemsSource="{Binding ScreenEncoding?.StreamResolutions}"
+                                SelectedItem="{Binding ScreenEncoding?.SelectedStreamResolution, Mode=TwoWay}"
+                                AutomationProperties.Name="{loc:Text VideoStreamResolution}"
+                                AutomationProperties.HelpText="{loc:Text {Binding ScreenEncoding?.ScreenQualityDescription}}"
+                                ToolTip.Tip="{loc:Text {Binding ScreenEncoding?.SelectedStreamResolution?.DimensionsHint}}">
+                        <ComboBox.SelectionBoxItemTemplate>
+                          <DataTemplate x:DataType="vm1:StreamResolutionChoice">
+                            <TextBlock Text="{loc:Text {Binding CompactName}}" TextWrapping="NoWrap" />
+                          </DataTemplate>
+                        </ComboBox.SelectionBoxItemTemplate>
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm1:StreamResolutionChoice">
+                            <StackPanel Spacing="2">
+                              <TextBlock Text="{loc:Text {Binding CompactName}}" />
+                              <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding Detail}}" IsVisible="{Binding HasDetail}" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                    <StackPanel x:Name="FrameRateField" Grid.Column="1" Spacing="4">
+                      <TextBlock Text="{loc:Text VideoStreamFrameRate}" Classes="settingsHelp" />
+                      <ComboBox x:Name="FrameRateChoices" HorizontalAlignment="Stretch"
+                                ItemsSource="{Binding ScreenEncoding?.StreamFrameRates}"
+                                SelectedItem="{Binding ScreenEncoding?.SelectedStreamFrameRate, Mode=TwoWay}"
+                                AutomationProperties.Name="{loc:Text VideoStreamFrameRate}">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm1:StreamFrameRateChoice">
+                            <TextBlock Text="{Binding Name}" TextWrapping="NoWrap" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                  </Grid>
+                  <TextBlock x:Name="UnknownSourceHint" Text="{loc:Text VideoSourceQualityHint}" Classes="settingsHelp"
+                             IsVisible="{Binding ScreenEncoding?.IsSourceSizeUnknown, FallbackValue=False, TargetNullValue=False}" />
+                  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,1,0,0">
+                    <Expander x:Name="ScreenCoding" Classes="screenCoding" Theme="{StaticResource RokatDisclosure}"
+                              AutomationProperties.Name="{loc:Text UiAdditionalSettings}" BorderThickness="0"
+                              Padding="0,4,0,0" Background="{DynamicResource RokatClearBrush}">
+                      <Expander.Header>
+                        <TextBlock Text="{loc:Text UiAdditionalSettings}" />
+                      </Expander.Header>
+                      <StackPanel Spacing="{DynamicResource RokatUiSpacing}">
+                        <Grid x:Name="ScreenEncodingFields" Classes="streamFields" ColumnDefinitions="*,*" RowDefinitions="Auto,0">
+                          <StackPanel Spacing="4">
+                            <TextBlock Text="{loc:Text VideoStreamCodec}" Classes="settingsHelp" />
+                            <ComboBox x:Name="StreamCodecPicker" ItemsSource="{Binding ScreenEncoding?.StreamCodecs}"
+                                      SelectedItem="{Binding ScreenEncoding?.SelectedStreamCodec, Mode=TwoWay}"
+                                      AutomationProperties.Name="{loc:Text VideoStreamCodec}"
+                                      HorizontalAlignment="Stretch"
+                                      IsVisible="{Binding !ScreenEncoding?.IsDetectingStreamEncoders, TargetNullValue=False}"
+                                      ToolTip.Tip="{loc:Text {Binding ScreenEncoding?.SelectedStreamCodec?.HardwareHint}}">
+                              <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm1:StreamCodecChoice">
+                                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <TextBlock Text="{loc:Text {Binding Name}}" VerticalAlignment="Center" />
+                                    <Grid Grid.Column="1" VerticalAlignment="Center" Background="Transparent"
+                                          ToolTip.Tip="{loc:Text {Binding HardwareHint}}"
+                                          AutomationProperties.Name="{loc:Text {Binding HardwareHint}}">
+                                      <LucideIcon Kind="Gpu" Size="15" IsVisible="{Binding HasHardware}"
+                                                  Foreground="{DynamicResource RokatSuccessBrush}" />
+                                      <LucideIcon Kind="Cpu" Size="15" IsVisible="{Binding !HasHardware}"
+                                                  Foreground="{DynamicResource RokatDangerBrush}" />
+                                    </Grid>
+                                  </Grid>
+                                </DataTemplate>
+                              </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Classes="settingsHelp" IsVisible="{Binding ScreenEncoding?.IsDetectingStreamEncoders, TargetNullValue=True}"
+                                       Text="{loc:Text VideoStreamHardwareChecking}" />
+                          </StackPanel>
+                          <StackPanel x:Name="ScreenBitrateField" Grid.Column="1" Spacing="4">
+                            <TextBlock Text="{loc:Text ScreenCodingBitrateLabel}" Classes="settingsHelp" />
+                            <ComboBox x:Name="StreamBitratePicker" ItemsSource="{Binding ScreenEncoding?.StreamBitrates}"
+                                      SelectedItem="{Binding ScreenEncoding?.SelectedStreamBitrate, Mode=TwoWay}"
+                                      AutomationProperties.Name="{loc:Text VideoStreamBitrate}" HorizontalAlignment="Stretch">
+                              <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm1:StreamBitrateChoice">
+                                  <TextBlock Text="{loc:Text {Binding Name}}" />
+                                </DataTemplate>
+                              </ComboBox.ItemTemplate>
+                            </ComboBox>
+                          </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{loc:Text {Binding ScreenEncoding?.SelectedStreamCodec?.HardwareHint}}"
+                                   Classes="settingsHelp"
+                                   IsVisible="{Binding !ScreenEncoding?.IsDetectingStreamEncoders, TargetNullValue=False}" />
+                        <TextBlock Text="{loc:Text {Binding ScreenEncoding?.BitratePreferenceHint}}" Classes="settingsHelp"
+                                   IsVisible="{Binding ScreenEncoding?.HasBitratePreferenceHint, FallbackValue=False, TargetNullValue=False}" />
+                        <TextBlock x:Name="QualityLimit" Text="{loc:Text {Binding ScreenEncoding?.ScreenQualityHint}}"
+                                   Classes="settingsHelp" />
+                        <TextBlock x:Name="QualityConstraint" Text="{loc:Text {Binding ScreenEncoding?.ScreenQualityConstraintHint}}"
+                                   Classes="settingsHelp"
+                                   IsVisible="{Binding ScreenEncoding?.HasScreenQualityConstraint, FallbackValue=False, TargetNullValue=False}" />
+                      </StackPanel>
+                    </Expander>
+                  </Border>
+                </StackPanel>
+              </GroupBox>
+              <GroupBox Classes="settingsGroup" Header="{loc:Text VideoAudioSource}">
+                <StackPanel Classes="settingsField">
+                  <ComboBox ItemsSource="{Binding AudioSources}" SelectedItem="{Binding SelectedAudio}"
+                            HorizontalAlignment="Stretch" IsEnabled="{Binding CanPublishScreenAudio}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="vm1:ScreenAudioChoice">
+                        <TextBlock Text="{loc:Text {Binding DisplayName}}" TextWrapping="Wrap" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                  <TextBlock Text="{loc:Text {Binding AudioHint}}" Classes="settingsDescription" />
+                  <settings:SettingsReveal IsExpanded="{Binding HasSelectedScreenAudio}">
+                    <StackPanel Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+                      <StackPanel Classes="settingsField">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <TextBlock Text="{loc:Text VideoAudioVolume}" />
+                          <TextBlock Grid.Column="1" Text="{Binding ScreenAudioVolume, StringFormat={}{0:0}%}" />
+                        </Grid>
+                        <Slider Classes="settingsSlider" Value="{Binding ScreenAudioVolume}" Minimum="0" Maximum="200"
+                                IsEnabled="{Binding CanPublishScreenAudio}" />
+                      </StackPanel>
+                      <CheckBox Content="{loc:Text VideoAudioMute}" IsChecked="{Binding ScreenAudioMuted}"
+                                IsEnabled="{Binding CanPublishScreenAudio}" />
+                    </StackPanel>
+                  </settings:SettingsReveal>
+                </StackPanel>
+              </GroupBox>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </ScrollViewer>
+    <ui:StatusStack>
+      <ui:StatusCard Text="{loc:Text FlowPreparing}" IsActive="{Binding Busy, FallbackValue=False}" IsPending="True" />
+      <ui:StatusCard Text="{loc:Text {Binding ErrorText}}" EventKey="{Binding ErrorText}" IsError="True" />
+    </ui:StatusStack>
+    <Border Grid.Row="2" BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+        <StackPanel x:Name="PublisherErrors" VerticalAlignment="Center">
+          <TextBlock Classes="errorMessage" Text="{loc:Text {Binding SourceChoiceError}}"
+                     IsVisible="{Binding SourceChoiceError, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}}" />
+          <TextBlock Classes="errorMessage" Text="{loc:Text {Binding ScreenEncoding?.ScreenQualityError}}"
+                     IsVisible="{Binding IsScreenSourceSelected}" />
+        </StackPanel>
+        <Button x:Name="StartPublishButton" Grid.Column="1" Classes="accent" Command="{Binding ConfirmPublishCommand}"
+                HorizontalAlignment="Right" VerticalAlignment="Center" HorizontalContentAlignment="Center" MinWidth="240" MinHeight="44">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <LucideIcon Kind="MonitorUp" Size="18" IsVisible="{Binding IsScreenSourceSelected}" />
+            <LucideIcon Kind="Video" Size="18" IsVisible="{Binding !IsScreenSourceSelected}" />
+            <TextBlock Text="{loc:Text FlowStart}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </Border>
+    <ui:NotificationHost Grid.Row="1" />
+  </Grid>
+</UserControl>

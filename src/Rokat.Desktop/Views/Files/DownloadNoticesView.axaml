@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:files="clr-namespace:Rokat.Desktop.ViewModels.Files"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Files"
+             x:Class="Rokat.Desktop.Views.Files.DownloadNoticesView"
+             x:DataType="files:FileDownloadsViewModel">
+  <ItemsControl ItemsSource="{Binding Items}" Height="0">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="local1:FileDownloadItem">
+        <ui:StatusStack>
+          <ui:StatusCard Category="Ordinary" Text="{loc:Text {Binding StateText}}"
+                         Description="{loc:Text {Binding DetailsText}}"
+                         IsActive="{Binding ShowLocalResultNotice}" EventKey="{Binding .}" />
+          <ui:StatusCard Text="{loc:Text {Binding StateText}}"
+                         Description="{loc:Text {Binding FileName}}" IsError="True"
+                         IsActive="{Binding ShowLocalErrorNotice}" EventKey="{Binding StatusEventKey}" />
+        </ui:StatusStack>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

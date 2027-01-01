@@ -1,0 +1,283 @@
+name: Checks
+on:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Include long-running and database checks
+        type: boolean
+        default: false
+  workflow_call:
+    inputs:
+      full:
+        required: true
+        type: boolean
+      revision:
+        required: true
+        type: string
+      contracts:
+        required: true
+        type: string
+      tests:
+        required: true
+        type: string
+      catalog:
+        required: false
+        type: string
+        default: ''
+    secrets:
+      ROKAT_CI_READ_TOKEN:
+        required: true
+    outputs:
+      catalog-artifact:
+        description: Verified catalog artifact for packaging
+        value: ${{ jobs.catalog.outputs.artifact }}
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    if: github.repository == 'rokat-project/rokat-client' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ steps.pin.outputs.tests }}
+      contracts: ${{ steps.pin.outputs.contracts }}
+    steps:
+      - name: Require the private source token
+        env:
+          TOKEN: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+        run: test -n "$TOKEN"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: rokat-project/rokat-tests
+          ref: ${{ inputs.tests || 'master' }}
+          path: rokat-tests
+          token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+          persist-credentials: false
+      - uses: ./rokat-tests/.github/actions/sources
+        with:
+          product: client
+          revision: ${{ inputs.revision || github.sha }}
+          contracts: ${{ inputs.contracts || 'master' }}
+          read-token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+
+      - id: pin
+        shell: bash
+        run: |
+          echo "tests=$(git -C rokat-tests rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "contracts=$(git -C rokat-contracts rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  contracts:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: rokat-project/rokat-tests
+          ref: ${{ needs.resolve.outputs.tests }}
+          path: rokat-tests
+          token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+          persist-credentials: false
+      - uses: ./rokat-tests/.github/actions/sources
+        with:
+          product: contracts
+          revision: ${{ needs.resolve.outputs.contracts }}
+          contracts: ${{ needs.resolve.outputs.contracts }}
+          read-token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+      - uses: ./rokat-tests/.github/actions/check-contracts
+
+  catalog:
+    needs: resolve
+    if: inputs.full == true
+    runs-on: ubuntu-latest
+    outputs:
+      artifact: ${{ steps.snapshot.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: rokat-project/rokat-tests
+          ref: ${{ needs.resolve.outputs.tests }}
+          path: rokat-tests
+          token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+          persist-credentials: false
+      - uses: ./rokat-tests/.github/actions/sources
+        with:
+          product: client
+          revision: ${{ inputs.revision || github.sha }}
+          contracts: ${{ needs.resolve.outputs.contracts }}
+          read-token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+
+      - id: snapshot
+        name: Fetch and verify pinned private catalog
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+          ROKAT_CATALOG_REVISION: ${{ inputs.catalog }}
+        run: |
+          set -euo pipefail
+          bash rokat-tests/scripts/Fetch-GameCatalog.sh "$RUNNER_TEMP/catalog"
+          echo "artifact=verified-catalog-${{ github.run_id }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.snapshot.outputs.artifact }}
+          path: ${{ runner.temp }}/catalog
+          if-no-files-found: error
+          retention-days: 7
+
+  dotnet:
+    needs: [resolve, catalog]
+    if: >-
+      !cancelled() && needs.resolve.result == 'success' &&
+      ((inputs.full == true && needs.catalog.result == 'success') ||
+       (inputs.full != true && needs.catalog.result == 'skipped'))
+    name: ${{ matrix.suite }} · ${{ inputs.full && 'Full' || 'Fast' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            suite: Linux unit and integration
+            projects: Rokat.Client.UnitTests Rokat.Client.IntegrationTests
+          - os: windows-latest
+            suite: Windows desktop
+            projects: Rokat.Desktop.Tests
+    timeout-minutes: 45
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: rokat-project/rokat-tests
+          ref: ${{ needs.resolve.outputs.tests }}
+          path: rokat-tests
+          token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+          persist-credentials: false
+      - uses: ./rokat-tests/.github/actions/sources
+        with:
+          product: client
+          revision: ${{ inputs.revision || github.sha }}
+          contracts: ${{ needs.resolve.outputs.contracts }}
+          read-token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.3'
+          cache: false # Keep private test objects out of shared Actions caches.
+
+      - name: Prepare the pinned Windows C toolchain
+        if: runner.os == 'Windows'
+        working-directory: rokat-tests
+        shell: pwsh
+        run: |
+          $toolchain = ./scripts/client/prepare-pion-runtime.ps1 -GoExecutable (Get-Command go.exe).Source
+          Add-Content -LiteralPath $env:GITHUB_PATH -Value (Split-Path -Parent $toolchain.ZigExecutable)
+
+      - name: Test catalog download and packaging without network
+        if: runner.os == 'Linux'
+        run: python3 rokat-tests/tests/client/release/test-catalog-receipt.py
+
+      - name: Build API generator
+        if: runner.os == 'Linux'
+        working-directory: rokat-tests
+        run: dotnet build tools/Rokat.ApiGenerator/Rokat.ApiGenerator.csproj --configuration Release -p:RestoreLockedMode=true
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: needs.catalog.outputs.artifact != ''
+        with:
+          name: ${{ needs.catalog.outputs.artifact }}
+          path: ${{ runner.temp }}/catalog
+      - name: Verify pinned release catalog
+        if: needs.catalog.outputs.artifact != ''
+        working-directory: rokat-tests
+        shell: pwsh
+        run: |
+          python scripts/client/game_catalog.py "$env:RUNNER_TEMP/catalog"
+          if ($LASTEXITCODE) { throw 'Catalog snapshot verification failed.' }
+          Add-Content $env:GITHUB_ENV "RokatGameCatalogDirectory=$env:RUNNER_TEMP/catalog"
+
+      - name: Build and test client projects
+        working-directory: rokat-tests/tests/client
+        shell: pwsh
+        env:
+          FULL: ${{ inputs.full }}
+          PROJECTS: ${{ matrix.projects }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $options = @()
+          if ($env:FULL -ne 'true') { $options = @('--filter-query', '/[Suite!=Full]') }
+          foreach ($name in $env:PROJECTS.Split(' ')) {
+            $project = "$name/$name.csproj"
+            dotnet restore $project --locked-mode
+            dotnet test --project $project --configuration Release --no-restore --fail-skips on @options
+          }
+
+      - name: Check explicit LAN debug connection scopes
+        if: runner.os == 'Linux'
+        working-directory: rokat-tests/tests/client
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($cidr in '192.168.44.0/24', 'invalid', '192.168.44.20/24') {
+            $env:ROKAT_LAN_DEBUG_CIDR = $cidr
+            dotnet test --project Rokat.Client.UnitTests/Rokat.Client.UnitTests.csproj --configuration Release --no-build --no-restore --fail-skips on --filter-class '*.LanDebugConnectionTests'
+          }
+
+      - name: Verify Native AOT dependency locks
+        if: runner.os == 'Windows'
+        working-directory: rokat-client
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($name in 'Rokat.Desktop', 'Rokat.Launcher', 'Rokat.Updater') {
+            dotnet restore "src/$name/$name.csproj" --locked-mode -p:PublishAot=true
+          }
+
+      - name: Verify the offline Windows release checker
+        if: runner.os == 'Windows'
+        working-directory: rokat-client
+        shell: pwsh
+        run: ../rokat-tests/tests/client/release/test-verify-client-release.ps1
+
+      - name: Verify portable package hygiene
+        if: runner.os == 'Windows'
+        working-directory: rokat-client
+        shell: pwsh
+        run: ../rokat-tests/tests/client/release/test-portable-hygiene.ps1
+
+      - name: Exercise Native AOT update, rollback and key rotation
+        if: runner.os == 'Windows' && inputs.full
+        working-directory: rokat-client
+        shell: pwsh
+        run: ../rokat-tests/tests/client/release/test-portable-update.ps1
+
+
+  pion:
+    needs: resolve
+    name: Linux Pion · ${{ inputs.full && 'Full' || 'Fast' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: rokat-project/rokat-tests
+          ref: ${{ needs.resolve.outputs.tests }}
+          path: rokat-tests
+          token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+          persist-credentials: false
+      - uses: ./rokat-tests/.github/actions/sources
+        with:
+          product: client
+          revision: ${{ inputs.revision || github.sha }}
+          contracts: ${{ needs.resolve.outputs.contracts }}
+          read-token: ${{ secrets.ROKAT_CI_READ_TOKEN }}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.3'
+          cache: false # Keep private test objects out of shared Actions caches.
+
+      - name: Test Pion desktop bridge
+        shell: pwsh
+        env:
+          CGO_ENABLED: '1'
+          GOTOOLCHAIN: local
+          FULL: ${{ inputs.full }}
+        run: ./rokat-tests/tests/Test-Pion.ps1 -Component client -Short:($env:FULL -ne 'true')

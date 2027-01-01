@@ -1,0 +1,622 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:colorConverters="using:Rokat.Desktop.Converters"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:administration1="clr-namespace:Rokat.Desktop.Views.Administration"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:brand="clr-namespace:Rokat.Desktop.Controls.Brand"
+             xmlns:artwork="using:Rokat.Desktop.Controls.Servers"
+             xmlns:settings="using:Rokat.Desktop.Controls.Settings"
+             xmlns:loading="using:Rokat.Desktop.Controls.Loading"
+             xmlns:profile="using:Rokat.Desktop.Controls.Profile"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationView"
+             x:DataType="administration:AdministrationViewModel"
+             Container.Name="settingsHost" Container.Sizing="Width" SizeChanged="OnAdministrationSizeChanged">
+  <UserControl.Resources>
+    <DataTemplate x:Key="AdminLogsPanelTemplate" x:DataType="administration:AdministrationLogsViewModel">
+      <administration1:AdministrationLogsView DataContext="{Binding}" />
+    </DataTemplate>
+    <DataTemplate x:Key="AdminAccentPreviewTemplate" x:DataType="local1:ServerAppearanceAccentPreview">
+      <Border Classes="adminPreviewFrame" Background="{Binding Theme.PreviewChat}" Padding="18,16"
+              BorderBrush="{Binding Theme.PreviewBorder}" ClipToBounds="True">
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <LucideIcon Kind="Hash" Size="15" VerticalAlignment="Center" Foreground="{Binding Theme.PreviewMuted}" />
+            <TextBlock Text="{loc:Text ServerSetupTextChannelDefault}" Foreground="{Binding AccentBrush}"
+                       FontWeight="SemiBold" />
+          </StackPanel>
+          <WrapPanel ItemSpacing="10" LineSpacing="4">
+            <TextBlock Text="{loc:Text UiSampleUserName}" Foreground="{Binding AccentBrush}" FontWeight="SemiBold" />
+            <TextBlock Text="{loc:Text AdminAppearanceSampleText}" Foreground="{Binding Theme.PreviewText}" TextWrapping="Wrap" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+  </UserControl.Styles>
+  <SplitView x:Name="AdministrationNavigation" IsPaneOpen="False" DisplayMode="Inline" OpenPaneLength="256"
+             PaneBackground="{DynamicResource RokatPanelBrush}" UseLightDismissOverlayMode="True"
+             PaneOpened="OnNavigationOpened" PaneClosed="OnNavigationClosed">
+    <SplitView.Pane>
+      <Border x:Name="AdministrationNavigationPane" Classes="adminNavigation" Padding="14,0"
+              BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,1,0" KeyDown="OnNavigationKeyDown"
+              IsEnabled="{Binding !IsNetworkConfirmationOpen}">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" MinHeight="74" Margin="6,0,0,0"
+                ToolTip.Tip="{Binding ServerAddress}">
+            <brand:BrandMark Width="26" Height="24" />
+            <TextBlock Grid.Column="1" Text="{loc:Text UiServerSettings}" FontWeight="SemiBold" FontSize="17"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button x:Name="AdministrationSectionsCloseButton" Grid.Column="2" Classes="iconButton quiet"
+                    IsVisible="False" Click="OnCloseSectionsClick" ToolTip.Tip="{loc:Text AdminSectionsClose}">
+              <LucideIcon Kind="X" Size="16" />
+            </Button>
+          </Grid>
+          <ScrollViewer x:Name="AdministrationNavigationScroll" Grid.Row="1" Classes="settingsNavigationScroll"
+                        HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+            <ItemsControl x:Name="AdministrationNavigationList" ItemsSource="{Binding NavigationGroups}"
+                          IsEnabled="{Binding CanEdit}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local1:AdministrationNavigationGroup">
+                  <StackPanel Margin="0,0,0,12">
+                    <TextBlock Text="{loc:Text {Binding Name}}" Classes="sectionCaption" TextWrapping="Wrap"
+                               Margin="12,4,12,4" />
+                    <ItemsControl ItemsSource="{Binding Pages}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local1:AdministrationPage">
+                          <Button Classes="settingsTab" Classes.current="{Binding IsCurrent}"
+                                  IsEnabled="{Binding IsEnabled}"
+                                  Command="{Binding $parent[UserControl].((administration:AdministrationViewModel)DataContext).SelectSectionCommand}"
+                                  CommandParameter="{Binding Target}" Click="OnNavigationItemClick">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                              <LucideIcon Kind="{Binding Id,
+                                                  Converter={x:Static colorConverters:AdministrationIconConverters.SectionToIcon}}"
+                                          Size="18" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="1" Text="{loc:Text {Binding Name}}" TextWrapping="Wrap"
+                                         VerticalAlignment="Center" />
+                              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <Border Classes="adminWorkspaceBadge" IsVisible="{Binding PrimarySection.HasPendingApprovals}"
+                                        ToolTip.Tip="{loc:Text {Binding PrimarySection.NavigationHint}}">
+                                  <TextBlock Text="{Binding PrimarySection.PendingApprovals}" FontWeight="SemiBold"
+                                             Foreground="{DynamicResource RokatAccentTextBrush}" />
+                                </Border>
+                                <Border Width="6" Height="6" CornerRadius="3"
+                                        VerticalAlignment="Center" Background="{DynamicResource RokatAccentTextBrush}"
+                                        IsVisible="{Binding HasDraft}" ToolTip.Tip="{loc:Text UiUnsavedChanges}"
+                                        AutomationProperties.Name="{loc:Text UiUnsavedChanges}" />
+                              </StackPanel>
+                            </Grid>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+          <Border Grid.Row="2" BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,1,0,0"
+                  Padding="6,12" ToolTip.Tip="{Binding ServerAddress}"
+                  IsVisible="{Binding NavigationProfile, Converter={x:Static converters:ObjectConverters.IsNotNull}}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <Grid Width="36" Height="36">
+                <Border CornerRadius="18" Background="{Binding NavigationAvatar?.Background}" ClipToBounds="True">
+                  <Grid>
+                    <TextBlock Text="{Binding NavigationInitials}" FontWeight="SemiBold"
+                               IsVisible="{Binding !NavigationAvatar?.HasImageOrLoading, FallbackValue=False, TargetNullValue=False}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Foreground="{Binding NavigationAvatar?.FallbackForeground}" />
+                    <profile:ProfileMediaView Content="{Binding NavigationAvatar?.Content}"
+                        FallbackImage="{Binding NavigationAvatar?.Image}"
+                        Crop="{Binding NavigationAvatar?.Crop}" HoverOnly="True"
+                        IsVisible="{Binding NavigationAvatar?.HasImageOrLoading, FallbackValue=False, TargetNullValue=False}" />
+                  </Grid>
+                </Border>
+                <Border Width="13" Height="13" CornerRadius="7" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        Background="{Binding NavigationProfile?.Presence, Converter={x:Static colorConverters:PresenceBrushConverter.Instance}}"
+                        BorderThickness="2" BorderBrush="{DynamicResource RokatPanelBrush}" />
+              </Grid>
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="{Binding NavigationProfile?.DisplayName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                <TextBlock Classes="settingsHelp" IsVisible="{Binding HasFullAccess}" Text="{loc:Text AdminCreatorLabel}" />
+                <TextBlock Classes="settingsHelp" IsVisible="{Binding !HasFullAccess}" Text="{Binding ServerName}"
+                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+    </SplitView.Pane>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+      <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1">
+        <StackPanel>
+          <Border Classes="settingsHeader" BorderThickness="0">
+            <Grid Classes="adminContentColumn" ColumnDefinitions="Auto,*,Auto">
+              <Button x:Name="AdministrationSectionsButton" Classes="iconButton quiet" IsVisible="False"
+                      IsEnabled="{Binding !IsNetworkConfirmationOpen}" Click="OnSectionsClick" Margin="-6,0,10,0"
+                      ToolTip.Tip="{loc:Text AdminSectionsToggle}">
+                <LucideIcon Kind="PanelLeft" Size="18" />
+              </Button>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock x:Name="AdministrationPageTitle" Text="{loc:Text {Binding CurrentPage.Name}}" Classes="pageTitle"
+                           Focusable="True" IsTabStop="False" TextWrapping="Wrap" IsVisible="{Binding HasAdministrationAccess}" />
+                <TextBlock Text="{loc:Text UiServerSettings}" Classes="pageTitle" IsVisible="{Binding !HasAdministrationAccess}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Classes="adminHeaderActions"
+                          VerticalAlignment="Center">
+                <Grid Width="32" Height="32" IsVisible="{Binding !ShowServerLogs}">
+                  <Button Classes="iconButton quiet" Command="{Binding RefreshCommand}" IsEnabled="{Binding CanEdit}"
+                          IsVisible="{Binding HasAdministrationAccess}" ToolTip.Tip="{loc:Text UiRefresh}">
+                    <LucideIcon Kind="RefreshCw" Size="18" IsVisible="{Binding !IsBusy}" />
+                  </Button>
+                  <Border Classes="adminHeaderLoading" Classes.spinning="{Binding IsBusy}"
+                          Classes.motionAllowed="{DynamicResource RokatMotionEnabled}"
+                          IsVisible="{Binding IsBusy}" Width="18" Height="18"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="50%,50%"
+                          ToolTip.Tip="{loc:Text UiWorking}">
+                    <Border.RenderTransform>
+                      <RotateTransform Angle="0" />
+                    </Border.RenderTransform>
+                    <LucideIcon Kind="LoaderCircle" Size="18" Foreground="{DynamicResource RokatAccentTextBrush}" />
+                  </Border>
+                </Grid>
+                <Border Width="1" Height="20" Background="{DynamicResource RokatBorderBrush}"
+                        Opacity="0.6" IsVisible="{Binding !ShowServerLogs}" />
+                <Button Classes="iconButton quiet" Command="{Binding CloseCommand}"
+                        IsEnabled="{Binding !IsNetworkConfirmationOpen}"
+                        ToolTip.Tip="{loc:Text AdminBack}">
+                  <LucideIcon Kind="X" Size="18" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border Classes="adminTabStrip" IsVisible="{Binding HasAdministrationAccess}">
+            <ItemsControl x:Name="AdministrationTabs" Classes="adminContentColumn" ItemsSource="{Binding CurrentPage.Tabs}"
+                          IsVisible="{Binding CurrentPage.HasTabs, FallbackValue=False}" IsEnabled="{Binding CanEdit}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel Classes="adminTabs" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local1:AdministrationTab">
+                  <Button Classes="adminPageTab" Classes.current="{Binding IsCurrent}" IsEnabled="{Binding IsEnabled}"
+                          Content="{loc:Text {Binding Name}}" CommandParameter="{Binding}"
+                          Command="{Binding $parent[UserControl].((administration:AdministrationViewModel)DataContext).SelectTabCommand}" />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+      </Border>
+      <ui:StatusStack>
+        <ui:StatusCard Text="{loc:Text {Binding Status}}"
+                       IsError="{Binding StatusIsError}" EventKey="{Binding Status}"
+                       DismissCommand="{Binding DismissFeedbackCommand}" />
+      </ui:StatusStack>
+      <Grid Grid.Row="2" Classes="adminContentColumn" Margin="24,0">
+        <Border Classes="adminConfirmation" HorizontalAlignment="Left" Margin="0,12,0,0"
+                animation:UiMotion.IsShown="{Binding IsWorkspaceConfirmationVisible}" animation:UiMotion.Effect="Up">
+          <StackPanel Classes="settingsField" IsEnabled="{Binding !IsBusy}">
+            <TextBlock Text="{loc:Text AdminUxRefreshTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Text AdminUxRefreshDescription}" Classes="settingsHelp" />
+            <WrapPanel Classes="settingsActions">
+              <Button Classes="danger" Content="{loc:Text AdminUxDiscardContinue}"
+                      Command="{Binding ConfirmWorkspaceActionCommand}" />
+              <Button Content="{loc:Text UiKeepEditing}" Classes="quiet"
+                      Command="{Binding CancelWorkspaceActionCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+      <Grid Grid.Row="3" Classes="adminContentColumn" Margin="24"
+            IsVisible="{Binding !HasAdministrationAccess}">
+        <GroupBox Classes="settingsGroup" Header="{loc:Text AdminAccessUnavailableTitle}" MaxWidth="480" VerticalAlignment="Center" HorizontalAlignment="Left">
+          <StackPanel Classes="settingsField" IsEnabled="{Binding !IsBusy}">
+            <TextBlock Text="{loc:Text AdminAccessUnavailableHelp}" Classes="settingsHelp" />
+            <Button Classes="accent" Command="{Binding RefreshCommand}" Content="{loc:Text UiRefresh}"
+                    HorizontalAlignment="Left" />
+          </StackPanel>
+        </GroupBox>
+      </Grid>
+      <TransitioningContentControl x:Name="AdministrationPageHost" Grid.Row="3"
+          IsVisible="{Binding HasAdministrationAccess}"
+          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+        <TransitioningContentControl.Resources>
+          <DataTemplate x:Key="Integrations" x:DataType="administration:AdministrationViewModel">
+            <ContentControl Content="{Binding IntegrationWorkspace}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+              <ContentControl.DataTemplates>
+                <DataTemplate DataType="administration:BotIntegrationsViewModel">
+                  <administration1:BotIntegrationsView />
+                </DataTemplate>
+                <DataTemplate DataType="administration:AdministrationViewModel">
+                  <ScrollViewer Classes="settingsContent" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Classes="settingsPage">
+                      <administration1:AdministrationIntegrationSettingsView />
+                    </StackPanel>
+                  </ScrollViewer>
+                </DataTemplate>
+              </ContentControl.DataTemplates>
+            </ContentControl>
+          </DataTemplate>
+          <DataTemplate x:Key="Automod" x:DataType="administration:AdministrationViewModel">
+            <administration1:AutoModerationView DataContext="{Binding AutoModeration}" />
+          </DataTemplate>
+          <DataTemplate x:Key="Overview" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationOverviewView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="General" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationGeneralView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="Media" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationMediaView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="RuntimeSettings" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationRuntimeSettingsView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="ForumLimits" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationRuntimeSettingsView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="DataRetention" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationRetentionView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="Network" x:DataType="administration:AdministrationViewModel">
+            <administration1:NetworkSettingsView DataContext="{Binding NetworkSettings}" />
+          </DataTemplate>
+          <DataTemplate x:Key="Connection" x:DataType="administration:AdministrationViewModel">
+            <ScrollViewer Classes="settingsContent"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Container.Name="settingsBody" Container.Sizing="Width">
+              <Grid Classes="adminContentColumn">
+                <Panel IsVisible="{Binding ShowConnectionLinks}">
+                  <administration1:ConnectionLinksView DataContext="{Binding ConnectionLinksPanel}" />
+                </Panel>
+                <StackPanel Classes="settingsPage" Spacing="{DynamicResource RokatSettingsFieldSpacing}" IsVisible="{Binding ShowConnectionPassword}"
+                            IsEnabled="{Binding CanEdit}">
+                  <TextBlock Text="{loc:Text UiServerPassword}" Classes="sectionTitle" />
+                  <Border Classes="settingsCard">
+                    <StackPanel>
+                      <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <Grid Classes="adminRowTitle" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                          <LucideIcon Kind="Lock" Classes="settingsIcon" />
+                          <StackPanel Grid.Column="1" Classes="settingsDescription">
+                            <TextBlock Classes="settingsTitle" Text="{loc:Text ServerEntryOpen}" IsVisible="{Binding !PasswordRequired}" />
+                            <TextBlock Classes="settingsTitle" Text="{loc:Text ServerEntryPassword}" IsVisible="{Binding PasswordRequired}" />
+                            <TextBlock Classes="settingsHelp" Text="{loc:Text AdminPasswordAccessOpen}" IsVisible="{Binding !PasswordRequired}" />
+                          </StackPanel>
+                        </Grid>
+                        <StackPanel Classes="adminRowDetails" VerticalAlignment="Center">
+                          <ToggleButton IsChecked="{Binding IsPasswordEditorOpen, Mode=TwoWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <LucideIcon Kind="KeyRound" Size="16" VerticalAlignment="Center" />
+                              <TextBlock Text="{loc:Text UiSetPassword}" IsVisible="{Binding !PasswordRequired}" />
+                              <TextBlock Text="{loc:Text UiChangePassword}" IsVisible="{Binding PasswordRequired}" />
+                            </StackPanel>
+                          </ToggleButton>
+                        </StackPanel>
+                      </Grid>
+                      <settings:SettingsReveal IsExpanded="{Binding IsPasswordEditorOpen}">
+                        <StackPanel Classes="settingsRows">
+                          <Border Classes="settingsRule" />
+                          <StackPanel Classes="settingsField" IsEnabled="{Binding !RemovePassword}">
+                            <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{loc:Text {Binding PasswordDraftHint}}" Classes="settingsHelp" />
+                              <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #NewPasswordInput}" />
+                            </Grid>
+                            <TextBox x:Name="NewPasswordInput" Text="{Binding NewPassword}" PasswordChar="●" MaxLength="256" />
+                          </StackPanel>
+                          <ToggleSwitch IsChecked="{Binding RemovePassword}" Classes="settingsSwitch">
+                            <StackPanel>
+                              <TextBlock Text="{loc:Text AdminRemovePassword}" IsVisible="{Binding PasswordRequired}" Classes="settingsTitle" />
+                              <TextBlock Text="{loc:Text AdminPasswordKeepOpen}" IsVisible="{Binding !PasswordRequired}" Classes="settingsTitle" />
+                            </StackPanel>
+                          </ToggleSwitch>
+                          <Border Classes="settingsRule" />
+                          <ToggleSwitch IsChecked="{Binding RevokeSessions}" Classes="settingsSwitch">
+                            <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                              <LucideIcon Kind="LogOut" Classes="settingsIcon" />
+                              <StackPanel Grid.Column="1" Classes="settingsDescription">
+                                <TextBlock Text="{loc:Text AdminRevokeSessions}" Classes="settingsTitle" />
+                                <TextBlock Text="{loc:Text AdminRevokeSessionsHelp}" Classes="settingsHelp" />
+                              </StackPanel>
+                            </Grid>
+                          </ToggleSwitch>
+                        </StackPanel>
+                      </settings:SettingsReveal>
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="settingsCard settingsNotice" IsVisible="{Binding ShowPasswordVisibilityHelp}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                      <LucideIcon Kind="Info" Size="17" VerticalAlignment="Top" Foreground="{DynamicResource RokatAccentTextBrush}" />
+                      <StackPanel Grid.Column="1" Classes="settingsDescription">
+                        <TextBlock Text="{loc:Text AdminPasswordVisibility}" Classes="settingsNoticeTitle" />
+                        <TextBlock Text="{loc:Text NetworkAdminPasswordWarning}" Classes="settingsHelp" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                  <Border Classes="settingsCard settingsNotice" IsVisible="{Binding ShowPasswordNetworkWarning}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                      <LucideIcon Kind="TriangleExclamationPoint" Size="17" VerticalAlignment="Top" Foreground="{DynamicResource RokatWarningBrush}" />
+                      <StackPanel Grid.Column="1" Classes="settingsDescription">
+                        <TextBlock Text="{loc:Text AdminPasswordVisibility}" Classes="settingsNoticeTitle" />
+                        <TextBlock Text="{loc:Text {Binding PasswordNetworkWarning}}" Classes="settingsHelp" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </ScrollViewer>
+          </DataTemplate>
+          <DataTemplate x:Key="Performance" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationPerformanceView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="Roles" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationRolesView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="Bans" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationBansView DataContext="{Binding BansPanel}" />
+          </DataTemplate>
+          <DataTemplate x:Key="AdminParticipants" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationParticipantsView DataContext="{Binding ParticipantsPanel}" />
+          </DataTemplate>
+          <DataTemplate x:Key="Appearance" x:DataType="administration:AdministrationViewModel">
+            <ScrollViewer Classes="settingsContent"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Container.Name="appearanceProfileBody" Container.Sizing="Width">
+              <Grid x:Name="AppearanceProfileLayout" MaxWidth="{StaticResource RokatSettingsGroupMaxWidth}"
+                    ColumnDefinitions="57*,43*" RowDefinitions="Auto,Auto"
+                    ColumnSpacing="{DynamicResource RokatUiLargeSpacing}">
+                <Grid.Styles>
+                  <Style Selector="Grid#AppearanceProfileLayout">
+                    <Setter Property="RowSpacing" Value="{DynamicResource RokatUiLargeSpacing}" />
+                  </Style>
+                  <Style Selector="StackPanel#AppearanceProfilePreview">
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                  </Style>
+                  <Style Selector="StackPanel#AppearanceProfileEditor">
+                    <Setter Property="Grid.Row" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                  </Style>
+                  <ContainerQuery Name="appearanceProfileBody" Query="min-width:870">
+                    <Style Selector="Grid#AppearanceProfileLayout">
+                      <Setter Property="RowSpacing" Value="0" />
+                    </Style>
+                    <Style Selector="StackPanel#AppearanceProfilePreview">
+                      <Setter Property="Grid.ColumnSpan" Value="1" />
+                    </Style>
+                    <Style Selector="StackPanel#AppearanceProfileEditor">
+                      <Setter Property="Grid.Row" Value="0" />
+                      <Setter Property="Grid.Column" Value="1" />
+                      <Setter Property="Grid.ColumnSpan" Value="1" />
+                    </Style>
+                  </ContainerQuery>
+                  <Style Selector="StackPanel.artworkActions">
+                    <Setter Property="Grid.Column" Value="2" />
+                  </Style>
+                  <ContainerQuery Name="appearanceProfileBody" Query="max-width:510">
+                    <Style Selector="StackPanel.artworkActions">
+                      <Setter Property="Grid.Row" Value="1" />
+                      <Setter Property="Grid.Column" Value="1" />
+                      <Setter Property="Grid.ColumnSpan" Value="2" />
+                      <Setter Property="Margin" Value="0,6,0,0" />
+                    </Style>
+                  </ContainerQuery>
+                </Grid.Styles>
+                <StackPanel x:Name="AppearanceProfilePreview" Classes="settingsField">
+                  <TextBlock Text="{loc:Text UiPreview}" Classes="sectionTitle" />
+                  <Border Classes="settingsCard">
+                    <administration1:ServerAppearancePreviewView />
+                  </Border>
+                </StackPanel>
+                <StackPanel x:Name="AppearanceProfileEditor" Classes="settingsField" IsEnabled="{Binding CanEdit}">
+                  <TextBlock Text="{loc:Text AdminAppearanceServer}" Classes="sectionTitle" />
+                  <Border Classes="settingsCard">
+                    <StackPanel Classes="settingsRows">
+                      <Grid ColumnDefinitions="78,*,Auto" ColumnSpacing="16" RowDefinitions="Auto,Auto" Classes="artworkRow">
+                        <Border Width="50" Height="50" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                Background="{DynamicResource RokatSurfaceBrush}"
+                                BorderBrush="{DynamicResource RokatBorderBrush}"
+                                BorderThickness="{DynamicResource RokatControlBorderThickness}"
+                                CornerRadius="4" ClipToBounds="True">
+                          <Grid>
+                            <TextBlock Text="{Binding AppearancePreviewInitials}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource RokatMutedBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       IsVisible="{Binding !AppearanceArtwork.HasBanner}" />
+                            <loading:LoadingSkeleton Kind="Image"
+                                IsVisible="{Binding AppearanceArtwork.IsBannerLoading}" />
+                            <artwork:ServerBannerImage DataContext="{Binding AppearanceArtwork}" />
+                          </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1" Classes="settingsDescription">
+                          <TextBlock Text="{loc:Text UiIcon}" Classes="settingsTitle" />
+                          <TextBlock Text="{loc:Text AdminAppearanceIconSpec}" Classes="settingsHelp">
+                            <ToolTip.Tip>
+                              <StackPanel Spacing="4">
+                                <TextBlock Text="{loc:Text AdminAppearanceImageFormats}" />
+                                <TextBlock Text="{loc:Text AdminAppearanceIconSize}" />
+                              </StackPanel>
+                            </ToolTip.Tip>
+                          </TextBlock>
+                          <TextBlock Text="{loc:Text {Binding BannerAppearanceState}}" Classes="settingsHelp"
+                                     IsVisible="{Binding ShowBannerAppearanceState}" />
+                        </StackPanel>
+                        <StackPanel Classes="artworkActions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <Button Classes="quiet iconButton" Command="{Binding ChooseServerBannerCommand}"
+                                  ToolTip.Tip="{loc:Text {Binding BannerChooseReplaceLabel}}">
+                            <LucideIcon Kind="Pencil" Size="17" />
+                          </Button>
+                          <Button Classes="quiet iconButton" Command="{Binding EditServerBannerCommand}"
+                                  IsVisible="{Binding HasBannerAppearance}" ToolTip.Tip="{loc:Text UiEditCrop}">
+                            <LucideIcon Kind="Crop" Size="17" />
+                          </Button>
+                          <Button Classes="quiet iconButton" Command="{Binding RemoveBannerCommand}"
+                                  Foreground="{DynamicResource RokatDangerBrush}"
+                                  ToolTip.Tip="{loc:Text UiRemoveIcon}"
+                                  IsVisible="{Binding CanRemoveServerBanner}">
+                            <LucideIcon Kind="Trash" Size="18" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                      <Border Classes="settingsRule" />
+                      <Grid ColumnDefinitions="78,*,Auto" ColumnSpacing="16" RowDefinitions="Auto,Auto" Classes="artworkRow">
+                        <Border Width="78" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                Background="{DynamicResource RokatWindowBrush}"
+                                BorderBrush="{DynamicResource RokatBorderBrush}"
+                                BorderThickness="{DynamicResource RokatControlBorderThickness}"
+                                CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+                          <artwork:ServerCoverFrame>
+                            <Grid>
+                              <Border Background="{Binding AppearanceArtwork.CoverColor, Converter={x:Static colorConverters:ServerCoverBrushConverter.Background}}" />
+                              <profile:ProfileMediaView Content="{Binding AppearanceArtwork.CoverContent}"
+                                  Crop="{Binding AppearanceArtwork.CoverCrop}"
+                                  IsLoading="{Binding AppearanceArtwork.IsCoverLoading}" />
+                              <loading:LoadingSkeleton Kind="Image"
+                                  IsVisible="{Binding AppearanceArtwork.IsCoverLoading}" />
+                            </Grid>
+                          </artwork:ServerCoverFrame>
+                        </Border>
+                        <StackPanel Grid.Column="1" Classes="settingsDescription">
+                          <TextBlock Text="{loc:Text AdminAppearanceCoverLabel}" Classes="settingsTitle" />
+                          <TextBlock Text="{loc:Text AdminAppearanceCoverSpec}" Classes="settingsHelp">
+                            <ToolTip.Tip>
+                              <StackPanel Spacing="4">
+                                <TextBlock Text="{loc:Text AdminAppearanceImageFormats}" />
+                                <TextBlock Text="{loc:Text AdminAppearanceCoverSize}" />
+                              </StackPanel>
+                            </ToolTip.Tip>
+                          </TextBlock>
+                          <TextBlock Text="{loc:Text {Binding CoverAppearanceState}}" Classes="settingsHelp"
+                                     IsVisible="{Binding ShowCoverAppearanceState}" />
+                        </StackPanel>
+                        <StackPanel Classes="artworkActions" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                          <Button Classes="quiet iconButton" Command="{Binding ChooseServerCoverCommand}"
+                                  ToolTip.Tip="{loc:Text {Binding CoverChooseReplaceLabel}}">
+                            <LucideIcon Kind="Pencil" Size="17" />
+                          </Button>
+                          <Button Classes="quiet iconButton" Command="{Binding EditServerCoverCommand}"
+                                  IsVisible="{Binding HasCoverAppearance}" ToolTip.Tip="{loc:Text UiEditCrop}">
+                            <LucideIcon Kind="Crop" Size="17" />
+                          </Button>
+                          <Button Classes="quiet iconButton" Command="{Binding RemoveCoverCommand}"
+                                  Foreground="{DynamicResource RokatDangerBrush}"
+                                  ToolTip.Tip="{loc:Text ServerCoverRemove}"
+                                  IsVisible="{Binding CanRemoveServerCover}">
+                            <LucideIcon Kind="Trash" Size="18" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                      <Border Classes="settingsRule" />
+                      <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <TextBlock Text="{loc:Text AdminAppearanceBackgroundColor}" Classes="settingsTitle" />
+                          <Button Grid.Column="1" Classes="quiet" Command="{Binding ResetCoverColorCommand}"
+                                  Padding="6,3" MinHeight="28" ToolTip.Tip="{loc:Text AdminAppearanceUseThemeColor}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <LucideIcon Kind="RotateCcw" Size="16" VerticalAlignment="Center" />
+                              <TextBlock Text="{loc:Text AdminAppearanceUseThemeColor}" />
+                            </StackPanel>
+                          </Button>
+                        </Grid>
+                        <administration1:AdministrationColorField Value="{Binding CoverColorDraft}"
+                            Label="{loc:Text AdminAppearanceBackgroundColor}" />
+                        <TextBlock Text="{loc:Text {Binding CoverColorHint}}" Classes="settingsHelp"
+                                   Classes.adminAppearanceError="{Binding IsCoverColorInvalid}"
+                                   IsVisible="{Binding ShowCoverColorHint}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </ScrollViewer>
+          </DataTemplate>
+          <DataTemplate x:Key="AppearanceAccents" x:DataType="administration:AdministrationViewModel">
+            <ScrollViewer Classes="settingsContent"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Container.Name="settingsBody" Container.Sizing="Width">
+              <StackPanel Classes="settingsPage settingsBlocks">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text AdminDarkTheme}" Classes="sectionTitle" />
+                  <Border Classes="settingsCard">
+                    <StackPanel Classes="settingsRows">
+                      <administration1:AdministrationColorField Label="{loc:Text AdminDarkAccent}"
+                          Value="{Binding DarkAccent}" IsEnabled="{Binding CanEdit}" />
+                      <TextBlock Text="{loc:Text {Binding DarkAccentHint}}" Classes="settingsHelp adminAppearanceError"
+                                 IsVisible="{Binding IsDarkAccentInvalid}" />
+                      <ContentControl Content="{Binding DarkAccentPreview}"
+                                      ContentTemplate="{StaticResource AdminAccentPreviewTemplate}"
+                                      HorizontalContentAlignment="Stretch" IsHitTestVisible="False" Focusable="False" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text AdminLightTheme}" Classes="sectionTitle" />
+                  <Border Classes="settingsCard">
+                    <StackPanel Classes="settingsRows">
+                      <administration1:AdministrationColorField Label="{loc:Text AdminLightAccent}"
+                          Value="{Binding LightAccent}" IsEnabled="{Binding CanEdit}" />
+                      <TextBlock Text="{loc:Text {Binding LightAccentHint}}" Classes="settingsHelp adminAppearanceError"
+                                 IsVisible="{Binding IsLightAccentInvalid}" />
+                      <ContentControl Content="{Binding LightAccentPreview}"
+                                      ContentTemplate="{StaticResource AdminAccentPreviewTemplate}"
+                                      HorizontalContentAlignment="Stretch" IsHitTestVisible="False" Focusable="False" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </DataTemplate>
+          <DataTemplate x:Key="AppearanceEmojis" x:DataType="administration:AdministrationViewModel">
+            <ScrollViewer Classes="settingsContent"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Container.Name="settingsBody" Container.Sizing="Width">
+              <administration1:ServerEmojiCatalogView DataContext="{Binding EmojiCatalog}" />
+            </ScrollViewer>
+          </DataTemplate>
+          <DataTemplate x:Key="FileLimits" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationStorageView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="Diagnostics" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationDiagnosticsView DataContext="{Binding}" />
+          </DataTemplate>
+          <DataTemplate x:Key="ServerLogs" x:DataType="administration:AdministrationViewModel">
+            <ContentControl Content="{Binding LogsPanel}" ContentTemplate="{StaticResource AdminLogsPanelTemplate}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+          </DataTemplate>
+          <DataTemplate x:Key="Audit" x:DataType="administration:AdministrationViewModel">
+            <administration1:AdministrationAuditView DataContext="{Binding AuditPanel}" />
+          </DataTemplate>
+        </TransitioningContentControl.Resources>
+      </TransitioningContentControl>
+      <Border Grid.Row="4" Classes="adminSectionActions" IsVisible="{Binding ShowSectionActions}">
+        <Grid Classes="adminFlexibleRow adminContentColumn adminSaveFooter" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+          <StackPanel Classes="adminRowTitle settingsDescription">
+            <TextBlock x:Name="AdministrationSectionStatus" Text="{loc:Text {Binding SectionActionHint}}"
+                       Classes="settingsHelp" />
+          </StackPanel>
+          <WrapPanel Classes="adminRowActions settingsActions">
+            <Button Classes="quiet" Command="{Binding ResetSectionCommand}" Click="OnSectionActionClick"
+                    Content="{loc:Text UiDiscardChanges}" />
+            <Button Classes="accent" Command="{Binding SaveSectionCommand}" Click="OnSectionActionClick">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="Save" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Text UiSave}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+        </Grid>
+      </Border>
+      <ui:StatusStack>
+        <ui:StatusCard Text="{loc:Text {Binding SectionChangesHint}}" EventKey="{Binding SectionResult}"
+                       IsActive="{Binding HasSectionResult}" IsError="{Binding SectionSaveIsError}"
+                       DismissCommand="{Binding DismissSectionResultCommand}" />
+      </ui:StatusStack>
+    </Grid>
+  </SplitView>
+</UserControl>

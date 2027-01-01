@@ -1,0 +1,84 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Styles.Resources>
+    <ControlTheme x:Key="RokatDisclosureHeader" TargetType="ToggleButton">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="MinHeight" Value="{DynamicResource RokatControlMinHeight}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid>
+            <Border x:Name="HeaderInteractionSurface"
+                    Background="{DynamicResource RokatClearBrush}" CornerRadius="{TemplateBinding CornerRadius}"
+                    Padding="{TemplateBinding Padding}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
+                <LucideIcon x:Name="HeaderChevron" Grid.Column="1" Kind="ChevronDown" Size="16"
+                            Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center"
+                            IsHitTestVisible="False" />
+              </Grid>
+            </Border>
+            <Border x:Name="HeaderFocusOutline" CornerRadius="{TemplateBinding CornerRadius}"
+                    BorderThickness="2" IsHitTestVisible="False" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:checked /template/ LucideIcon#HeaderChevron">
+        <Setter Property="Kind" Value="ChevronUp" />
+      </Style>
+      <Style Selector="^:pointerover:not(:disabled) /template/ Border#HeaderInteractionSurface">
+        <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+      </Style>
+      <Style Selector="^:pressed:not(:disabled) /template/ Border#HeaderInteractionSurface">
+        <Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" />
+      </Style>
+      <Style Selector="^:focus-visible /template/ Border#HeaderFocusOutline">
+        <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+      </Style>
+      <Style Selector="^:disabled /template/ LucideIcon#HeaderChevron">
+        <Setter Property="Foreground" Value="{DynamicResource RokatDisabledBrush}" />
+      </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="RokatDisclosure" TargetType="Expander">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="{DynamicResource RokatInsetBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+      <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="Padding" Value="{DynamicResource RokatSettingsCardPadding}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+            <StackPanel>
+              <ToggleButton Theme="{StaticResource RokatDisclosureHeader}"
+                            Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                            IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
+              <Border IsVisible="{TemplateBinding IsExpanded}" Padding="{TemplateBinding Padding}"
+                      BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,1,0,0">
+                <ContentPresenter x:Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+              </Border>
+            </StackPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </Styles.Resources>
+
+  <Style Selector="Expander.settingsExpander, Expander.markdownDetails">
+    <Setter Property="Theme" Value="{StaticResource RokatDisclosure}" />
+  </Style>
+  <Style Selector="Expander.settingsExpander">
+    <Setter Property="MaxWidth" Value="{DynamicResource RokatSettingsGroupMaxWidth}" />
+  </Style>
+  <Style Selector="Expander.markdownDetails">
+    <Setter Property="Margin" Value="0,3" />
+    <Setter Property="Padding" Value="{DynamicResource RokatControlPadding}" />
+  </Style>
+</Styles>

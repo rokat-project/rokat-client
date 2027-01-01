@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="248" viewBox="0 0 1120 248" role="img" aria-labelledby="title description">
+  <title id="title">Rokat Client</title>
+  <desc id="description">Текстовое сообщение и голосовая запись с кнопкой воспроизведения.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2=".4">
+      <stop stop-color="#0E1016"/><stop offset="1" stop-color="#181B30"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#AFA5FF" stop-opacity=".18"/><stop offset="1" stop-color="#AFA5FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="panel" x1="0" x2=".6" y2="1">
+      <stop stop-color="#303550"/><stop offset="1" stop-color="#181C30"/>
+    </linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.25" fill="#B4C3ED" opacity=".17"/>
+    </pattern>
+    <clipPath id="frame"><rect width="1120" height="248" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1120" height="248" fill="url(#background)"/>
+    <ellipse cx="844" cy="128" rx="380" ry="226" fill="url(#glow)"/>
+    <path d="M624 0H1120V248H426Z" fill="url(#grid)"/>
+    <g fill="none" stroke="#AFA5FF" stroke-width="1.5" opacity=".3">
+      <path d="M391 274C597 250 552 50 786 63S995 45 1109 -22"/>
+      <path d="M462 281C669 186 611 107 827 118S1028 228 1156 159" stroke-dasharray="5 9"/>
+    </g>
+    <g transform="translate(52 43) scale(.36)">
+    <defs>
+        <linearGradient id="mark-accent" x1="0" y1="196" x2="287" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#B259FF"/>
+            <stop offset=".48" stop-color="#7B61FF"/>
+            <stop offset="1" stop-color="#5CC2FF"/>
+        </linearGradient>
+        <linearGradient id="letter-accent" x1="0" y1="1" x2="1" y2="0">
+            <stop stop-color="#B259FF"/>
+            <stop offset=".48" stop-color="#7B61FF"/>
+            <stop offset="1" stop-color="#5CC2FF"/>
+        </linearGradient>
+    </defs>
+    <g transform="translate(32 26)" fill="url(#mark-accent)">
+        <path d="M28 0H235L287 57L203 122L263 187H187L126 121L212 52H76Z"/>
+        <path d="M64 76H157L0 196Z"/>
+    </g>
+    <g transform="translate(379 71.5)">
+        <g fill="#E8ECF5">
+            <path
+                d="M15.7219 0L131.9519 0L161.1497 32.0053L113.984 68.5027L147.6738 105L105 105L70.7487 67.9412L119.0374 29.1979L42.6738 29.1979ZM35.9358 42.6738L88.1551 42.6738L0 110.0535Z"/>
+            <path fill-rule="evenodd"
+                  d="M211.5 0L285.5 0L296.7 16L274.8 89L254 105L180 105L168.8 89L190.7 16ZM211.4649 30.3062L196.2567 81L245.8371 81L254.0351 74.6938L269.2433 24L219.6629 24Z"/>
+            <path
+                d="M325.9716 0L294.4716 105L319.5284 105L351.0284 0ZM329.6343 61.7118L412.2105 0L373.7895 0L315.8657 43.2882ZM313.6655 59.5513L348.9423 105L378.0577 105L331.8345 45.4487Z"/>
+            <path
+                d="M417.5863 105L493.9373 1.823L491.777 0L466.6737 0L388.9737 105ZM475.903 0L490.603 105L514.837 105L501.257 8L491.777 0Z"/>
+            <path fill="url(#letter-accent)" d="M473.7771 42.5154L481.405 97L433.4585 97Z"/>
+            <path d="M534.5 0H632.5L635.3 4L629.3 24H594.8284L570.5284 105H545.4716L569.7716 24H527.3Z"/>
+        </g>
+    </g>
+    </g>
+    <path d="M67 176h40" stroke="#AFA5FF" stroke-width="5" stroke-linecap="round"/>
+    <text x="129" y="188" fill="#AFA5FF" font-family="Consolas, 'Liberation Mono', monospace" font-size="35" font-weight="bold" letter-spacing="5">CLIENT</text>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <rect x="679" y="36" width="272" height="95" rx="20" fill="url(#panel)" stroke="#464C69" stroke-width="2"/>
+      <circle cx="722" cy="83" r="22" fill="#AFA5FF"/>
+      <circle cx="722" cy="77" r="6" fill="#26294C"/><path d="M710 94a12 9 0 0 1 24 0Z" fill="#26294C"/>
+      <path d="M766 70h137" stroke="#E8ECF5" stroke-width="9"/>
+      <path d="M766 95h89" stroke="#8D96BA" stroke-width="8"/>
+      <path d="M792 114h202a20 20 0 0 1 20 20v47a20 20 0 0 1-20 20h-8v19l-31-19H792a20 20 0 0 1-20-20v-47a20 20 0 0 1 20-20Z" fill="#6B59E7" stroke="#998CFF" stroke-width="2"/>
+      <path d="M803 145l19 12-19 12Z" fill="#FFF"/>
+      <path d="M842 154v6 M851 147v20 M860 152v10 M869 141v32 M878 133v48 M887 143v28 M896 150v14 M905 147v20 M914 136v42 M923 145v24 M932 153v8 M941 149v16 M950 142v30 M959 145v24 M968 153v8 M977 150v14 M986 154v6" stroke="#F0EDFF" stroke-width="5"/>
+      <path d="M632 93v-24m-12 12h24M1044 91l11-12m-5 24 16-2" stroke="#7CCFFF" stroke-width="4"/>
+      <circle cx="740" cy="99" r="7" stroke="#252944" stroke-width="3" fill="#70DECA"/>
+    </g>
+  </g>
+</svg>

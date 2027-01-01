@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             xmlns:overlay="clr-namespace:Rokat.Desktop.ViewModels.Overlay"
+             xmlns:overlay1="clr-namespace:Rokat.Desktop.Controls.Overlay"
+             x:Class="Rokat.Desktop.Views.Overlay.GameOverlayPreview"
+             x:DataType="overlay:GameOverlaySettingsViewModel">
+  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+          CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+    <Viewbox Stretch="Uniform">
+      <Canvas x:Name="GameCanvas" Width="960" Height="540" Background="{DynamicResource RokatChatSurfaceBrush}">
+        <Grid Width="960" Height="540" IsHitTestVisible="False">
+          <Border Background="{DynamicResource RokatAccentTextBrush}" Opacity="0.14">
+            <Border.OpacityMask>
+              <DrawingBrush TileMode="Tile" DestinationRect="0,0,26,26" SourceRect="0,0,26,26">
+                <DrawingBrush.Drawing>
+                  <DrawingGroup>
+                    <GeometryDrawing Brush="Transparent" Geometry="M0,0 H26 V26 H0 Z" />
+                    <GeometryDrawing Brush="White">
+                      <GeometryDrawing.Geometry>
+                        <EllipseGeometry Center="13,13" RadiusX="1.6" RadiusY="1.6" />
+                      </GeometryDrawing.Geometry>
+                    </GeometryDrawing>
+                  </DrawingGroup>
+                </DrawingBrush.Drawing>
+              </DrawingBrush>
+            </Border.OpacityMask>
+          </Border>
+          <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <LucideIcon Kind="Gamepad2" Size="42" Foreground="{DynamicResource RokatMutedBrush}"
+                        HorizontalAlignment="Center" />
+            <TextBlock Text="{loc:Text GameOverlayGameArea}" Foreground="{DynamicResource RokatMutedBrush}"
+                       HorizontalAlignment="Center" FontSize="26" />
+          </StackPanel>
+        </Grid>
+        <Border x:Name="OverlayPanel" Width="1" Height="120"
+                Background="Transparent" Cursor="SizeAll" Focusable="True"
+                PointerPressed="OnDragPressed" PointerMoved="OnDragMoved" PointerReleased="OnDragReleased"
+                PointerCaptureLost="OnDragCaptureLost" KeyDown="OnPreviewKeyDown">
+          <Grid>
+            <Viewbox Stretch="Uniform" Opacity="{Binding Opacity}">
+              <Grid x:Name="PreviewContent" Width="1" Height="120">
+                <overlay1:GameOverlayBackdrop Background="{DynamicResource RokatPanelBrush}"
+                                        Opacity="{Binding BackgroundOpacity}" />
+                <StackPanel x:Name="PreviewRows" TextElement.FontSize="19">
+                  <Grid Height="40" ColumnDefinitions="34,*" ColumnSpacing="12" Margin="14,0"
+                        HorizontalAlignment="Left">
+                    <Border Width="34" Height="34" CornerRadius="17"
+                            Background="{DynamicResource RokatSurfaceBrush}">
+                      <TextBlock Text="A" FontWeight="SemiBold" Foreground="{DynamicResource RokatTextBrush}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto"
+                          HorizontalAlignment="Left" VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text UiYou}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource RokatTextBrush}" />
+                      <LucideIcon Grid.Column="1" Kind="MicOff" Margin="10,0,0,0" Size="20"
+                                  Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Grid>
+                  <Grid Height="40" ColumnDefinitions="34,*" ColumnSpacing="12" Margin="14,0"
+                        HorizontalAlignment="Left">
+                    <Border Width="34" Height="34" CornerRadius="17" BorderThickness="2"
+                            BorderBrush="{DynamicResource RokatSuccessBrush}"
+                            Background="{DynamicResource RokatSurfaceBrush}">
+                      <TextBlock Text="{Binding #SampleMira.Text, Converter={x:Static converters:NotificationConverters.AuthorInitial}}" FontWeight="SemiBold" Foreground="{DynamicResource RokatTextBrush}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto"
+                          HorizontalAlignment="Left" VerticalAlignment="Center">
+                      <TextBlock x:Name="SampleMira" Text="{loc:Text UiSampleUserName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource RokatTextBrush}" />
+                      <LucideIcon Grid.Column="1" Kind="Mic" Margin="10,0,0,0" Size="20"
+                                  Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Grid>
+                  <Grid Height="40" ColumnDefinitions="34,*" ColumnSpacing="12" Margin="14,0"
+                        HorizontalAlignment="Left">
+                    <Border Width="34" Height="34" CornerRadius="17"
+                            Background="{DynamicResource RokatSurfaceBrush}">
+                      <TextBlock Text="{Binding #SampleKai.Text, Converter={x:Static converters:NotificationConverters.AuthorInitial}}" FontWeight="SemiBold" Foreground="{DynamicResource RokatTextBrush}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <Grid Grid.Column="1" ColumnDefinitions="*,Auto"
+                          HorizontalAlignment="Left" VerticalAlignment="Center">
+                      <TextBlock x:Name="SampleKai" Text="{loc:Text SettingsSampleKai}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource RokatTextBrush}" />
+                      <LucideIcon Grid.Column="1" Kind="Headphones" Margin="10,0,0,0" Size="20"
+                                  Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Grid>
+                </StackPanel>
+              </Grid>
+            </Viewbox>
+            <Rectangle Stroke="{DynamicResource RokatAccentTextBrush}" StrokeDashArray="2,4" StrokeThickness="1.5"
+                       Opacity="0.65" RadiusX="6" RadiusY="6" IsHitTestVisible="False" />
+            <LucideIcon Kind="GripVertical" Size="16" Margin="4" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Foreground="{DynamicResource RokatAccentBrush}" IsHitTestVisible="False"
+                        IsVisible="{Binding #OverlayPanel.IsFocused}" />
+          </Grid>
+        </Border>
+      </Canvas>
+    </Viewbox>
+  </Border>
+</UserControl>

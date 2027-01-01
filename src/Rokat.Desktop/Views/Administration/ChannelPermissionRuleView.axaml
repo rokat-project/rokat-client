@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:administration="clr-namespace:Rokat.Desktop.Models.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.ChannelPermissionRuleView" x:Name="RuleView"
+             x:DataType="administration:ChannelPermissionRule"
+             Container.Name="permissionRule" Container.Sizing="Width">
+  <UserControl.Styles>
+    <Style Selector="Button.ruleDeny:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatErrorBrush}" />
+    </Style>
+    <Style Selector="Button.ruleInherit:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatInputBorderBrush}" />
+    </Style>
+    <Style Selector="Button.ruleAllow:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatSuccessBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatSuccessBrush}" />
+    </Style>
+    <Style Selector="Button.ruleDeny:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.ruleInherit:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.ruleAllow:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatDisabledBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.ruleDeny:focus-visible /template/ ContentPresenter#PART_ContentPresenter, Button.ruleInherit:focus-visible /template/ ContentPresenter#PART_ContentPresenter, Button.ruleAllow:focus-visible /template/ ContentPresenter#PART_ContentPresenter, Button.iconButton:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="StackPanel.permissionChoices"><Setter Property="Grid.Column" Value="2" /></Style>
+    <ContainerQuery Name="permissionRule" Query="max-width:420">
+      <Style Selector="StackPanel.permissionChoices">
+        <Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="3" /><Setter Property="Margin" Value="0,4,0,0" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+    <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto"
+          ColumnSpacing="{DynamicResource RokatSettingsFieldSpacing}">
+      <TextBlock Text="{loc:Text {Binding Name}}" FontWeight="SemiBold" TextWrapping="Wrap"
+                 VerticalAlignment="Center" />
+      <ui:HelpIndicator x:Name="PermissionHelp" Grid.Column="1" ToolTip.Placement="Top" ToolTip.VerticalOffset="-24"
+                        AutomationProperties.Name="{loc:Text {Binding Name}}"
+                        AutomationProperties.HelpText="{loc:Text {Binding Description}}">
+        <LucideIcon Kind="Info" Size="16" />
+        <ToolTip.Tip>
+          <TextBlock Text="{loc:Text {Binding Description}}" TextWrapping="Wrap" MaxWidth="320" />
+        </ToolTip.Tip>
+      </ui:HelpIndicator>
+      <StackPanel Classes="permissionChoices" Orientation="Horizontal" Spacing="{DynamicResource RokatUiSpacing}"
+                  VerticalAlignment="Top" IsEnabled="{Binding #RuleView.CanEdit}">
+        <Button Classes="iconButton quiet" Classes.ruleDeny="{Binding IsDenied}" Command="{Binding DenyCommand}"
+                ToolTip.Tip="{loc:Text PermissionDeny}">
+          <LucideIcon Kind="X" Size="16" />
+        </Button>
+        <Button Classes="iconButton quiet" Classes.ruleInherit="{Binding IsInherited}" Command="{Binding InheritCommand}"
+                ToolTip.Tip="{loc:Text PermissionInherit}">
+          <LucideIcon Kind="Minus" Size="16" />
+        </Button>
+        <Button Classes="iconButton quiet" Classes.ruleAllow="{Binding IsAllowed}" Command="{Binding AllowCommand}"
+                ToolTip.Tip="{loc:Text PermissionAllow}">
+          <LucideIcon Kind="Check" Size="16" />
+        </Button>
+      </StackPanel>
+    </Grid>
+  </Border>
+</UserControl>

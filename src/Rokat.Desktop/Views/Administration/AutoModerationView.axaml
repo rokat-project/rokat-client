@@ -1,0 +1,874 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             xmlns:avaloniaConverters="using:Avalonia.Data.Converters"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:administration1="clr-namespace:Rokat.Desktop.Views.Administration"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Administration.AutoModerationView" x:DataType="administration:AutoModerationViewModel"
+             Container.Name="autoModBody" Container.Sizing="Width">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.autoModError">
+      <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="IsVisible"
+              Value="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static converters:TextValuePresenceConverter.Instance}}" />
+    </Style>
+    <Style Selector="Border.autoModNotice">
+      <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <Style Selector="TextBox.autoModMultiline">
+      <Setter Property="MaxHeight" Value="220" />
+    </Style>
+    <Style Selector="Grid.autoModFooter &gt; WrapPanel">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Grid.autoModPair &gt; StackPanel.autoModFirst">
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+    </Style>
+    <Style Selector="Grid.autoModPair &gt; StackPanel.autoModSecond">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Grid.journalDates DatePicker">
+      <Setter Property="MaxWidth" Value="{StaticResource RokatSettingsGroupMaxWidth}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Grid.journalDates DatePicker /template/ DatePickerPresenter">
+      <Setter Property="MinWidth" Value="{Binding $parent[DatePicker].Bounds.Width}" />
+    </Style>
+    <!-- Allow for two native 296 DIP pickers, their gap and the largest card padding. -->
+    <ContainerQuery Name="autoModBody" Query="max-width:720">
+      <Style Selector="Grid.journalDates &gt; StackPanel">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.journalDates &gt; StackPanel.autoModSecond">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="autoModBody" Query="max-width:560">
+      <Style Selector="Grid.autoModFooter &gt; StackPanel">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.autoModFooter &gt; WrapPanel">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+      <Style Selector="Grid.autoModPair &gt; StackPanel.autoModFirst">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.autoModPair &gt; StackPanel.autoModSecond">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <StackPanel Classes="adminContentColumn" Margin="32,0" Spacing="8">
+      <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+        <Grid.IsVisible>
+          <MultiBinding Converter="{x:Static avaloniaConverters:BoolConverters.And}">
+            <Binding Path="ShowRuleFooter" />
+            <Binding Path="!AutoModEnabled" />
+          </MultiBinding>
+        </Grid.IsVisible>
+        <LucideIcon Kind="Shield" Size="16" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{loc:Text AdminAutoMod}" Classes="settingsTitle" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{loc:Text {Binding SettingsStatus}}" Classes="settingsHelp" VerticalAlignment="Center" />
+      </Grid>
+      <ui:StatusStack>
+        <ui:StatusCard Text="{loc:Text {Binding Status}}" IsError="{Binding StatusIsError}"
+                       EventKey="{Binding Status}" DismissCommand="{Binding DismissStatusCommand}" />
+      </ui:StatusStack>
+      <Border Classes="adminConfirmation" IsVisible="{Binding ShowDiscardConfirmation}">
+        <StackPanel Classes="settingsField">
+          <TextBlock Text="{loc:Text AutoModDiscardHelp}" TextWrapping="Wrap" />
+          <WrapPanel Classes="settingsActions">
+            <Button Classes="danger" Content="{loc:Text UiDiscardChanges}" Command="{Binding ConfirmDiscardCommand}" />
+            <Button x:Name="KeepRuleDraftInput" Content="{loc:Text UiKeepEditing}"
+                    Command="{Binding CancelDiscardCommand}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <Grid Grid.Row="1" Classes="adminContentColumn" ColumnDefinitions="*,Auto"
+          Margin="32,8,32,0" IsVisible="{Binding HasRemoteChanges}">
+      <TextBlock Text="{loc:Text AutoModRemoteChanges}" Classes="settingsHelp" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Command="{Binding RefreshCommand}" Classes="iconButton quiet"
+              VerticalAlignment="Top" IsEnabled="{Binding !IsLoading}" ToolTip.Tip="{loc:Text UiRefresh}">
+        <Grid>
+          <LucideIcon Kind="RefreshCw" Size="18" IsVisible="{Binding !IsLoading}" />
+          <Border Classes="adminHeaderLoading" Classes.spinning="{Binding IsLoading}"
+                  Classes.motionAllowed="{DynamicResource RokatMotionEnabled}" Width="18" Height="18"
+                  RenderTransformOrigin="50%,50%" IsVisible="{Binding IsLoading}">
+            <Border.RenderTransform>
+              <RotateTransform />
+            </Border.RenderTransform>
+            <LucideIcon Kind="LoaderCircle" Size="18" />
+          </Border>
+        </Grid>
+      </Button>
+    </Grid>
+    <ScrollViewer x:Name="RuleWorkspaceScroll" Grid.Row="2" Classes="settingsContent"
+                  HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnRuleListScrollChanged"
+                  IsVisible="{Binding !JournalPane}">
+      <StackPanel Classes="settingsPage">
+        <StackPanel Classes="settingsPage" IsVisible="{Binding CanManage}">
+          <StackPanel Classes="settingsBlocks" IsVisible="{Binding ShowRuleList}">
+            <Border Classes="settingsCard">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                <StackPanel Classes="settingsDescription settingsCopy">
+                  <TextBlock Classes="settingsTitle" Text="{loc:Text AdminAutoMod}" />
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text AutoModSwitchSummary}" IsVisible="{Binding AutoModEnabled}" />
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text AutoModSwitchHelp}" IsVisible="{Binding !AutoModEnabled}" />
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding SettingsStatus}}" IsVisible="{Binding !CanChangeEnabled}" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoModEnabled}" IsEnabled="{Binding CanChangeEnabled}"
+                              Classes="settingsSwitch"
+                              ToolTip.Tip="{loc:Text AutoModSwitchHelp}" />
+              </Grid>
+            </Border>
+            <StackPanel Classes="settingsField">
+              <Grid Classes="adminWorkspaceToolbar" ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <TextBlock x:Name="RuleListHeading" Text="{loc:Text UiRules}" Classes="sectionTitle"
+                             Focusable="True" />
+                  <Border Classes="adminWorkspaceBadge">
+                    <TextBlock Text="{loc:Text {Binding RuleCount}}" />
+                  </Border>
+                </StackPanel>
+                <Button Grid.Column="1" Command="{Binding ChooseRuleTypeCommand}"
+                        IsEnabled="{Binding CanSelectRule}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="Plus" Size="16" /><TextBlock Text="{loc:Text AutoModCreate}" />
+                  </StackPanel>
+                </Button>
+              </Grid>
+              <Button Content="{loc:Text UiKeepEditing}" Command="{Binding ResumeRuleCommand}"
+                      Classes="quiet" HorizontalAlignment="Left" IsVisible="{Binding HasRuleDraftChanges}"
+                      IsEnabled="{Binding CanSelectRule}" />
+              <Border Classes="adminWorkspaceEmpty" IsVisible="{Binding !HasRules}">
+                <StackPanel Classes="settingsField">
+                  <LucideIcon Kind="ShieldCheck" Size="20" HorizontalAlignment="Left"
+                              Foreground="{DynamicResource RokatMutedBrush}" />
+                  <TextBlock Text="{loc:Text AutoModNoRules}" Classes="settingsTitle" />
+                  <TextBlock Text="{loc:Text AutoModWorkspaceEmptyHelp}" Classes="settingsHelp" />
+                </StackPanel>
+              </Border>
+              <Border Classes="settingsCard" IsVisible="{Binding HasRules}">
+                <ItemsControl x:Name="RuleRowsControl" Classes="adminTable" ItemsSource="{Binding RuleRows}"
+                              IsEnabled="{Binding CanSelectRule}" loading:LoadingState.IsLoading="{Binding IsRuleBusy}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local1:AutoModRuleRow">
+                      <Border Classes="adminTableRow">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                          <Button Classes="adminWorkspaceRow adminTableButton"
+                                  GotFocus="OnRuleRowGotFocus" PointerPressed="OnRuleRowPointerPressed"
+                                  Command="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).OpenRuleCommand}"
+                                  CommandParameter="{Binding Rule}">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                              <StackPanel Classes="settingsDescription" VerticalAlignment="Center">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                  <TextBlock Text="{Binding Name}" Classes="settingsTitle" />
+                                  <Border Grid.Column="1" Width="6" Height="6" CornerRadius="3" IsVisible="{Binding HasDraft}"
+                                          Background="{DynamicResource RokatAccentTextBrush}" ToolTip.Tip="{loc:Text UiUnsavedChanges}"
+                                          AutomationProperties.Name="{loc:Text UiUnsavedChanges}" />
+                                </Grid>
+                                <TextBlock Text="{loc:Text {Binding Summary}}" Classes="settingsHelp" />
+                              </StackPanel>
+                              <LucideIcon Grid.Column="1" Kind="Pencil" Size="16" VerticalAlignment="Center"
+                                          Foreground="{DynamicResource RokatMutedBrush}" />
+                            </Grid>
+                          </Button>
+                          <ToggleSwitch Grid.Column="1" Classes="settingsSwitch" IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                        GotFocus="OnRuleRowGotFocus" PointerPressed="OnRuleRowPointerPressed"
+                                        ToolTip.Tip="{loc:Text AutoModEditEnabled}"
+                                        Command="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).EditRuleEnabledCommand}"
+                                        CommandParameter="{Binding Rule}" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Classes="adminWorkspaceList" IsVisible="{Binding ChoosingRuleType}">
+            <Button Command="{Binding ReturnToRulesCommand}" Classes="quiet" HorizontalAlignment="Left"
+                    IsEnabled="{Binding CanSelectRule}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="ArrowLeft" Size="16" /><TextBlock Text="{loc:Text AutoModBackToRules}" />
+              </StackPanel>
+            </Button>
+            <TextBlock x:Name="TypePickerHeading" Text="{loc:Text AutoModWorkspaceChooseType}" Classes="settingsTitle"
+                       Focusable="True" />
+            <ItemsControl ItemsSource="{Binding Types}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="administration:AutoModTriggerOption">
+                  <Button Classes="adminWorkspaceRow"
+                          Command="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).CreateSelectedRuleCommand}"
+                          CommandParameter="{Binding}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                      <Border Classes="adminWorkspaceIcon">
+                        <LucideIcon Kind="{Binding Value,
+                                            Converter={x:Static converters:AdministrationIconConverters.AutoModTriggerToIcon}}"
+                                    Size="18" />
+                      </Border>
+                      <StackPanel Grid.Column="1" Classes="settingsDescription">
+                        <TextBlock Text="{loc:Text {Binding Name}}" FontWeight="SemiBold" />
+                        <TextBlock Text="{loc:Text {Binding Description}}" Classes="settingsHelp" />
+                      </StackPanel>
+                      <LucideIcon Grid.Column="2" Kind="Plus" Size="16" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{loc:Text AutoModWorkspaceQuotaHelp}" Classes="settingsHelp" />
+          </StackPanel>
+          <StackPanel Classes="settingsField" IsVisible="{Binding ShowRuleEditor}"
+                      MaxWidth="{StaticResource RokatSettingsGroupMaxWidth}">
+            <Grid Classes="adminWorkspaceToolbar" ColumnDefinitions="*,Auto">
+              <Button Command="{Binding ReturnToRulesCommand}" Classes="quiet" HorizontalAlignment="Left"
+                      IsEnabled="{Binding CanSelectRule}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <LucideIcon Kind="ArrowLeft" Size="16" /><TextBlock Text="{loc:Text AutoModBackToRules}" />
+                </StackPanel>
+              </Button>
+              <WrapPanel Grid.Column="1" Classes="settingsActions" IsEnabled="{Binding CanSelectRule}">
+                <Button Classes="iconButton quiet" Command="{Binding CopyRuleCommand}"
+                        ToolTip.Tip="{loc:Text AutoModCopy}">
+                  <LucideIcon Kind="Copy" Size="18" />
+                </Button>
+                <Button Classes="iconButton quiet" Command="{Binding PrepareDeleteCommand}"
+                        ToolTip.Tip="{loc:Text UiDelete}">
+                  <LucideIcon Kind="Trash" Size="18" />
+                </Button>
+              </WrapPanel>
+            </Grid>
+            <Border Classes="adminConfirmation" IsVisible="{Binding ShowDeleteConfirmation}">
+              <StackPanel Classes="settingsField">
+                <TextBlock Text="{Binding DeleteRuleName}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AutoModDeleteHelp}" Classes="settingsHelp" />
+                <WrapPanel Classes="settingsActions">
+                  <Button Classes="danger" Content="{loc:Text UiDelete}" Command="{Binding DeleteRuleCommand}" />
+                  <Button x:Name="KeepRuleDeleteInput" Content="{loc:Text UiKeepEditing}"
+                          Command="{Binding CancelDeleteCommand}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="settingsCard">
+              <Grid Classes="autoModPair adminWorkspaceHeader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+                    ColumnSpacing="16" RowSpacing="12"
+                    DataContext="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).Editor, FallbackValue={x:Null}}"
+                    x:DataType="administration:AutoModRuleEditor"
+                    IsEnabled="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).CanEdit}">
+                <StackPanel Classes="settingsDescription autoModFirst">
+                  <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Text AutoModRuleName}" Classes="settingsTitle" />
+                    <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #RuleNameInput}" />
+                  </Grid>
+                  <TextBox x:Name="RuleNameInput" Text="{Binding Name}" MaxLength="200" />
+                  <TextBlock Text="{loc:Text {Binding NameError}}" Classes="autoModError" />
+                  <TextBlock Text="{loc:Text {Binding TriggerName}}" Classes="adminWorkspaceMeta" />
+                </StackPanel>
+                <StackPanel Classes="settingsDescription autoModSecond">
+                  <ToggleSwitch IsChecked="{Binding Enabled}" Content="{loc:Text AutoModEnabled}"
+                                Classes="settingsSwitch" ToolTip.Tip="{loc:Text AutoModEnableHelp}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <WrapPanel x:Name="EditorSectionHeading" Classes="adminTabs" Focusable="True">
+              <Button Content="{loc:Text AutoModConditions}" Command="{Binding ShowConditionsSectionCommand}"
+                      Classes="adminPageTab" Classes.current="{Binding ShowConditions}" />
+              <Button Content="{loc:Text UiActions}" Command="{Binding ShowActionsSectionCommand}"
+                      Classes="adminPageTab" Classes.current="{Binding ShowActions}" />
+              <Button Content="{loc:Text AutoModExemptions}" Command="{Binding ShowExemptionsSectionCommand}"
+                      Classes="adminPageTab" Classes.current="{Binding ShowExemptions}" />
+              <Button Content="{loc:Text AutoModPreviewTab}" Command="{Binding ShowPreviewSectionCommand}"
+                      Classes="adminPageTab" Classes.current="{Binding ShowPreview}" />
+            </WrapPanel>
+          </StackPanel>
+          <StackPanel
+              DataContext="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).Editor}"
+              x:DataType="administration:AutoModRuleEditor"
+              IsVisible="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).ShowRuleEditor}"
+              IsEnabled="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).CanEdit}"
+              Classes="settingsPage" MaxWidth="{StaticResource RokatSettingsGroupMaxWidth}">
+            <StackPanel Classes="settingsPage"
+                        IsVisible="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).ShowConditions}">
+              <Border Classes="settingsCard" IsVisible="{Binding IsCustom}">
+                <Grid Classes="autoModPair adminWorkspaceHeader" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                  <StackPanel Classes="settingsDescription autoModFirst" VerticalAlignment="Top">
+                    <TextBlock Text="{loc:Text AutoModWords}" Classes="settingsTitle" />
+                    <TextBlock Text="{loc:Text AutoModWordsHelp}" Classes="settingsHelp" />
+                    <TextBox x:Name="WordsInput" Classes="autoModMultiline" Text="{Binding Keywords}"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96"
+                             MaxLength="130000" />
+                    <TextBlock Text="{loc:Text {Binding KeywordCount}}" Classes="settingsHelp" />
+                    <TextBlock Text="{loc:Text {Binding WordsError}}" Classes="autoModError" />
+                  </StackPanel>
+                  <StackPanel Classes="settingsDescription autoModSecond" VerticalAlignment="Top">
+                    <TextBlock Text="{loc:Text AutoModRegex}" Classes="settingsTitle" />
+                    <TextBlock Text="{loc:Text AutoModRegexHelp}" Classes="settingsHelp" />
+                    <TextBox x:Name="PatternsInput" Classes="autoModMultiline" Text="{Binding Patterns}"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="96"
+                             MaxLength="6000" />
+                    <TextBlock Text="{loc:Text {Binding PatternCount}}" Classes="settingsHelp" />
+                    <TextBlock Text="{loc:Text {Binding PatternsError}}" Classes="autoModError" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <GroupBox Classes="settingsGroup" Header="{loc:Text AutoModSpam}" IsVisible="{Binding IsSpam}">
+                <StackPanel Classes="settingsField">
+                  <TextBlock x:Name="SpamConditions" Text="{loc:Text AutoModSpamHelp}" Classes="settingsHelp"
+                             Focusable="True" />
+                  <TextBlock Text="{loc:Text {Binding SpamError}}" Classes="autoModError" />
+                  <Border Classes="settingsDisclosure" Classes.expanded="{Binding RepeatedText}">
+                    <StackPanel>
+                      <CheckBox IsChecked="{Binding RepeatedText}" Content="{loc:Text AutoModRepeatedText}" />
+                      <settings:SettingsReveal IsExpanded="{Binding RepeatedText}">
+                        <Grid Classes="autoModPair settingsDisclosureContent" ColumnDefinitions="*,*"
+                              RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                          <StackPanel Classes="settingsField autoModFirst">
+                            <TextBlock Text="{loc:Text AutoModCount}" />
+                            <settings:DraftNumberInput x:Name="AutoModRepeatedAttempts"
+                                                       Value="{Binding RepeatedTextCount, Mode=TwoWay}" />
+                            <TextBlock Text="{loc:Text {Binding RepeatedTextCountError}}" Classes="autoModError" />
+                          </StackPanel>
+                          <StackPanel Classes="settingsField autoModSecond">
+                            <TextBlock Text="{loc:Text AutoModWindowSeconds}" />
+                            <NumericUpDown Value="{Binding RepeatedTextWindow}" Minimum="1" Maximum="3600"
+                                           FormatString="0" />
+                          </StackPanel>
+                        </Grid>
+                      </settings:SettingsReveal>
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="settingsDisclosure" Classes.expanded="{Binding Frequency}">
+                    <StackPanel>
+                      <CheckBox IsChecked="{Binding Frequency}" Content="{loc:Text AutoModFrequency}" />
+                      <settings:SettingsReveal IsExpanded="{Binding Frequency}">
+                        <Grid Classes="autoModPair settingsDisclosureContent" ColumnDefinitions="*,*"
+                              RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                          <StackPanel Classes="settingsField autoModFirst">
+                            <TextBlock Text="{loc:Text AutoModCount}" />
+                            <NumericUpDown Value="{Binding FrequencyCount}" Minimum="2" Maximum="1000" FormatString="0" />
+                          </StackPanel>
+                          <StackPanel Classes="settingsField autoModSecond">
+                            <TextBlock Text="{loc:Text AutoModWindowSeconds}" />
+                            <NumericUpDown Value="{Binding FrequencyWindow}" Minimum="1" Maximum="3600"
+                                           FormatString="0" />
+                          </StackPanel>
+                        </Grid>
+                      </settings:SettingsReveal>
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="settingsDisclosure" Classes.expanded="{Binding CrossChannel}">
+                    <StackPanel>
+                      <CheckBox IsChecked="{Binding CrossChannel}" Content="{loc:Text AutoModCrossChannel}" />
+                      <settings:SettingsReveal IsExpanded="{Binding CrossChannel}">
+                        <Grid Classes="autoModPair settingsDisclosureContent" ColumnDefinitions="*,*"
+                              RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                          <StackPanel Classes="settingsField autoModFirst">
+                            <TextBlock Text="{loc:Text AutoModScopeCount}" />
+                            <NumericUpDown Value="{Binding CrossChannelCount}" Minimum="2" Maximum="1000"
+                                           FormatString="0" />
+                          </StackPanel>
+                          <StackPanel Classes="settingsField autoModSecond">
+                            <TextBlock Text="{loc:Text AutoModWindowSeconds}" />
+                            <NumericUpDown Value="{Binding CrossChannelWindow}" Minimum="1" Maximum="3600"
+                                           FormatString="0" />
+                          </StackPanel>
+                        </Grid>
+                      </settings:SettingsReveal>
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="settingsDisclosure" Classes.expanded="{Binding RepeatedCharacters}">
+                    <StackPanel>
+                      <CheckBox IsChecked="{Binding RepeatedCharacters}" Content="{loc:Text AutoModRepeatedCharacters}" />
+                      <settings:SettingsReveal IsExpanded="{Binding RepeatedCharacters}">
+                        <StackPanel Classes="settingsField settingsDisclosureContent">
+                          <TextBlock Text="{loc:Text AutoModCharacterThreshold}" />
+                          <NumericUpDown Value="{Binding RepeatedCharactersCount}" Minimum="10" Maximum="1000"
+                                         FormatString="0" />
+                        </StackPanel>
+                      </settings:SettingsReveal>
+                    </StackPanel>
+                  </Border>
+                  <Border Classes="settingsDisclosure" Classes.expanded="{Binding Links}">
+                    <StackPanel>
+                      <CheckBox IsChecked="{Binding Links}" Content="{loc:Text AutoModLinkLimit}" />
+                      <settings:SettingsReveal IsExpanded="{Binding Links}">
+                        <StackPanel Classes="settingsField settingsDisclosureContent">
+                          <TextBlock Text="{loc:Text AutoModLinksPerMessage}" />
+                          <NumericUpDown Value="{Binding LinkLimit}" Minimum="1" Maximum="100" FormatString="0" />
+                        </StackPanel>
+                      </settings:SettingsReveal>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </GroupBox>
+              <Border Classes="settingsCard" IsVisible="{Binding IsMentions}">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text AutoModMentionLimit}" Classes="settingsTitle" />
+                  <TextBlock Text="{loc:Text AutoModMentionsHelp}" Classes="settingsHelp" />
+                  <NumericUpDown x:Name="MentionLimitInput" Value="{Binding MentionLimit}" Minimum="1" Maximum="50"
+                                 FormatString="0" />
+                  <TextBlock Text="{loc:Text {Binding MentionsError}}" Classes="autoModError" />
+                  <CheckBox IsChecked="{Binding BlockAll}" Content="{loc:Text AutoModBlockAll}" />
+                  <Border Classes="settingsDisclosure" Classes.expanded="{Binding DetectSeries}">
+                    <StackPanel>
+                      <CheckBox IsChecked="{Binding DetectSeries}" Content="{loc:Text AutoModMentionSeries}" />
+                      <settings:SettingsReveal IsExpanded="{Binding DetectSeries}">
+                        <Grid Classes="autoModPair settingsDisclosureContent" ColumnDefinitions="*,*"
+                              RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+                          <StackPanel Classes="settingsField autoModFirst">
+                            <TextBlock Text="{loc:Text AutoModSeriesMentions}" />
+                            <NumericUpDown Value="{Binding SeriesLimit}" Minimum="2" Maximum="1000" FormatString="0" />
+                          </StackPanel>
+                          <StackPanel Classes="settingsField autoModSecond">
+                            <TextBlock Text="{loc:Text AutoModWindowSeconds}" />
+                            <NumericUpDown Value="{Binding SeriesWindow}" Minimum="1" Maximum="3600" FormatString="0" />
+                          </StackPanel>
+                        </Grid>
+                      </settings:SettingsReveal>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <Border Classes="settingsCard"
+                    IsVisible="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).ShowActions}">
+              <StackPanel Classes="settingsField">
+                <TextBlock Text="{loc:Text AutoModActionsHelp}" Classes="settingsHelp" />
+                <TextBlock Text="{loc:Text {Binding ActionsError}}" Classes="autoModError" />
+                <Border Classes="settingsDisclosure" Classes.expanded="{Binding BlockMessage}">
+                  <StackPanel>
+                    <CheckBox x:Name="BlockActionInput" IsChecked="{Binding BlockMessage}"
+                              Content="{loc:Text AutoModBlock}" />
+                    <settings:SettingsReveal IsExpanded="{Binding BlockMessage}">
+                      <StackPanel Classes="settingsField settingsDisclosureContent">
+                        <TextBlock Text="{loc:Text AutoModExplanation}" />
+                        <TextBox x:Name="ExplanationInput" Text="{Binding Explanation}" MaxLength="300"
+                                 TextWrapping="Wrap" />
+                        <TextBlock Text="{loc:Text {Binding ExplanationError}}" Classes="autoModError" />
+                      </StackPanel>
+                    </settings:SettingsReveal>
+                  </StackPanel>
+                </Border>
+                <Border Classes="settingsDisclosure" Classes.expanded="{Binding SendAlert}">
+                  <StackPanel>
+                    <CheckBox IsChecked="{Binding SendAlert}" Content="{loc:Text AutoModAlert}" />
+                    <settings:SettingsReveal IsExpanded="{Binding SendAlert}">
+                      <StackPanel Classes="settingsField settingsDisclosureContent">
+                        <TextBlock Text="{loc:Text AutoModAlertChannel}" />
+                        <TextBlock Text="{loc:Text AutoModAlertHelp}" Classes="settingsHelp" />
+                        <ComboBox x:Name="AlertChannelInput" ItemsSource="{Binding AlertChannels}"
+                                  SelectedItem="{Binding AlertChannel}"
+                                  HorizontalAlignment="Stretch">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="administration:AutoModSelection">
+                              <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Text="{loc:Text {Binding AlertError}}" Classes="autoModError" />
+                      </StackPanel>
+                    </settings:SettingsReveal>
+                  </StackPanel>
+                </Border>
+                <Border Classes="settingsDisclosure" Classes.expanded="{Binding Timeout}">
+                  <StackPanel>
+                    <CheckBox x:Name="TimeoutActionInput" IsChecked="{Binding Timeout}"
+                              Content="{loc:Text MemberTimeoutApply}"
+                              IsEnabled="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).CanSetTimeout}" />
+                    <TextBlock Text="{loc:Text AutoModTimeoutPermission}" Classes="settingsHelp"
+                               IsVisible="{Binding !$parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).CanSetTimeout}" />
+                    <settings:SettingsReveal IsExpanded="{Binding Timeout}">
+                      <StackPanel Classes="settingsField settingsDisclosureContent">
+                        <TextBlock Text="{loc:Text AutoModTimeoutHelp}" Classes="settingsHelp" />
+                        <TextBlock Text="{loc:Text AutoModTimeoutSeconds}" />
+                        <settings:DraftNumberInput x:Name="AutoModTimeoutSeconds" Value="{Binding TimeoutSeconds, Mode=TwoWay}"
+                                                   IsEnabled="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).CanSetTimeout}" />
+                        <TextBlock Text="{loc:Text {Binding TimeoutError}}" Classes="autoModError" />
+                      </StackPanel>
+                    </settings:SettingsReveal>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+            <StackPanel Classes="adminWorkspaceList"
+                        IsVisible="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).ShowExemptions}">
+              <TextBlock Text="{loc:Text AutoModExemptionsHelp}" Classes="settingsHelp" />
+              <TextBlock Text="{loc:Text {Binding ExemptionsError}}" Classes="autoModError" />
+              <GroupBox Classes="settingsGroup" Header="{loc:Text AutoModAllowList}" IsVisible="{Binding IsCustom}">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text AutoModAllowListHelp}" Classes="settingsHelp" />
+                  <TextBox x:Name="AllowedWordsInput" Classes="autoModMultiline" Text="{Binding AllowedWords}" AcceptsReturn="True"
+                           TextWrapping="Wrap" MinHeight="64"
+                           MaxLength="13000" />
+                  <TextBlock Text="{loc:Text {Binding AllowedWordCount}}" Classes="settingsHelp" />
+                  <TextBlock Text="{loc:Text {Binding AllowedWordsError}}" Classes="autoModError" />
+                </StackPanel>
+              </GroupBox>
+              <Expander Classes="settingsExpander">
+                <Expander.Header>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+                    <TextBlock Text="{loc:Text UiRoles}" Classes="settingsTitle" />
+                    <TextBlock Grid.Column="1" Text="{loc:Text {Binding RoleCount}}" Classes="settingsHelp"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                </Expander.Header>
+                <ItemsControl ItemsSource="{Binding ExemptRoles}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="administration:AutoModSelection">
+                      <CheckBox IsChecked="{Binding Selected}">
+                        <TextBlock Text="{Binding Name}" />
+                      </CheckBox>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Expander>
+              <Expander Classes="settingsExpander">
+                <Expander.Header>
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+                    <TextBlock Text="{loc:Text AutoModExemptChannels}" Classes="settingsTitle" />
+                    <TextBlock Grid.Column="1" Text="{loc:Text {Binding ChannelCount}}" Classes="settingsHelp"
+                               VerticalAlignment="Center" />
+                  </Grid>
+                </Expander.Header>
+                <ItemsControl ItemsSource="{Binding ExemptChannels}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="administration:AutoModSelection">
+                      <CheckBox IsChecked="{Binding Selected}">
+                        <TextBlock Text="{Binding Name}" />
+                      </CheckBox>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Expander>
+            </StackPanel>
+            <Border Classes="settingsCard" IsVisible="{Binding ShowPreview}"
+                    DataContext="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext)}"
+                    x:DataType="administration:AutoModerationViewModel">
+              <StackPanel Classes="settingsField" IsEnabled="{Binding CanEdit}">
+                <TextBlock Text="{loc:Text AutoModTestHelp}" Classes="settingsHelp" />
+                <StackPanel Classes="settingsDescription">
+                  <TextBlock Text="{loc:Text AutoModTestChannel}" Classes="settingsTitle" />
+                  <ComboBox ItemsSource="{Binding Channels}" SelectedItem="{Binding TestChannel}"
+                            HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="administration:AutoModSelection">
+                        <TextBlock Text="{Binding Name}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+                <StackPanel Classes="settingsDescription">
+                  <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Text AutoModTestContent}" Classes="settingsTitle" />
+                    <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #TestContentInput}" />
+                  </Grid>
+                  <TextBox x:Name="TestContentInput" Classes="autoModMultiline" Text="{Binding TestContent}"
+                           AcceptsReturn="True" TextWrapping="Wrap" MinHeight="72"
+                           MaxLength="4000" />
+                </StackPanel>
+                <StackPanel Classes="settingsField" IsVisible="{Binding Editor?.IsSpam, TargetNullValue=False}">
+                  <TextBlock Text="{loc:Text AutoModTestContext}" Classes="settingsTitle" />
+                  <TextBlock Text="{loc:Text AutoModTestContextHelp}" Classes="settingsHelp" />
+                  <StackPanel Classes="settingsField" IsVisible="{Binding Editor?.RepeatedText, TargetNullValue=False}">
+                    <TextBlock Text="{loc:Text AutoModRepeatedAttempts}" />
+                    <NumericUpDown Value="{Binding TestRepeatedAttempts}" Minimum="0" Maximum="1000" FormatString="0" />
+                  </StackPanel>
+                  <StackPanel Classes="settingsField" IsVisible="{Binding Editor?.Frequency, TargetNullValue=False}">
+                    <TextBlock Text="{loc:Text AutoModPublicationAttempts}" />
+                    <NumericUpDown Value="{Binding TestPublications}" Minimum="0" Maximum="1000" FormatString="0" />
+                  </StackPanel>
+                  <StackPanel Classes="settingsField" IsVisible="{Binding Editor?.CrossChannel, TargetNullValue=False}">
+                    <TextBlock Text="{loc:Text AutoModScopeCount}" />
+                    <NumericUpDown Value="{Binding TestDistinctScopes}" Minimum="0" Maximum="1000" FormatString="0" />
+                  </StackPanel>
+                </StackPanel>
+                <StackPanel Classes="settingsField" IsVisible="{Binding Editor?.IsMentions, TargetNullValue=False}">
+                  <StackPanel Classes="settingsField" IsVisible="{Binding Editor?.DetectSeries, TargetNullValue=False}">
+                    <TextBlock Text="{loc:Text AutoModTestContext}" Classes="settingsTitle" />
+                    <TextBlock Text="{loc:Text AutoModTestContextHelp}" Classes="settingsHelp" />
+                    <TextBlock Text="{loc:Text AutoModSeriesMentions}" />
+                    <NumericUpDown Value="{Binding TestSeriesMentions}" Minimum="0" Maximum="1000" FormatString="0" />
+                  </StackPanel>
+                </StackPanel>
+                <Button Content="{loc:Text AutoModTest}" Command="{Binding TestCommand}" HorizontalAlignment="Left" />
+                <TextBlock Text="{loc:Text AutoModNoTestChannels}" Classes="settingsHelp"
+                           IsVisible="{Binding !HasTestChannels}" />
+                <TextBlock Text="{loc:Text {Binding TestError}}" Classes="autoModError" />
+                <Border Classes="autoModNotice"
+                        IsVisible="{Binding TestResult, Converter={x:Static avaloniaConverters:StringConverters.IsNotNullOrEmpty}}">
+                  <SelectableTextBlock Text="{Binding TestResult}" TextWrapping="Wrap" />
+                </Border>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <ScrollViewer x:Name="JournalWorkspaceScroll" Grid.Row="2" Classes="settingsContent"
+                  HorizontalScrollBarVisibility="Disabled" ScrollChanged="OnJournalListScrollChanged"
+                  IsVisible="{Binding JournalPane}">
+      <StackPanel Classes="settingsPage" IsVisible="{Binding CanReadJournal}">
+        <StackPanel Classes="settingsPage" IsVisible="{Binding JournalFiltersOpen}">
+          <Button Command="{Binding ReturnToJournalCommand}" Classes="quiet" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="ArrowLeft" Size="16" /><TextBlock Text="{loc:Text AutoModWorkspaceBackToJournal}" />
+            </StackPanel>
+          </Button>
+          <StackPanel Classes="settingsField" IsEnabled="{Binding CanRead}">
+            <TextBlock x:Name="JournalFiltersHeading" Text="{loc:Text AutoModFilters}" Classes="sectionTitle"
+                       Focusable="True" />
+            <Border Classes="settingsCard">
+              <StackPanel Classes="settingsField">
+                <Grid Classes="autoModPair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12" RowSpacing="12">
+                  <StackPanel Classes="settingsField autoModFirst">
+                    <TextBlock Text="{loc:Text UiMember}" />
+                    <ComboBox ItemsSource="{Binding MemberFilters}" SelectedItem="{Binding FilterMember}"
+                              PlaceholderText="{loc:Text AutoModAnyMember}"
+                              HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="administration:AutoModSelection">
+                          <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <StackPanel Classes="settingsField autoModSecond">
+                    <TextBlock Text="{loc:Text AutoModFilterRule}" />
+                    <ComboBox ItemsSource="{Binding RuleFilters}" SelectedItem="{Binding FilterRule}"
+                              PlaceholderText="{loc:Text AutoModAnyRule}"
+                              HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="administration:AutoModSelection">
+                          <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                </Grid>
+                <Grid Classes="autoModPair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12" RowSpacing="12">
+                  <StackPanel Classes="settingsField autoModFirst">
+                    <TextBlock Text="{loc:Text AutoModRuleType}" />
+                    <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding FilterType}"
+                              PlaceholderText="{loc:Text AutoModAnyType}"
+                              HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="administration:AutoModTriggerOption">
+                          <TextBlock Text="{loc:Text {Binding Name}}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                  <StackPanel Classes="settingsField autoModSecond">
+                    <TextBlock Text="{loc:Text UiActions}" />
+                    <ComboBox ItemsSource="{Binding ActionFilters}" SelectedItem="{Binding FilterAction}"
+                              PlaceholderText="{loc:Text AutoModAnyAction}"
+                              HorizontalAlignment="Stretch">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="administration:AutoModActionOption">
+                          <TextBlock Text="{loc:Text {Binding Name}}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </StackPanel>
+                </Grid>
+                <Grid Classes="autoModPair journalDates"
+                      ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12"
+                      RowSpacing="12">
+                  <StackPanel Classes="settingsField autoModFirst">
+                    <TextBlock Text="{loc:Text AutoModDateFrom}" />
+                    <settings:LocalizedDatePicker SelectedDate="{Binding FilterFrom}"
+                                                  AutomationProperties.Name="{loc:Text AutoModDateFrom}" />
+                  </StackPanel>
+                  <StackPanel Classes="settingsField autoModSecond">
+                    <TextBlock Text="{loc:Text AutoModDateTo}" />
+                    <settings:LocalizedDatePicker SelectedDate="{Binding FilterTo}"
+                                                  AutomationProperties.Name="{loc:Text AutoModDateTo}" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="{loc:Text {Binding FilterError}}" Classes="autoModError" />
+                <WrapPanel Classes="settingsActions">
+                  <Button Content="{loc:Text UiShow}" Command="{Binding FilterEventsCommand}" />
+                  <Button Content="{loc:Text UiResetFilters}" Command="{Binding ClearFiltersCommand}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Classes="settingsField" IsVisible="{Binding ShowJournalList}">
+          <Grid Classes="autoModPair adminWorkspaceHeader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <StackPanel Classes="autoModFirst" VerticalAlignment="Center">
+              <TextBlock x:Name="JournalListHeading" Text="{loc:Text AutoModJournal}" Classes="sectionTitle"
+                         Focusable="True" />
+            </StackPanel>
+            <StackPanel Classes="autoModSecond">
+              <WrapPanel ItemSpacing="10" LineSpacing="6">
+                <Button Command="{Binding OpenJournalFiltersCommand}" IsEnabled="{Binding CanRead}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="SlidersHorizontal" Size="16" />
+                    <TextBlock Text="{loc:Text AutoModFilters}" />
+                  </StackPanel>
+                </Button>
+                <Button Command="{Binding ExportCommand}" IsVisible="{Binding !IsExporting}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="Download" Size="16" />
+                    <TextBlock Text="{loc:Text AutoModExport}" />
+                  </StackPanel>
+                </Button>
+                <Button Content="{loc:Text UiCancelExport}" Command="{Binding CancelExportCommand}"
+                        IsVisible="{Binding IsExporting}" />
+              </WrapPanel>
+            </StackPanel>
+          </Grid>
+          <WrapPanel Classes="settingsActions" IsVisible="{Binding HasAppliedFilters}">
+            <TextBlock Text="{loc:Text AutoModWorkspaceFiltersApplied}" Classes="settingsHelp"
+                       VerticalAlignment="Center" />
+            <Button Content="{loc:Text UiResetFilters}" Command="{Binding ClearFiltersCommand}" Classes="quiet"
+                    IsEnabled="{Binding CanRead}" />
+          </WrapPanel>
+          <Button Content="{loc:Text AutoModWorkspaceResumeEvent}" Command="{Binding ResumeEventCommand}"
+                  Classes="quiet" HorizontalAlignment="Left" IsVisible="{Binding HasDetails}" />
+          <TextBlock Text="{loc:Text AutoModApplyFiltersBeforeExport}" Classes="settingsHelp"
+                     IsVisible="{Binding HasUnappliedFilters}" />
+          <Border Classes="adminWorkspaceEmpty" IsVisible="{Binding ShowJournalEmptyState}">
+            <TextBlock Text="{loc:Text AutoModNoEvents}" Classes="settingsHelp" />
+          </Border>
+          <Border Classes="settingsCard" IsVisible="{Binding HasEvents}">
+            <ItemsControl x:Name="JournalEventsControl" Classes="adminTable" ItemsSource="{Binding EventRows}" IsEnabled="{Binding CanRead}"
+                          loading:LoadingState.IsLoading="{Binding IsJournalBusy}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local1:AutoModEventRow">
+                  <Border Classes="adminTableRow">
+                    <Button Classes="adminWorkspaceRow adminTableButton"
+                            Classes.autoModSelected="{Binding IsSelected}"
+                            GotFocus="OnJournalRowGotFocus" PointerPressed="OnJournalRowPointerPressed"
+                            Command="{Binding $parent[administration1:AutoModerationView].((administration:AutoModerationViewModel)DataContext).OpenEventCommand}"
+                            CommandParameter="{Binding Event}">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Border Classes="adminEventIcon">
+                          <LucideIcon Kind="ShieldCheck" Size="16" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Classes="settingsDescription">
+                          <TextBlock Text="{Binding Title}" Classes="settingsTitle" TextWrapping="Wrap" />
+                          <TextBlock Text="{loc:Text {Binding Summary}}" Classes="settingsHelp" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="{loc:Text {Binding ShortTime}}" VerticalAlignment="Center"
+                                   Classes="settingsHelp" ToolTip.Tip="{loc:Text {Binding Created}}" />
+                      </Grid>
+                    </Button>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+          <Button Content="{loc:Text UiShowMore}" Command="{Binding MoreEventsCommand}"
+                  IsVisible="{Binding HasMoreEvents}"
+                  IsEnabled="{Binding CanRead}" HorizontalAlignment="Left" />
+        </StackPanel>
+        <StackPanel Classes="settingsPage" IsVisible="{Binding ShowJournalDetails}">
+          <Button Command="{Binding ReturnToJournalCommand}" Classes="quiet" HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="ArrowLeft" Size="16" /><TextBlock Text="{loc:Text AutoModWorkspaceBackToJournal}" />
+            </StackPanel>
+          </Button>
+          <GroupBox x:Name="EventDetailsPanel" Classes="settingsGroup" Header="{loc:Text AutoModEventDetails}" Focusable="True">
+            <StackPanel Classes="settingsField">
+              <TextBlock Text="{Binding SelectedEventHeading}" TextWrapping="Wrap" />
+              <Button Content="{loc:Text UiRefresh}" Command="{Binding ReloadDetailsCommand}"
+                      IsEnabled="{Binding CanRead}" HorizontalAlignment="Left" />
+              <TextBlock Text="{loc:Text AutoModContentHidden}" Classes="settingsHelp"
+                         IsVisible="{Binding SelectedEvent?.ContentHidden, TargetNullValue=True}" />
+              <SelectableTextBlock Text="{Binding SelectedEvent?.Content}" TextWrapping="Wrap"
+                  IsVisible="{Binding !SelectedEvent?.ContentHidden, TargetNullValue=False}" />
+              <ItemsControl ItemsSource="{Binding SelectedEventMatches}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local1:AutoModMatchRow">
+                    <StackPanel Classes="settingsDescription">
+                      <TextBlock Text="{Binding RuleName}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Reason}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl ItemsSource="{Binding SelectedEventActions}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local1:AutoModActionRow">
+                    <StackPanel Classes="settingsDescription">
+                      <TextBlock Text="{loc:Text {Binding Name}}" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:Text {Binding Status}}" Classes="settingsHelp"
+                                 Classes.autoModError="{Binding IsError}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <CheckBox IsChecked="{Binding FalsePositive}" Content="{loc:Text AutoModFalsePositive}"
+                        IsEnabled="{Binding CanRead}" />
+              <TextBlock Text="{loc:Text AutoModFeedbackComment}" />
+              <TextBox Text="{Binding FeedbackComment}" MaxLength="512" AcceptsReturn="True" MinHeight="70"
+                       TextWrapping="Wrap" IsEnabled="{Binding CanRead}" />
+              <WrapPanel Classes="settingsActions">
+                <Button Content="{loc:Text AutoModSaveFeedback}" Command="{Binding SaveFeedbackCommand}" />
+                <Button Classes="quiet" Content="{loc:Text UiDiscardChanges}" Command="{Binding ResetFeedbackCommand}"
+                        IsVisible="{Binding HasFeedbackChanges}" IsEnabled="{Binding CanRead}" />
+              </WrapPanel>
+              <Border Classes="adminConfirmation" IsVisible="{Binding ShowFeedbackDiscardConfirmation}">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text AutoModFeedbackDiscardHelp}" TextWrapping="Wrap" />
+                  <WrapPanel Classes="settingsActions">
+                    <Button Classes="danger" Content="{loc:Text UiDiscardChanges}"
+                            Command="{Binding ConfirmFeedbackDiscardCommand}" />
+                    <Button x:Name="KeepFeedbackDraftInput" Content="{loc:Text UiKeepEditing}"
+                            Command="{Binding CancelFeedbackDiscardCommand}" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </GroupBox>
+        </StackPanel>
+        <Border Classes="adminWorkspaceSection">
+          <TextBlock Text="{loc:Text AdminStorageAutoModHelp}" Classes="settingsHelp" />
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="3" Classes="adminSectionActions" IsVisible="{Binding ShowRuleFooter}">
+      <Grid Classes="autoModFooter adminContentColumn" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+            ColumnSpacing="12" RowSpacing="8" IsVisible="{Binding ShowRuleEditor}">
+        <StackPanel Classes="settingsDescription" VerticalAlignment="Center">
+          <TextBlock Text="{loc:Text UiUnsavedChanges}" IsVisible="{Binding HasRuleDraftChanges}" />
+          <TextBlock Text="{loc:Text AutoModNewDraftHelp}" Classes="settingsHelp" IsVisible="{Binding HasNewRule}" />
+        </StackPanel>
+        <WrapPanel Classes="settingsActions" VerticalAlignment="Center" IsEnabled="{Binding CanSelectRule}">
+          <Button Classes="quiet" Content="{loc:Text UiDiscardChanges}" Command="{Binding ResetEditorCommand}"
+                  IsEnabled="{Binding HasRuleDraftChanges}" />
+          <Button Classes="accent" Content="{loc:Text UiSave}" Command="{Binding SaveRuleCommand}" />
+        </WrapPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

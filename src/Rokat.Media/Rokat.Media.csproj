@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rokat.Media.Native/Rokat.Media.Native.csproj"/>
+    <ProjectReference Include="$(RokatContractsRoot)/src/Rokat.Contracts/Rokat.Contracts.csproj" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime"/>
+    <PackageReference Include="FlashCap"/>
+    <PackageReference Include="SkiaSharp"/>
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Rokat.Business.Tests" />
+    <InternalsVisibleTo Include="Rokat.Client.UnitTests" />
+    <InternalsVisibleTo Include="Rokat.Client.IntegrationTests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Models/DPDFNet/**" Link="models/DPDFNet/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="Models/SileroVad/**" Link="models/SileroVad/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

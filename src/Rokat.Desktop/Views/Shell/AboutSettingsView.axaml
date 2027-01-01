@@ -1,0 +1,277 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:brand="using:Rokat.Desktop.Controls.Brand"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:shell="using:Rokat.Desktop.ViewModels.Shell"
+             x:DataType="shell:MainWindowViewModel"
+             x:Class="Rokat.Desktop.Views.Shell.AboutSettingsView" x:Name="Root">
+  <UserControl.Resources>
+    <LinearGradientBrush x:Key="SupportGradient" StartPoint="0%,100%" EndPoint="100%,0%">
+      <GradientStop Color="#B259FF" Offset="0" />
+      <GradientStop Color="#7B61FF" Offset="0.48" />
+      <GradientStop Color="#5CC2FF" Offset="1" />
+    </LinearGradientBrush>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="TextBlock.aboutUpdateStatus">
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.aboutUpdateStatus.positive, TextBlock.aboutUpdateStatus.available">
+      <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="TextBlock.aboutUpdateStatus.positive">
+      <Setter Property="Foreground" Value="{DynamicResource RokatSuccessBrush}" />
+    </Style>
+    <Style Selector="TextBlock.aboutUpdateStatus.warning, TextBlock.aboutUpdateStatus.available">
+      <Setter Property="Foreground" Value="{DynamicResource RokatWarningBrush}" />
+    </Style>
+    <Style Selector="TextBlock.aboutUpdateStatus.error">
+      <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+    </Style>
+    <Style Selector="WrapPanel.buildMetadata :is(TextBlock)">
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.aboutRow">
+      <Setter Property="ColumnSpacing" Value="16" />
+    </Style>
+    <Style Selector=":is(Control).aboutAction">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <ContainerQuery Name="versionDetails" Query="max-width:660">
+      <Style Selector="WrapPanel.buildMetadata">
+        <Setter Property="ItemSpacing" Value="14" />
+      </Style>
+      <Style Selector="TextBlock.buildSeparator">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="settingsBody" Query="max-width:620">
+      <Style Selector="Grid.aboutRow &gt; :is(Control)">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector=":is(Control).aboutAction">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Margin" Value="0,10,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <ScrollViewer Classes="settingsContent" HorizontalScrollBarVisibility="Disabled"
+                Container.Name="settingsBody" Container.Sizing="Width">
+    <Grid>
+    <StackPanel Classes="settingsPage settingsBlocks">
+      <Border ClipToBounds="True" CornerRadius="{DynamicResource ControlCornerRadius}">
+        <Grid Height="128" ClipToBounds="True" Background="{DynamicResource RokatPanelBrush}">
+          <brand:BrandDotField Classes="header" Opacity="0.72"/>
+          <Grid ColumnDefinitions="*,2.4*,*" ColumnSpacing="16">
+            <!-- Two parts of a waveform frame the vector wordmark without crossing its clear space. -->
+            <Path Grid.Column="0" Stretch="Fill" Margin="-3,30,0,30" StrokeThickness="1.6"
+                  StrokeLineCap="Round" Opacity="0.72"
+                  Data="M0,33 V47 M8,11 V69 M16,4 V76 M24,16 V64 M32,30 V50 M40,32 V48 M48,25 V55 M56,19 V61 M64,29 V51 M72,7 V73 M80,0 V80 M88,13 V67 M96,28 V52 M104,18 V62 M112,26 V54 M120,31 V49 M128,33 V47 M136,28 V52 M144,13 V67 M152,6 V74 M160,21 V59 M168,26 V54 M176,10 V70 M184,9 V71 M192,17 V63 M200,28 V52 M208,32 V48 M216,30 V50">
+              <Path.Stroke>
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                  <GradientStop Color="#B259FF" Offset="0"/>
+                  <GradientStop Color="#7B61FF" Offset="1"/>
+                </LinearGradientBrush>
+              </Path.Stroke>
+            </Path>
+            <brand:BrandLogo Grid.Column="1" MaxWidth="228" Height="54" VerticalAlignment="Center" />
+            <Path Grid.Column="2" Stretch="Fill" Margin="0,30,-3,30" StrokeThickness="1.6"
+                  StrokeLineCap="Round" Opacity="0.72"
+                  Data="M0,30 V50 M8,32 V48 M16,28 V52 M24,17 V63 M32,9 V71 M40,10 V70 M48,26 V54 M56,21 V59 M64,6 V74 M72,13 V67 M80,28 V52 M88,33 V47 M96,31 V49 M104,26 V54 M112,18 V62 M120,28 V52 M128,13 V67 M136,0 V80 M144,7 V73 M152,29 V51 M160,19 V61 M168,25 V55 M176,32 V48 M184,30 V50 M192,16 V64 M200,4 V76 M208,11 V69 M216,33 V47">
+              <Path.Stroke>
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                  <GradientStop Color="#7B61FF" Offset="0"/>
+                  <GradientStop Color="#5CC2FF" Offset="1"/>
+                </LinearGradientBrush>
+              </Path.Stroke>
+            </Path>
+          </Grid>
+        </Grid>
+      </Border>
+      <StackPanel Classes="settingsField">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AboutVersionUpdates}" />
+        <Border Classes="settingsCard">
+          <StackPanel Spacing="10">
+            <Grid Classes="aboutRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Spacing="2" VerticalAlignment="Center" Container.Name="versionDetails" Container.Sizing="Width">
+                <WrapPanel ItemSpacing="14" LineSpacing="4">
+                  <WrapPanel ItemSpacing="4" VerticalAlignment="Center">
+                    <TextBlock Classes="settingsTitle" Text="Rokat" />
+                    <TextBlock x:Name="InstalledVersion" Classes="settingsTitle" Text="{Binding #Root.Version}" />
+                  </WrapPanel>
+                  <Border IsVisible="{Binding Updates, Converter={x:Static converters:ObjectConverters.IsNotNull}}">
+                    <Grid DataContext="{Binding Updates}" x:DataType="shell:UpdateSettingsViewModel" ColumnDefinitions="Auto,*">
+                      <LucideIcon Kind="Check" Size="16" VerticalAlignment="Top" Margin="0,2,5,0"
+                                  IsVisible="{Binding IsPositiveStatus}" Foreground="{DynamicResource RokatSuccessBrush}" />
+                      <LucideIcon Kind="Download" Size="16" VerticalAlignment="Top" Margin="0,2,5,0"
+                                  IsVisible="{Binding IsUpdateAvailable}" Foreground="{DynamicResource RokatWarningBrush}" />
+                      <LucideIcon Kind="CircleExclamationPoint" Size="16" VerticalAlignment="Top" Margin="0,2,5,0"
+                                  IsVisible="{Binding IsWarningStatus}" Foreground="{DynamicResource RokatWarningBrush}" />
+                      <LucideIcon Kind="CircleExclamationPoint" Size="16" VerticalAlignment="Top" Margin="0,2,5,0"
+                                  IsVisible="{Binding IsErrorStatus}" Foreground="{DynamicResource RokatErrorBrush}" />
+                      <TextBlock x:Name="CheckResult" Grid.Column="1" Classes="aboutUpdateStatus"
+                                 Classes.positive="{Binding IsPositiveStatus}" Classes.available="{Binding IsUpdateAvailable}"
+                                 Classes.warning="{Binding IsWarningStatus}" Classes.error="{Binding IsErrorStatus}"
+                                 Text="{loc:Text {Binding AboutStatus}}" TextWrapping="Wrap" Focusable="True" IsTabStop="False" />
+                    </Grid>
+                  </Border>
+                </WrapPanel>
+                <WrapPanel Classes="buildMetadata">
+                  <WrapPanel ItemSpacing="6" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Text {Binding #Root.Channel}}" />
+                    <TextBlock Text="·" />
+                    <TextBlock Text="{Binding #Root.Platform}" />
+                  </WrapPanel>
+                  <Grid x:Name="BuildInfo" ColumnDefinitions="Auto,*,Auto" HorizontalAlignment="Left">
+                    <TextBlock Classes="buildSeparator" Text="·" Margin="6,0" />
+                    <WrapPanel Grid.Column="1" ItemSpacing="4" VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text AboutRevision}" />
+                      <SelectableTextBlock Text="{Binding #Root.Revision}" />
+                      <TextBlock Text="{loc:Text AboutBuildDatePrefix}" />
+                      <TextBlock Text="{Binding #Root.BuildDate}" />
+                    </WrapPanel>
+                    <Button Grid.Column="2" x:Name="CopyBuildDetails" Classes="iconButton" Click="OnCopyBuildClick"
+                            Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center"
+                            ToolTip.Tip="{loc:Text AboutCopyDetails}" AutomationProperties.Name="{loc:Text AboutCopyDetails}">
+                      <LucideIcon Kind="Copy" Size="15" />
+                    </Button>
+                  </Grid>
+                </WrapPanel>
+              </StackPanel>
+              <Border x:Name="CheckDetails" Classes="aboutAction"
+                      IsVisible="{Binding Updates, Converter={x:Static converters:ObjectConverters.IsNotNull}}">
+                <Grid DataContext="{Binding Updates}" x:DataType="shell:UpdateSettingsViewModel"
+                      ColumnDefinitions="Auto,Auto" ColumnSpacing="12">
+                  <StackPanel Spacing="2" VerticalAlignment="Center" MinWidth="152" IsVisible="{Binding HasLastCheck}">
+                    <Border MinHeight="20">
+                      <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding LastCheck}}" VerticalAlignment="Center" />
+                    </Border>
+                    <Border MinHeight="36">
+                      <TextBlock x:Name="LastCheckTime" IsVisible="{Binding HasLastCheck}" Text="{loc:Text {Binding LastCheckTime}}"
+                                 FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+                    </Border>
+                  </StackPanel>
+                  <Button Grid.Column="1" x:Name="CheckUpdates"
+                          Command="{Binding CheckOrCancelCommand}" Classes.iconButton="{Binding !IsBusy}"
+                          MinWidth="36" Height="36" VerticalAlignment="Center" Padding="8,4"
+                          ToolTip.Tip="{loc:Text {Binding CheckAction}}" AutomationProperties.Name="{loc:Text {Binding CheckAction}}">
+                    <Panel>
+                      <LucideIcon Kind="RefreshCw" Size="18" IsVisible="{Binding !IsBusy}" />
+                      <TextBlock IsVisible="{Binding IsBusy}" Text="{loc:Text {Binding CheckAction}}" />
+                    </Panel>
+                  </Button>
+                </Grid>
+              </Border>
+            </Grid>
+            <Border IsVisible="{Binding Updates, Converter={x:Static converters:ObjectConverters.IsNotNull}}">
+              <StackPanel DataContext="{Binding Updates}" x:DataType="shell:UpdateSettingsViewModel" Spacing="10">
+                <TextBlock IsVisible="{Binding ShowManualInstallDetail}" Text="{loc:Text UpdatesManualOnly}"
+                           Foreground="{DynamicResource RokatWarningBrush}" TextWrapping="Wrap" />
+                <TextBlock IsVisible="{Binding ShowPreparedDetail}" Text="{loc:Text {Binding PreparedNotice}}"
+                           Foreground="{DynamicResource RokatSuccessBrush}" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding ShowDownloadProgress}">
+                  <ProgressBar Value="{Binding Progress}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Classes="settingsHelp" VerticalAlignment="Center"
+                             Text="{Binding Progress, StringFormat={}{0}%}" />
+                </Grid>
+                <ProgressBar IsVisible="{Binding ShowIndeterminateProgress}" IsIndeterminate="True" Height="3" MinHeight="0"
+                             IsHitTestVisible="False" Classes="aboutIndeterminate" />
+                <TextBlock IsVisible="{Binding ShowSuccessfulUpdate}" Text="{loc:Text {Binding SuccessfulUpdateNotice}}"
+                           Foreground="{DynamicResource RokatSuccessBrush}" TextWrapping="Wrap" />
+                <TextBlock IsVisible="{Binding ShowRollbackDetail}" Text="{loc:Text {Binding RecoveryNotice}}"
+                           Foreground="{DynamicResource RokatErrorBrush}" TextWrapping="Wrap" />
+                <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding ShowAboutActions}">
+                  <Button x:Name="UpdateAbout" Classes="accent" IsVisible="{Binding ShowUpdateAction}" Command="{Binding UpdateOrCancelCommand}">
+                    <TextBlock Text="{loc:Text {Binding UpdateAction}}" TextWrapping="Wrap" />
+                  </Button>
+                  <Button Classes="quiet" IsVisible="{Binding ShowAboutNotes}" Command="{Binding ClientNotesCommand}"
+                          Content="{loc:Text UpdatesNotes}" />
+                </WrapPanel>
+                <ui:StatusStack>
+                  <ui:StatusCard Text="{loc:Text UpdatesSaveFailed}" EventKey="{Binding ModeSaveFailure}" IsError="True"
+                                 IsActive="{Binding ModeSaveFailure, Converter={x:Static converters:ObjectConverters.IsNotNull}, FallbackValue=False}" />
+                </ui:StatusStack>
+                <Border Classes="settingsRule" />
+                <Grid Classes="aboutRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                  <TextBlock Grid.Column="0" Text="{loc:Text UpdatesMode}" TextWrapping="Wrap" VerticalAlignment="Center"
+                             ToolTip.Tip="{loc:Text {Binding ModeHint}}" />
+                  <ComboBox Classes="aboutAction" x:Name="ModePicker" SelectedIndex="{Binding ModeIndex, Mode=TwoWay}"
+                            IsVisible="{Binding SupportsAutomaticUpdates}" MinWidth="200"
+                            AutomationProperties.Name="{loc:Text UpdatesMode}" ToolTip.Tip="{loc:Text {Binding ModeHint}}">
+                    <ComboBoxItem Content="{loc:Text UpdatesModeAutomatic}" />
+                    <ComboBoxItem Content="{loc:Text UpdatesModeNotify}" />
+                    <ComboBoxItem Content="{loc:Text UiManual}" />
+                  </ComboBox>
+                  <TextBlock Classes="settingsHelp aboutAction" IsVisible="{Binding !SupportsAutomaticUpdates}"
+                             Text="{loc:Text UpdatesModeLocal}"
+                             ToolTip.Tip="{loc:Text {Binding ModeHint}}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+            <ui:StatusStack>
+              <ui:StatusCard x:Name="CopyResult" />
+            </ui:StatusStack>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Classes="settingsField">
+        <TextBlock Text="{loc:Text UiDiagnostics}" Classes="sectionTitle" />
+        <Border Classes="settingsCard">
+          <Grid Classes="aboutRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <LucideIcon Kind="FileText" Classes="settingsIcon" />
+              <TextBlock Grid.Column="1" Text="{loc:Text AboutSupportReport}" Classes="settingsTitle" />
+            </Grid>
+            <Button Classes="aboutAction" Command="{Binding OpenSettingsDiagnosticExportCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="Download" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Text AboutExportReport}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+      </StackPanel>
+      <Grid ColumnDefinitions="*,*" ColumnSpacing="22">
+        <Button Click="OpenWebsite" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                ToolTip.Tip="https://rokat.net/">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="rokat.net" />
+            <LucideIcon Kind="ArrowUpRight" Size="16" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Grid.Column="1" Click="OpenGitHub" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                ToolTip.Tip="https://github.com/rokat-project">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="GitHub" />
+            <LucideIcon Kind="ArrowUpRight" Size="16" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <TextBlock Classes="settingsHelp" VerticalAlignment="Center" Text="{loc:Text AboutDonationThanks}" />
+        <Button x:Name="SupportRokat" Grid.Column="1" VerticalAlignment="Center" Click="OpenDonationPage"
+                BorderBrush="{StaticResource SupportGradient}" ToolTip.Tip="{Binding #Root.DonationUrl}"
+                AutomationProperties.Name="{loc:Text AboutDonate}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Path Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center"
+                  Fill="{StaticResource SupportGradient}"
+                  Data="M12 22 3.2 13.3C-3.1 6.8 5.2-1.4 11.3 4.4L12 5.1 12.7 4.4C18.8-1.4 27.1 6.8 20.8 13.3Z
+                        M7 10a1 1 0 0 1 2 0v2a1 1 0 0 1-2 0Z M11 8a1 1 0 0 1 2 0v6a1 1 0 0 1-2 0Z
+                        M15 10a1 1 0 0 1 2 0v2a1 1 0 0 1-2 0Z" />
+            <TextBlock Text="{loc:Text AboutDonate}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <LucideIcon Kind="ArrowUpRight" Size="16" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

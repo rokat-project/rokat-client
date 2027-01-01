@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:contracts="using:Rokat.Contracts.Operations"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="using:Rokat.Desktop.ViewModels.Administration"
+             xmlns:models="using:Rokat.Desktop.Models.Administration"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationGeneralView"
+             x:DataType="administration:AdministrationViewModel">
+  <ScrollViewer Classes="settingsContent"
+                HorizontalScrollBarVisibility="Disabled"
+                Container.Name="settingsBody" Container.Sizing="Width">
+    <StackPanel Classes="settingsPage settingsBlocks">
+      <StackPanel Classes="settingsField">
+        <StackPanel.IsVisible>
+          <MultiBinding Converter="{x:Static converters:BoolConverters.Or}">
+            <Binding Path="CanManageServerSettings" />
+            <Binding Path="CanManageServerAbout" />
+          </MultiBinding>
+        </StackPanel.IsVisible>
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AdminInfoTitle}" />
+        <Border Classes="settingsCard">
+          <StackPanel Classes="settingsRows" IsEnabled="{Binding CanEdit}">
+            <StackPanel Spacing="8" IsVisible="{Binding CanManageServerSettings}">
+              <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{loc:Text UiName}" Classes="settingsTitle" />
+                <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ServerNameInput}" />
+              </Grid>
+              <TextBox x:Name="ServerNameInput" Text="{Binding NameDraft}"
+                       MaxLength="{x:Static contracts:ServerAppearanceLimits.NameLength}" />
+              <TextBlock Text="{loc:Text {Binding GeneralNameHint}}" Classes="settingsHelp errorMessage"
+                         IsVisible="{Binding IsGeneralNameInvalid}" />
+            </StackPanel>
+            <StackPanel Classes="settingsRows" IsVisible="{Binding CanManageServerAbout}">
+              <StackPanel Spacing="8">
+                <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:Text AdminGeneralDescriptionGroup}"
+                             Classes="settingsTitle" />
+                  <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ServerDescriptionInput}"
+                             IsVisible="{Binding #ServerDescriptionInput.IsKeyboardFocusWithin}" />
+                </Grid>
+                <TextBox x:Name="ServerDescriptionInput" Text="{Binding ServerDescription}"
+                         AcceptsReturn="True" TextWrapping="Wrap" MinHeight="92" MaxHeight="200"
+                         MaxLength="{x:Static contracts:ServerAppearanceLimits.DescriptionLength}" />
+                <TextBlock Text="{loc:Text AdminGeneralDescriptionHelp}" Classes="settingsHelp" />
+              </StackPanel>
+              <StackPanel Spacing="8">
+                <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:Text UiRules}" Classes="settingsTitle" />
+                  <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ServerRulesInput}"
+                             IsVisible="{Binding #ServerRulesInput.IsKeyboardFocusWithin}" />
+                </Grid>
+                <TextBox x:Name="ServerRulesInput" Text="{Binding ServerRules}" AcceptsReturn="True"
+                         TextWrapping="Wrap" MinHeight="102" MaxHeight="240"
+                         MaxLength="{x:Static contracts:ServerAppearanceLimits.RulesLength}" />
+                <TextBlock Text="{loc:Text AdminGeneralRulesHelp}" Classes="settingsHelp" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Classes="settingsField" IsVisible="{Binding CanManageChannels}" IsEnabled="{Binding CanEdit}">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AdminOnJoin}" />
+        <Border Classes="settingsCard">
+          <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <StackPanel Classes="adminRowTitle settingsDescription settingsCopy">
+              <TextBlock Text="{loc:Text AdminStartChannel}" Classes="settingsTitle" />
+              <TextBlock Text="{loc:Text AdminStartChannelHelp}" Classes="settingsHelp" />
+            </StackPanel>
+            <StackPanel Classes="adminRowDetails" MinWidth="172" MaxWidth="280" VerticalAlignment="Center">
+              <ComboBox ItemsSource="{Binding StartChannels}" SelectedItem="{Binding StartChannel}"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.SelectionBoxItemTemplate>
+                  <DataTemplate x:DataType="models:AdministrationChannelOption">
+                    <TextBlock Text="{loc:Text {Binding Name}}" TextTrimming="CharacterEllipsis" />
+                  </DataTemplate>
+                </ComboBox.SelectionBoxItemTemplate>
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="models:AdministrationChannelOption">
+                    <TextBlock Text="{loc:Text {Binding Name}}" TextWrapping="Wrap" MaxWidth="240" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

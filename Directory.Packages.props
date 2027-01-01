@@ -1,0 +1,45 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Avalonia" Version="12.2.2"/>
+    <PackageVersion Include="Avalonia.Desktop" Version="12.2.2"/>
+    <PackageVersion Include="Avalonia.Controls.ColorPicker" Version="12.2.2"/>
+    <PackageVersion Include="Avalonia.Themes.Fluent2" Version="12.2.2"/>
+    <!-- Preserve channel IconKey values that Lucide.Avalonia 0.2.34 removed. -->
+    <PackageVersion Include="Lucide.Avalonia" Version="0.2.33"/>
+    <!-- Keep the build targeting Avalonia 12 until a newer compatible version is available. -->
+    <PackageVersion Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.1.0-dev-798"/>
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2"/>
+    <PackageVersion Include="Markdig" Version="1.8.0"/>
+    <PackageVersion Include="TextMateSharp.Grammars" Version="3.0.2"/>
+    <PackageVersion Include="Svg.Skia" Version="6.0.0"/>
+    <PackageVersion Include="SkiaSharp" Version="4.159.0"/>
+    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.159.0"/>
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.159.0"/>
+    <PackageVersion Include="SkiaSharp.NativeAssets.WebAssembly" Version="4.159.0"/>
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0.100"/>
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.macOS" Version="15.0.0.100"/>
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="15.0.0.100"/>
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="11.0.1"/>
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0"/>
+    <PackageVersion Include="Polly.Core" Version="8.9.1"/>
+    <PackageVersion Include="Polly.Extensions" Version="8.9.1"/>
+    <PackageVersion Include="Polly.RateLimiting" Version="8.9.1"/>
+    <PackageVersion Include="System.Numerics.Tensors" Version="11.0.1"/>
+    <PackageVersion Include="System.Threading.RateLimiting" Version="11.0.1"/>
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0"/>
+    <PackageVersion Include="FlashCap" Version="1.14.0"/>
+    <PackageVersion Include="LibVLCSharp" Version="3.10.2"/>
+    <PackageVersion Include="VideoLAN.LibVLC.Windows" Version="3.0.24"/>
+    <PackageVersion Include="Vortice.Direct3D11" Version="3.9.0"/>
+    <PackageVersion Include="Vortice.Mathematics" Version="2.1.1"/>
+    <PackageVersion Include="Tmds.DBus.Protocol" Version="0.95.2"/>
+    <PackageVersion Include="NAudio.Wasapi" Version="3.4.0"/>
+    <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.382"/>
+    <PackageVersion Include="Serilog" Version="4.4.2"/>
+    <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0"/>
+  </ItemGroup>
+</Project>

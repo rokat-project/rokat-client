@@ -1,0 +1,177 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Rokat.Desktop.Localization" xmlns:files="using:Rokat.Client.Core.Files"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Views.Chat"
+             x:Class="Rokat.Desktop.Views.Chat.ForumPostComposerView" x:DataType="chat:TextChatViewModel">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Rokat.Desktop/Views/Chat/ForumTagTemplates.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+        <Grid IsVisible="{Binding IsForumComposerOpen}" RowDefinitions="Auto,*,Auto" RowSpacing="14" MaxWidth="720">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <Button Classes="quiet" Command="{Binding CancelForumComposerCommand}" Click="OnComposerCancel"
+                  HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="ArrowLeft" Size="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text ForumBack}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <TextBlock Grid.Column="1" Text="{loc:Text ForumNewPost}" Classes="pageTitle" TextWrapping="Wrap"
+                     VerticalAlignment="Center" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" Classes="formScroll" IsEnabled="{Binding !IsForumDraftDiscardRequested}">
+          <StackPanel Classes="settingsGroups" IsEnabled="{Binding !IsForumBusy}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:Text ComposerSessionHint}" Classes="settingsHelp" />
+              <TextBlock Text="{loc:Text ForumDraftLimits}" Classes="settingsHelp" />
+            </StackPanel>
+            <Expander Classes="settingsExpander" Header="{loc:Text ForumGuidelines}" IsVisible="{Binding HasForumGuidelines}">
+              <chat1:SafeMarkdownView Markdown="{Binding ForumGuidelines}" ServerEmojis="{Binding ServerEmojis}" />
+            </Expander>
+            <Border Classes="settingsGroup">
+              <StackPanel Classes="settingsField">
+                <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{loc:Text ForumPostTitle}" Classes="settingsTitle" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Text="{loc:Text {Binding ForumDraftTitleCounter}}"
+                             Classes="forumMetadata" />
+                </Grid>
+                <TextBox x:Name="ForumTitleInput" Text="{Binding ForumDraftTitle}" MaxLength="200" />
+                <TextBlock Text="{loc:Text ForumTitleInvalid}" Classes="errorMessage"
+                           IsVisible="{Binding HasForumTitleError}" />
+              </StackPanel>
+            </Border>
+            <Border Classes="settingsGroup">
+              <StackPanel Classes="settingsField">
+                <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{loc:Text ForumFirstMessage}" Classes="settingsTitle" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Text="{loc:Text {Binding ForumDraftContentCounter}}"
+                             Classes="forumMetadata" />
+                </Grid>
+                <Border Classes="forumEditorFrame" Background="{DynamicResource RokatInputBrush}"
+                        CornerRadius="{DynamicResource ControlCornerRadius}" BorderThickness="1" Padding="8,6">
+                  <StackPanel Spacing="4">
+                    <chat1:MarkdownFormattingBar x:Name="ForumFormatting" Editor="{Binding #ForumBodyInput}"
+                                                 IsAlwaysVisible="True"
+                                                 IsFormattingAllowed="{Binding CanUseMarkdown}" />
+                    <Border animation:UiMotion.IsShown="{Binding #ForumFormatting.IsPreview}" animation:UiMotion.Effect="Up"
+                            Background="{DynamicResource RokatInsetBrush}"
+                            CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8">
+                      <StackPanel Spacing="6">
+                        <TextBlock Text="{loc:Text UiPreview}" FontSize="{DynamicResource RokatChatSmallFontSize}"
+                                   Foreground="{DynamicResource RokatMutedBrush}" />
+                        <ScrollViewer MaxHeight="240" Classes="formScroll">
+                          <chat1:SafeMarkdownView Markdown="{Binding ForumDraftContent}"
+                                                  ServerEmojis="{Binding ServerEmojis}"
+                                                  UseMarkdown="{Binding CanUseMarkdown}" IsLivePreview="True" />
+                        </ScrollViewer>
+                      </StackPanel>
+                    </Border>
+                    <TextBox x:Name="ForumBodyInput" Text="{Binding ForumDraftContent}" Classes="chatComposer"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="144" MaxHeight="320"
+                             MaxLength="{Binding ForumDraftContentLimit}" />
+                  </StackPanel>
+                </Border>
+                <Button Command="{Binding PickForumFilesFromPickerCommand}"
+                        IsVisible="{Binding CanAttachForumFiles}" HorizontalAlignment="Left">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="Paperclip" Size="16" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Text AttachFiles}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <ItemsControl ItemsSource="{Binding ForumDraftFiles}" IsVisible="{Binding HasForumFiles}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="files:FileAttachmentDraft">
+                      <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1"
+                              Padding="0,4" Margin="0,0,0,4">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                          <LucideIcon Kind="File" Size="16" Foreground="{DynamicResource RokatMutedBrush}"
+                                      VerticalAlignment="Center" />
+                          <TextBlock Grid.Column="1" Text="{Binding FileName}" TextTrimming="CharacterEllipsis"
+                                     ToolTip.Tip="{Binding FileName}" VerticalAlignment="Center" />
+                          <Button Grid.Column="2" Classes="iconButton quiet"
+                                  ToolTip.Tip="{loc:Text UiRemoveFile}"
+                                  Command="{Binding $parent[local1:ForumView].((chat:TextChatViewModel)DataContext).RemoveForumFileCommand}"
+                                  CommandParameter="{Binding}">
+                            <LucideIcon Kind="X" Size="16" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            <Border Classes="settingsGroup">
+              <StackPanel Classes="settingsField">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <LucideIcon Kind="Tag" Size="18" Classes="settingsIcon" />
+                  <TextBlock Grid.Column="1" Text="{loc:Text ForumTags}" Classes="settingsTitle"
+                             TextWrapping="Wrap" />
+                </Grid>
+                <TextBlock Text="{loc:Text ForumTagLimit}" Classes="settingsHelp" />
+                <local1:ForumTagChoices ItemsSource="{Binding ForumDraftTags}"
+                                        IsVisible="{Binding HasForumDraftTags}"
+                                        ItemCommand="{Binding RemoveForumTagCommand}"
+                                        ItemsPanel="{StaticResource ForumTagWrapPanelTemplate}"
+                                        ItemTemplate="{StaticResource ForumSelectedTagTemplate}" />
+                <local1:ForumTagChoices ItemsSource="{Binding ForumAvailableTagChoices}"
+                                        IsVisible="{Binding HasForumAvailableTagChoices}"
+                                        ItemCommand="{Binding AddForumTagCommand}"
+                                        ItemsPanel="{StaticResource ForumTagWrapPanelTemplate}"
+                                        ItemTemplate="{StaticResource ForumAvailableTagTemplate}" />
+                <TextBlock Text="{loc:Text ForumCustomTag}" Classes="sectionCaption" />
+                <TextBlock Text="{loc:Text ForumCustomTagHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox x:Name="ForumCustomTagInput" Text="{Binding ForumCustomTagDraft}" MaxLength="64">
+                  </TextBox>
+                  <Button Grid.Column="1" Command="{Binding AddForumTagCommand}" Content="{loc:Text ForumAddTag}" />
+                </Grid>
+                <TextBlock Text="{loc:Text {Binding ForumTagError}}" Classes="errorMessage"
+                           IsVisible="{Binding HasForumTagError}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,1,0,0"
+                Padding="0,12,0,0">
+          <StackPanel Spacing="8">
+          <Border IsVisible="{Binding IsForumMassMentionVisible}" Background="{DynamicResource RokatInsetBrush}"
+                  Padding="10,8" CornerRadius="{DynamicResource ControlCornerRadius}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:Text ChatMassMentionConfirm}" TextWrapping="Wrap" />
+              <WrapPanel HorizontalAlignment="Right">
+                <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelForumMassMentionCommand}" />
+                <Button Classes="accent" Content="{loc:Text ChatSendToAll}" Command="{Binding ConfirmForumMassMentionCommand}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+          <WrapPanel Classes="settingsActions" IsVisible="{Binding !IsForumMassMentionVisible}">
+            <Button x:Name="ForumPublishButton" Classes="accent" Command="{Binding CreateForumPostCommand}"
+                    IsEnabled="{Binding CanPublishForumDraft}" IsVisible="{Binding !IsForumDraftDiscardRequested}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="Send" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Text ForumPublish}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button x:Name="DiscardForumDraftButton" Classes="quiet" Command="{Binding RequestForumDraftDiscardCommand}" Content="{loc:Text DraftDiscard}"
+                    IsEnabled="{Binding !IsForumBusy}">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="HasForumDraftContent" />
+                  <Binding Path="!IsForumDraftDiscardRequested" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+            <Button x:Name="CancelForumDiscardButton" Classes="quiet" Command="{Binding CancelForumDraftDiscardCommand}" Content="{loc:Text Cancel}"
+                    IsVisible="{Binding IsForumDraftDiscardRequested}" />
+            <Button Classes="danger" Command="{Binding ConfirmForumDraftDiscardCommand}" Content="{loc:Text DraftDiscardConfirm}"
+                    Click="OnComposerCancel" IsVisible="{Binding IsForumDraftDiscardRequested}" IsEnabled="{Binding !IsForumBusy}" />
+          </WrapPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
+</UserControl>

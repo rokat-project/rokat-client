@@ -1,0 +1,152 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:contracts="using:Rokat.Contracts.Security"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Administration.MemberModerationView" x:DataType="administration:MemberModerationViewModel"
+             Classes="adminActionDialog">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,3,*,Auto">
+    <Border Classes="settingsHeader">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+        <Border Classes="adminActionIcon" Classes.destructive="{Binding IsDangerousAction}">
+          <LucideIcon Kind="ShieldExclamationPoint" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Text="{loc:Text {Binding Title}}" Classes="sectionTitle" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding DisplayName}" Classes="settingsHelp" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="iconButton quiet" Command="{Binding RefreshCommand}"
+                IsVisible="{Binding !IsKick}"
+                VerticalAlignment="Center"
+                ToolTip.Tip="{loc:Text UiRefresh}">
+          <LucideIcon Kind="RefreshCw" Size="18" />
+        </Button>
+        <Button Grid.Column="3" Classes="iconButton quiet" Command="{Binding CloseCommand}" VerticalAlignment="Center"
+                ToolTip.Tip="{loc:Text UiClose}">
+          <LucideIcon Kind="X" Size="18" />
+        </Button>
+      </Grid>
+    </Border>
+    <ProgressBar Grid.Row="1" IsVisible="{Binding Busy}" IsIndeterminate="True" Height="3" MinHeight="0" />
+    <ScrollViewer Grid.Row="2" Classes="settingsContent" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Classes="settingsSection">
+        <TextBlock Text="{loc:Text MemberKickHelp}" Classes="settingsHelp" IsVisible="{Binding IsKick}" />
+        <TextBlock Text="{loc:Text MemberRemoveHelp}" Classes="settingsHelp" IsVisible="{Binding IsRemove}" />
+        <TextBlock Text="{loc:Text UserAdminBanHelp}" Classes="settingsHelp" IsVisible="{Binding IsBan}" />
+        <TextBlock Text="{loc:Text MemberTimeoutHelp}" Classes="settingsHelp" IsVisible="{Binding IsTimeout}" />
+        <TextBlock Text="{loc:Text MemberMicrophoneHelp}" Classes="settingsHelp" IsVisible="{Binding IsMute}" />
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding Status}}" IsError="True"
+                         EventKey="{Binding Status}" DismissCommand="{Binding DismissStatusCommand}" />
+        </ui:StatusStack>
+        <Border Classes="settingsGroup" IsEnabled="{Binding CanInteract}">
+          <Border.IsVisible>
+            <MultiBinding Converter="{x:Static converters:BoolConverters.Or}">
+              <Binding Path="IsBan" />
+              <Binding Path="IsTimeout" />
+              <Binding Path="IsVoiceAction" />
+              <Binding Path="IsMove" />
+            </MultiBinding>
+          </Border.IsVisible>
+          <StackPanel Classes="settingsSection">
+            <StackPanel Classes="settingsField" IsVisible="{Binding IsBan}">
+              <Border Classes="settingsDisclosure" Classes.expanded="{Binding !PermanentBan}">
+                <StackPanel Classes="settingsField">
+                  <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding PermanentBan}">
+                    <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                      <LucideIcon Kind="Clock" Classes="settingsIcon" />
+                      <TextBlock Grid.Column="1" Text="{loc:Text UiPermanent}" Classes="settingsTitle" />
+                    </Grid>
+                  </ToggleSwitch>
+                  <settings:SettingsReveal IsExpanded="{Binding !PermanentBan}">
+                    <StackPanel Classes="settingsField settingsDisclosureContent">
+                      <TextBlock Text="{loc:Text UserAdminUxDurationMinutes}" Classes="settingsTitle" />
+                      <NumericUpDown Value="{Binding BanMinutes}" Minimum="1" Maximum="525600" FormatString="0" />
+                    </StackPanel>
+                  </settings:SettingsReveal>
+                </StackPanel>
+              </Border>
+              <StackPanel Classes="settingsField">
+                <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:Text UserAdminUxOptionalReason}" Classes="settingsTitle" />
+                  <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ReasonInput}" />
+                </Grid>
+                <TextBox x:Name="ReasonInput" Text="{Binding Reason}" MaxLength="512" TextWrapping="Wrap"
+                         AcceptsReturn="True" MinHeight="72" MaxHeight="144" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Classes="settingsField" IsVisible="{Binding IsVoiceAction}">
+              <TextBlock Text="{loc:Text ChannelAdminUxTypeVoice}" Classes="settingsTitle" />
+              <ComboBox ItemsSource="{Binding VoiceRooms}" SelectedItem="{Binding SelectedVoiceRoom}"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="contracts:MemberVoiceTargetDto">
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Text="{loc:Text MemberVoiceUnavailable}" Classes="settingsHelp"
+                         IsVisible="{Binding !VoiceRooms.Count}" />
+            </StackPanel>
+            <StackPanel Classes="settingsField" IsVisible="{Binding IsTimeout}">
+              <StackPanel Classes="settingsDescription">
+                <TextBlock Text="{loc:Text AutoModTimeoutSeconds}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text {Binding TimeoutSummary}}" Classes="settingsHelp" TextWrapping="Wrap" />
+                <NumericUpDown Value="{Binding TimeoutSeconds}" Minimum="1" Maximum="2419200" FormatString="0.########"
+                               IsVisible="{Binding !HasActiveTimeout}" />
+              </StackPanel>
+              <TextBlock Text="{loc:Text MemberTimeoutDurationInvalid}" Classes="errorMessage">
+                <TextBlock.IsVisible>
+                  <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                    <Binding Path="HasTimeoutDurationError" />
+                    <Binding Path="!HasActiveTimeout" />
+                  </MultiBinding>
+                </TextBlock.IsVisible>
+              </TextBlock>
+              <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !HasActiveTimeout}">
+                <TextBlock Text="{loc:Text UserAdminUxOptionalReason}" Classes="settingsTitle" />
+                <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #TimeoutReasonInput}" />
+              </Grid>
+              <TextBox x:Name="TimeoutReasonInput" Text="{Binding Reason}" MaxLength="512" TextWrapping="Wrap"
+                       AcceptsReturn="True" MinHeight="72" MaxHeight="144"
+                       IsVisible="{Binding !HasActiveTimeout}" />
+              <TextBlock Text="{loc:Text MemberTimeoutReasonInvalid}" Classes="errorMessage">
+                <TextBlock.IsVisible>
+                  <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                    <Binding Path="HasTimeoutReasonError" />
+                    <Binding Path="!HasActiveTimeout" />
+                  </MultiBinding>
+                </TextBlock.IsVisible>
+              </TextBlock>
+            </StackPanel>
+            <StackPanel Classes="settingsField" IsVisible="{Binding IsMove}">
+              <TextBlock Text="{loc:Text MemberMoveDestination}" Classes="settingsTitle" />
+              <ComboBox ItemsSource="{Binding Destinations}" SelectedItem="{Binding Destination}"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="contracts:MemberMoveChannelDto">
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="3" Classes="adminActionFooter">
+      <WrapPanel Classes="settingsActions" HorizontalAlignment="Right">
+        <Button Classes="quiet adminCancelAction" Content="{loc:Text Cancel}"
+                Command="{Binding CloseCommand}" />
+        <Button Classes.danger="{Binding IsDangerousAction}" Classes.accent="{Binding !IsDangerousAction}"
+                Content="{loc:Text {Binding ApplyText}}" Command="{Binding ApplyCommand}" />
+      </WrapPanel>
+    </Border>
+  </Grid>
+</UserControl>

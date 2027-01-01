@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:servers="using:Rokat.Desktop.Views.Servers"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:local1="clr-namespace:Rokat.Desktop.ViewModels.Servers"
+             x:Class="Rokat.Desktop.Views.Servers.ServerDetailsView" x:Name="DetailsRoot"
+             x:DataType="local1:ServerDetailsViewModel"
+             FontSize="{DynamicResource RokatSecondaryFontSize}">
+  <UserControl.Resources>
+    <Thickness x:Key="RokatSettingsCardPadding">10</Thickness>
+    <x:Double x:Key="RokatSettingsSectionSpacing">8</x:Double>
+    <x:Double x:Key="RokatSettingsFieldSpacing">6</x:Double>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="TextBlock.sectionTitle">
+      <Setter Property="FontSize" Value="{DynamicResource RokatUiFontSize}" />
+    </Style>
+    <Style Selector="LucideIcon.serverDetailIcon">
+      <Setter Property="Size" Value="16" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="{DynamicResource RokatSettingsSectionSpacing}" IsVisible="{Binding HasInfo}">
+    <SelectableTextBlock Text="{Binding Address}" TextWrapping="Wrap" />
+    <TextBlock Text="{loc:Text {Binding TransportLabel}}" Classes="settingsHelp" TextWrapping="Wrap"
+               IsVisible="{Binding SetupRequired}" />
+    <TextBlock Text="{loc:Text {Binding SetupRequiredText}}" IsVisible="{Binding SetupRequired}"
+               HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" />
+    <StackPanel Spacing="{DynamicResource RokatSettingsSectionSpacing}" IsVisible="{Binding !SetupRequired}">
+      <StackPanel Spacing="4" IsVisible="{Binding #DetailsRoot.ShowHeaderActions}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Text="{loc:Text {Binding VersionText}}" Classes="settingsHelp" IsVisible="{Binding HasVersion}"
+                     HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{loc:Text {Binding VersionText}}" />
+          <Button Grid.Column="1" Command="{Binding CopyConnectionLinkCommand}" Classes="quiet iconButton"
+                  ToolTip.Tip="{loc:Text CopyServerLink}">
+            <LucideIcon Kind="Copy" Size="16" />
+          </Button>
+        </Grid>
+      </StackPanel>
+      <ui:StatusStack>
+        <ui:StatusCard Text="{loc:Text {Binding CopyLinkStatus}}" IsError="{Binding IsCopyLinkError}"
+                       EventKey="{Binding CopyLinkStatus}" DismissCommand="{Binding DismissCopyLinkStatusCommand}" />
+      </ui:StatusStack>
+      <servers:ServerIdentityHeader Details="{Binding}" DisplayName="{Binding Name}"
+                                    ArtworkPreview="{Binding #DetailsRoot.ArtworkPreview}"
+                                    ShowBrandDots="{Binding #DetailsRoot.ShowBrandDots}" />
+      <SelectableTextBlock Text="{Binding Description}" TextWrapping="Wrap" IsVisible="{Binding HasDescription}" />
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="10,0,0,0">
+        <Grid.IsVisible>
+          <MultiBinding Converter="{x:Static converters:BoolConverters.Or}">
+            <Binding Path="HasMemberCounts" />
+            <Binding Path="ShowNetworkBadge" />
+          </MultiBinding>
+        </Grid.IsVisible>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center" IsVisible="{Binding HasMemberCounts}">
+          <LucideIcon Kind="Users" Classes="serverDetailIcon" />
+          <TextBlock Grid.Column="1" Text="{loc:Text UiParticipants}" Classes="sectionTitle" />
+        </Grid>
+        <servers:ServerNetworkBadgeView Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,4,10,10" Spacing="4" IsVisible="{Binding HasMemberCounts}">
+          <TextBlock Text="{loc:Text ServerMembersOnline, Argument={Binding OnlineCountText}}" IsVisible="{Binding HasOnlineCount}" />
+          <TextBlock Text="{loc:Text ServerMembersTotal, Argument={Binding MemberCountText}}" IsVisible="{Binding HasMemberCount}" />
+        </StackPanel>
+      </Grid>
+      <Border Padding="{DynamicResource RokatSettingsCardPadding}">
+        <StackPanel Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <LucideIcon Kind="Server" Classes="serverDetailIcon" />
+            <TextBlock Text="{loc:Text UiConnection}" Classes="sectionTitle" />
+          </StackPanel>
+          <TextBlock Text="{loc:Text {Binding PasswordText}}" TextWrapping="Wrap" />
+          <StackPanel Spacing="4">
+            <TextBlock Text="{loc:Text ServerEncryption, Argument={Binding EncryptionProtocol}}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Text ServerLatency, Argument={Binding PingText}}" TextWrapping="Wrap"
+                       ToolTip.Tip="{loc:Text {Binding PingHint}}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <Border Padding="{DynamicResource RokatSettingsCardPadding}">
+        <StackPanel Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <LucideIcon Kind="SlidersHorizontal" Classes="serverDetailIcon" />
+            <TextBlock Text="{loc:Text ServerMediaLimits}" Classes="sectionTitle" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <TextBlock Text="{loc:Text ServerMicrophoneBitrate, Argument={Binding MicrophoneText}}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Text ServerScreenSharing, Argument={Binding ScreenText}}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Text ServerScreenBitrate, Argument={Binding ScreenBitrateText}}"
+                       IsVisible="{Binding HasScreenBitrate}" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <servers:ServerRulesView Rules="{Binding Rules}"
+                               IsVisible="{Binding HasRules}" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="224" viewBox="0 0 320 224" role="img"
+     aria-labelledby="title desc">
+    <title id="title">Rokat — градиентный знак</title>
+    <desc id="desc">Самостоятельный знак R. Прозрачный фон.</desc>
+    <defs>
+        <linearGradient id="mark-accent" x1="0" y1="196" x2="287" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#B259FF"/>
+            <stop offset=".48" stop-color="#7B61FF"/>
+            <stop offset="1" stop-color="#5CC2FF"/>
+        </linearGradient>
+    </defs>
+    <g transform="translate(16 14)" fill="url(#mark-accent)">
+        <path d="M28 0H235L287 57L203 122L263 187H187L126 121L212 52H76Z"/>
+        <path d="M64 76H157L0 196Z"/>
+    </g>
+</svg>

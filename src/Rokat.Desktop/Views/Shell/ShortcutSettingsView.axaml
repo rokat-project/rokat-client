@@ -1,0 +1,113 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:shell="using:Rokat.Desktop.ViewModels.Shell"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             x:Class="Rokat.Desktop.Views.Shell.ShortcutSettingsView"
+             x:DataType="shell:ShortcutSettingsViewModel">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.shortcutKeys">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <ContainerQuery Name="shortcutBody" Query="max-width:480">
+      <Style Selector="TextBlock.shortcutLabel">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="StackPanel.shortcutKeys">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <ScrollViewer Classes="settingsContent" HorizontalScrollBarVisibility="Disabled"
+                Container.Name="shortcutBody" Container.Sizing="Width">
+    <StackPanel Spacing="{DynamicResource RokatUiLargeSpacing}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" MaxWidth="{StaticResource RokatSettingsGroupMaxWidth}" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Spacing="{DynamicResource RokatUiLargeSpacing}">
+      <ListBox x:Name="CategoryFilters" Classes="settingsChoices" ItemContainerTheme="{StaticResource SettingsTextChoiceItem}"
+               SelectedIndex="{Binding SelectedCategoryIndex, Mode=TwoWay}" ItemsSource="{Binding Categories}"
+               AutoScrollToSelectedItem="False" SelectionChanged="OnCategoryChanged">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate><WrapPanel ItemSpacing="{DynamicResource RokatUiSpacing}" LineSpacing="4" /></ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="loc:TextValue">
+            <TextBlock Text="{loc:Text {Binding}}" TextWrapping="Wrap" />
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Classes="settingsHelp" Text="{loc:Text ShortcutRecordingHelp}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+      <Grid>
+        <StackPanel Classes="settingsPage">
+      <ItemsControl ItemsSource="{Binding VisibleGroups}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Spacing="{DynamicResource RokatSettingsSectionSpacing}" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="shell:ShortcutSettingsGroup">
+            <GroupBox Classes="settingsGroup" Header="{loc:Text {Binding Title}}">
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><StackPanel Spacing="{DynamicResource RokatUiSpacing}" /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="shell:ShortcutSettingRow">
+                    <StackPanel Spacing="4">
+                      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                        <TextBlock Classes="shortcutLabel" Text="{loc:Text {Binding Label}}" TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                        <StackPanel Classes="shortcutKeys" Orientation="Horizontal" Spacing="8">
+                          <Button Classes="iconButton quiet shortcutReset" IsVisible="{Binding CanReset}"
+                                  IsEnabled="{Binding CanReset}" Click="OnResetClick"
+                                  ToolTip.Tip="{loc:Text ShortcutReset}" AutomationProperties.Name="{loc:Text ShortcutReset}">
+                            <LucideIcon Kind="RotateCcw" Size="16" />
+                          </Button>
+                        <Button Classes="quiet shortcutCapture" Click="OnCaptureClick" LostFocus="OnCaptureLostFocus"
+                                Padding="4" MaxWidth="240">
+                          <ItemsControl ItemsSource="{Binding KeyLabels}">
+                            <ItemsControl.ItemsPanel>
+                              <ItemsPanelTemplate><WrapPanel ItemSpacing="5" LineSpacing="4" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="loc:TextValue">
+                                <Border Background="{DynamicResource RokatInputBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+                                        CornerRadius="{DynamicResource ControlCornerRadius}" BorderThickness="1,1,1,2"
+                                        Padding="8,4" MinWidth="28">
+                                  <TextBlock Text="{loc:Text {Binding}}" TextWrapping="Wrap" HorizontalAlignment="Center"
+                                             FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Button>
+                        </StackPanel>
+                      </Grid>
+                      <ui:StatusStack>
+                        <ui:StatusCard Text="{loc:Text {Binding Error}}"
+                                       EventKey="{Binding Error}" IsError="True" />
+                      </ui:StatusStack>
+                      <TextBlock Classes="settingsHelp" Foreground="{DynamicResource RokatDangerBrush}"
+                                 Text="{loc:Text {Binding AvailabilityWarning}}" TextWrapping="Wrap"
+                                 IsVisible="{Binding AvailabilityWarning, Converter={x:Static converters:ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </GroupBox>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

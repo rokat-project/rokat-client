@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:servers="using:Rokat.Desktop.Controls.Servers"
+             x:Class="Rokat.Desktop.Controls.Servers.ServerChannelArtwork"
+             x:Name="Artwork">
+  <UserControl.Styles>
+    <Style Selector="Button.artworkAction:pointerover /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.artworkAction:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Border CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+    <servers:ServerCoverFrame>
+      <Grid>
+        <ContentControl Content="{Binding #Artwork.Cover}"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        <Viewbox Stretch="Uniform">
+          <Grid Width="300" Height="100">
+            <Grid Width="88" Height="88" Margin="6,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
+              <Border CornerRadius="4" ClipToBounds="True"
+                      BorderThickness="4" BorderBrush="{DynamicResource RokatPanelBrush}"
+                      Background="{DynamicResource RokatPanelBrush}">
+                <ContentControl Content="{Binding #Artwork.Icon}"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+              </Border>
+              <Button Classes="quiet artworkAction" MinWidth="0" MinHeight="0" Padding="0" CornerRadius="4"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      IsVisible="{Binding #Artwork.OpenInformationCommand, Converter={x:Static ObjectConverters.IsNotNull}}"
+                      Command="{Binding #Artwork.OpenInformationCommand}"
+                      ToolTip.Tip="{loc:Text ServerAbout}" />
+            </Grid>
+          </Grid>
+        </Viewbox>
+      </Grid>
+    </servers:ServerCoverFrame>
+  </Border>
+</UserControl>

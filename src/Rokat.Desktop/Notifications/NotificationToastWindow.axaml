@@ -1,0 +1,112 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:converters="using:Rokat.Desktop.Converters"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:notifications="using:Rokat.Desktop.Notifications"
+        xmlns:settings="using:Rokat.Desktop.Controls.Settings"
+        xmlns:lucide="using:Lucide.Avalonia"
+        x:Class="Rokat.Desktop.Notifications.NotificationToastWindow" x:ClassModifier="internal"
+        x:DataType="notifications:NotificationToastWindow"
+        Title="Rokat"
+        Width="356" SizeToContent="Height" MaxWidth="420"
+        WindowStartupLocation="Manual"
+        WindowDecorations="None" ShowActivated="False" ShowInTaskbar="False"
+        CanResize="False" Topmost="True" Focusable="True"
+        Background="Transparent" TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent">
+  <Window.Styles>
+    <Style Selector="Button.notificationOpen">
+      <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="Button.notificationOpen:pointerover">
+      <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    </Style>
+  </Window.Styles>
+  <Border x:Name="Card" Classes="notificationSurface">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+      <Grid Grid.Row="0" ColumnDefinitions="*,36">
+        <Button x:Name="OpenButton" Grid.ColumnSpan="2" Classes="notificationOpen" Click="OnOpenClick"
+                HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+        <Grid Grid.Column="0" x:Name="NotificationBody" Grid.ColumnSpan="2" Margin="12,10" ColumnDefinitions="36,*" ColumnSpacing="10"
+              RowDefinitions="Auto,Auto,Auto,Auto">
+          <Border Width="36" Height="36" Grid.Row="0" Grid.RowSpan="3" VerticalAlignment="Top"
+                  CornerRadius="18" Background="{DynamicResource RokatSurfaceBrush}">
+            <Grid>
+              <TextBlock x:Name="AuthorInitialText" Classes="notificationInitial"
+                         Text="{Binding #AuthorNameText.Text, Converter={x:Static converters:NotificationConverters.AuthorInitial}}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <lucide:LucideIcon x:Name="TransferIcon" Kind="Download" Size="18" IsVisible="False"
+                                 Classes="notificationTransfer"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <TextBlock x:Name="ContextTextBlock" Grid.Column="1" Grid.Row="0" Classes="notificationContext"
+                     Margin="0,0,26,0" VerticalAlignment="Center" />
+          <TextBlock x:Name="AuthorNameText" Grid.Column="1" Grid.Row="1" Classes="notificationAuthor"
+                     Margin="0,0,26,0" />
+          <ScrollViewer x:Name="PreviewScroll" Grid.Column="1" Grid.Row="2" Margin="0,0,26,0"
+                        HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled"
+                        Focusable="False" IsHitTestVisible="False">
+            <TextBlock x:Name="PreviewTextBlock" Classes="notificationText" />
+          </ScrollViewer>
+          <ProgressBar x:Name="TransferProgress" Grid.Column="1" Grid.Row="3" Margin="0,6,0,0"
+                       Height="{DynamicResource RokatMeterTrackHeight}" Minimum="0" Maximum="100"
+                       IsVisible="False" />
+        </Grid>
+        <Button x:Name="DismissButton" Grid.Column="1" Classes="notificationDismiss" Click="OnDismissClick" VerticalAlignment="Top"
+                ToolTip.Tip="{loc:Text UiClose}">
+          <lucide:LucideIcon Kind="X" Size="16" Foreground="{DynamicResource RokatMutedBrush}"
+                             IsHitTestVisible="False" />
+        </Button>
+      </Grid>
+      <StackPanel x:Name="CallActions" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right"
+                  Spacing="8" Margin="12,0,12,10" IsVisible="False">
+        <Button Classes="quiet" Content="{loc:Text DirectCallDecline}" Click="OnCallDeclineClick" />
+        <Button Classes="accent" Content="{loc:Text DirectCallAccept}" Click="OnCallAcceptClick" />
+      </StackPanel>
+      <Button x:Name="EnterButton" Grid.Row="2" Classes="accent" HorizontalAlignment="Stretch"
+              Margin="12,0,12,10" HorizontalContentAlignment="Center" Content="{loc:Text QuickNotificationEnter}"
+              IsVisible="False" Click="OnOpenClick" />
+      <settings:SettingsReveal x:Name="ReplyPanel" Grid.Row="3">
+        <Grid Margin="12,0,12,10" RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBox x:Name="ReplyInput" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="4000"
+                   MinHeight="36" MaxHeight="108" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                   PlaceholderText="{loc:Text ReplyMessage}" />
+          <Button Grid.Row="0" x:Name="SendReplyButton" Grid.Column="1" Classes="iconButton accent" IsEnabled="False"
+                  VerticalAlignment="Bottom" Click="OnSendReplyClick"
+                  ToolTip.Tip="{loc:Text SendMessage}">
+            <lucide:LucideIcon Kind="Send" Size="16" />
+          </Button>
+          <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Height="36">
+            <Grid x:Name="ReplyHint" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+              <Border Background="{DynamicResource RokatInsetBrush}" Padding="6,2"
+                      CornerRadius="{DynamicResource ControlCornerRadius}">
+                <TextBlock x:Name="ReplyShortcut" FontSize="{DynamicResource RokatChatSmallFontSize}" />
+              </Border>
+              <TextBlock Grid.Column="1" Text="{loc:Text SendMessage}" VerticalAlignment="Center" Classes="quiet"
+                         FontSize="{DynamicResource RokatChatSmallFontSize}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="2" Classes="characterCount" Tag="{Binding #ReplyInput}" />
+            </Grid>
+            <StackPanel x:Name="ReplyProgress" VerticalAlignment="Center" IsVisible="False"
+                        Orientation="Horizontal" Spacing="8">
+              <ProgressBar Width="48" Height="3" MinHeight="0" MinWidth="0" IsIndeterminate="True"
+                           VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text OutgoingSending}" FontSize="{DynamicResource RokatChatSmallFontSize}"
+                         Foreground="{DynamicResource RokatMutedBrush}" />
+            </StackPanel>
+            <ScrollViewer IsVisible="{Binding #ReplyError.IsVisible}" Classes="formScroll">
+              <TextBlock x:Name="ReplyError" Classes="errorMessage" VerticalAlignment="Center" IsVisible="False"
+                         FontSize="{DynamicResource RokatChatSmallFontSize}" />
+            </ScrollViewer>
+          </Grid>
+        </Grid>
+      </settings:SettingsReveal>
+      <Border x:Name="Countdown" Grid.Row="4" Classes="notificationCountdown" />
+    </Grid>
+  </Border>
+</Window>

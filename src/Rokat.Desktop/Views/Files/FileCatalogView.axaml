@@ -1,0 +1,285 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             xmlns:files="clr-namespace:Rokat.Desktop.ViewModels.Files"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Models.Files"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:files1="clr-namespace:Rokat.Desktop.Controls.Files"
+             xmlns:files2="clr-namespace:Rokat.Desktop.Views.Files"
+             xmlns:ui="clr-namespace:Rokat.Desktop.Controls"
+             Container.Name="sectionPage" Container.Sizing="Width"
+             x:Class="Rokat.Desktop.Views.Files.FileCatalogView" x:DataType="files:FileCatalogViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="CatalogItemActions" x:DataType="vm1:CatalogTileItem">
+      <Grid ColumnDefinitions="30,30,30" ColumnSpacing="4">
+        <Button Classes="iconButton quiet catalogAction" IsVisible="{Binding ShowPrimaryActionButton}"
+                ToolTip.Tip="{loc:Text {Binding PrimaryActionHint}}"
+                AutomationProperties.Name="{loc:Text {Binding PrimaryActionHint}}"
+                Command="{Binding $parent[ListBox].((files:FileCatalogViewModel)DataContext).PrimaryActionCommand}"
+                CommandParameter="{Binding}">
+          <Panel>
+            <LucideIcon Kind="FolderOpen" Size="16" IsVisible="{Binding IsFolder}" />
+            <LucideIcon Kind="Play" Size="16" IsVisible="{Binding !IsFolder}" />
+          </Panel>
+        </Button>
+        <Button Grid.Column="1" Classes="iconButton quiet catalogAction" IsVisible="{Binding IsFile}"
+                ToolTip.Tip="{loc:Text UiDownload}" AutomationProperties.Name="{loc:Text UiDownload}"
+                Command="{Binding $parent[ListBox].((files:FileCatalogViewModel)DataContext).DownloadFileCommand}"
+                CommandParameter="{Binding}">
+          <LucideIcon Kind="Download" Size="16" />
+        </Button>
+        <Button Grid.Column="2" Click="OnItemActionsClick" Classes="iconButton quiet catalogAction"
+                ToolTip.Tip="{loc:Text UiActions}" AutomationProperties.Name="{loc:Text UiActions}">
+          <LucideIcon Kind="Ellipsis" Size="16" />
+        </Button>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="CatalogCardsTemplate" x:DataType="files:FileCatalogViewModel">
+      <ListBox ItemsSource="{Binding VisibleItems}" SelectedItem="{Binding SelectedItem}" AutoScrollToSelectedItem="False"
+               DoubleTapped="OnItemDoubleTapped" KeyDown="OnItemsKeyDown" ContextRequested="OnCatalogContextRequested"
+               ContainerClearing="OnCardContainerClearing" Background="Transparent" BorderThickness="0"
+               ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <files1:CatalogCardsPanel AdaptiveWidth="True" />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="8" /><Setter Property="Margin" Value="0,0,6,6" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm1:CatalogTileItem">
+            <Grid RowDefinitions="Auto,Auto" RowSpacing="4" ContextRequested="OnItemContextRequested"
+                  AutomationProperties.Name="{loc:Text {Binding Name}}">
+              <files1:FileCatalogTile Item="{Binding}"
+                                      ReadImage="{Binding $parent[ListBox].((files:FileCatalogViewModel)DataContext).ReadImage}"
+                                      ReadAudio="{Binding $parent[ListBox].((files:FileCatalogViewModel)DataContext).ReadAudio}"
+                                      IsAccessAllowed="{Binding $parent[ListBox].((files:FileCatalogViewModel)DataContext).CanRead}"
+                                      AccessRevision="{Binding $parent[ListBox].((files:FileCatalogViewModel)DataContext).AccessRevision}"
+                                      UnavailableLabel="{loc:Text UiThumbnailUnavailable}" />
+              <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="{loc:Text {Binding Details}}"
+                           FontSize="{DynamicResource RokatSecondaryFontSize}" Foreground="{DynamicResource RokatMutedBrush}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplate="{StaticResource CatalogItemActions}" />
+              </Grid>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.catalogAction">
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="MinHeight" Value="26" />
+    </Style>
+    <Style Selector="Button.catalogAction.iconButton">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="28" />
+    </Style>
+    <Style Selector="TextBox#CatalogSearch">
+      <Setter Property="Width" Value="314" />
+      <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="Border.catalogContents, Grid.catalogSearchStatus">
+      <Setter Property="Margin" Value="32,0" />
+    </Style>
+    <Style Selector="Grid.catalogTools">
+      <Setter Property="Margin" Value="32,12,32,6" />
+    </Style>
+    <ContainerQuery Name="sectionPage" Query="max-width:1000">
+      <Style Selector="Grid.catalogSearchStatus, Border.catalogContents">
+        <Setter Property="Margin" Value="24,0" />
+      </Style>
+      <Style Selector="Grid.catalogTools">
+        <Setter Property="Margin" Value="24,12,24,6" />
+      </Style>
+      <Style Selector="TextBox#CatalogSearch">
+        <Setter Property="Width" Value="224" />
+      </Style>
+    </ContainerQuery>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="Button.active">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid>
+    <Border x:Name="CatalogSurface" Classes="rokatPanel" Padding="0,0,0,12"
+            Classes.backdropCovered="{Binding #EditorOverlay.IsVisible}">
+      <Grid RowDefinitions="Auto,Auto,Auto,3,*,Auto,Auto" RowSpacing="0">
+        <Border Classes="sectionHeading">
+          <TextBlock Text="{loc:Text UiSharedFiles}" Classes="sectionTitle" VerticalAlignment="Center" />
+        </Border>
+        <Grid Grid.Row="1" Classes="catalogTools" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+          <Button Command="{Binding UpCommand}" ToolTip.Tip="{loc:Text UiUpOneFolder}"
+                  Classes="iconButton quiet">
+            <LucideIcon Kind="ArrowUp" Size="18" />
+          </Button>
+          <Border Grid.Column="1" Background="{DynamicResource RokatInsetBrush}"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" Padding="6,2">
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="4"
+                  SizeChanged="OnCatalogPathSizeChanged">
+              <StackPanel x:Name="CatalogAncestors" Orientation="Horizontal" Spacing="2" />
+              <Button x:Name="HiddenCatalogAncestors" Grid.Column="1" IsVisible="False"
+                      Classes="iconButton quiet" ToolTip.Tip="{loc:Text UiCatalogAncestors}">
+                <LucideIcon Kind="Ellipsis" Size="16" />
+              </Button>
+              <TextBlock x:Name="CurrentCatalogFolder" Grid.Column="2" VerticalAlignment="Center"
+                         Margin="4,0" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </Border>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+            <TextBox x:Name="CatalogSearch" Text="{Binding Search}"
+                     PlaceholderText="{loc:Text UiCatalogSearch}"
+                     KeyDown="OnCatalogSearchKeyDown">
+              <TextBox.InnerRightContent>
+                <Button Classes="iconButton quiet" Width="28" Height="28" MinWidth="0" MinHeight="0" Padding="0"
+                        IsVisible="{Binding HasSearch}" Click="OnClearCatalogSearch"
+                        ToolTip.Tip="{loc:Text DirectMessagesClearConversationFilter}">
+                  <LucideIcon Kind="X" Size="14" />
+                </Button>
+              </TextBox.InnerRightContent>
+            </TextBox>
+            <Button Command="{Binding ShowListCommand}" Classes="iconButton quiet"
+                    Classes.active="{Binding !IsCardsView}" ToolTip.Tip="{loc:Text UiList}">
+              <LucideIcon Kind="List" Size="18" />
+            </Button>
+            <Button Command="{Binding ShowCardsCommand}" Classes="iconButton quiet"
+                    Classes.active="{Binding IsCardsView}" ToolTip.Tip="{loc:Text UiCards}">
+              <LucideIcon Kind="LayoutGrid" Size="18" />
+            </Button>
+            <Button Command="{Binding CreateFolderCommand}"
+                    Classes.adminAction="{Binding IsFileManagementActionElevated}"
+                    IsVisible="{Binding CanCreateFolder}"
+                    Classes="iconButton quiet"
+                    ToolTip.Tip="{loc:Text UiCreateFolder}">
+              <LucideIcon Kind="FolderPlus" Size="18" />
+            </Button>
+            <Button Command="{Binding ChooseFilesToUploadCommand}" IsVisible="{Binding CanUpload}"
+                    IsEnabled="{Binding CanUpload}"
+                    Classes="iconButton accent" AutomationProperties.Name="{loc:Text UiUpload}"
+                    ToolTip.Tip="{loc:Text {Binding Uploads.UploadHint}}">
+              <LucideIcon Kind="Upload" Size="18" />
+            </Button>
+            <Button Command="{Binding RefreshCommand}" Classes="iconButton quiet" ToolTip.Tip="{loc:Text UiRefresh}">
+              <LucideIcon Kind="RefreshCw" Size="18" />
+            </Button>
+          </StackPanel>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="12" Classes="catalogSearchStatus" IsVisible="{Binding ShowSearchCount}">
+          <TextBlock Grid.Column="1" Text="{loc:Text {Binding SearchCount}}" IsVisible="{Binding ShowSearchCount}"
+                     FontSize="{DynamicResource RokatSecondaryFontSize}" Foreground="{DynamicResource RokatMutedBrush}"
+                     VerticalAlignment="Center" />
+        </Grid>
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding Uploads.RecoveryWarningText}}" IsError="True"
+                         EventKey="{Binding Uploads.RecoveryWarningText}"
+                         DismissCommand="{Binding Uploads.DismissRecoveryWarningCommand}" />
+          <ui:StatusCard Text="{loc:Text {Binding ErrorText}}" IsError="True"
+                         EventKey="{Binding ErrorText}" IsActive="{Binding !#EditorOverlay.IsVisible}"
+                         DismissCommand="{Binding DismissErrorCommand}" />
+        </ui:StatusStack>
+        <ProgressBar Grid.Row="3" IsIndeterminate="{Binding Busy}" Height="3" IsVisible="{Binding Busy}" />
+        <Border Grid.Row="4" Classes="catalogContents" Background="{DynamicResource RokatInsetBrush}"
+                CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8">
+          <Grid animation:UiMotion.ChangeKey="{Binding LocationText}" loading:LoadingState.IsLoading="{Binding Busy}"
+                loading:LoadingState.HasContent="{Binding Items.Count}">
+            <ContentControl x:Name="CatalogCardsHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                            animation:UiMotion.IsShown="{Binding IsCardsView}" animation:UiMotion.Effect="Fade" />
+            <ListBox ItemsSource="{Binding VisibleItems}" SelectedItem="{Binding SelectedItem}" AutoScrollToSelectedItem="False"
+                     DoubleTapped="OnItemDoubleTapped" KeyDown="OnItemsKeyDown"
+                     ContextRequested="OnCatalogContextRequested"
+                     animation:UiMotion.IsShown="{Binding !IsCardsView}" animation:UiMotion.Effect="Fade" Background="Transparent"
+                     BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="8,2" />
+                  <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+                  <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm1:CatalogTileItem">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8"
+                        ContextRequested="OnItemContextRequested" AutomationProperties.Name="{loc:Text {Binding Name}}">
+                    <LucideIcon Kind="{Binding Converter={x:Static appConverters:CatalogTileIconConverter.Instance}}"
+                                Size="20" Foreground="{DynamicResource RokatMutedBrush}"
+                                VerticalAlignment="Center" IsVisible="{Binding !IsAudio}" />
+                    <files1:CatalogFileNameText Grid.Column="1" FullName="{Binding Name}" MaxLines="1" TextTrimming="None"
+                               AutomationProperties.Name="{loc:Text {Binding Name}}" ToolTip.Tip="{loc:Text {Binding Name}}" VerticalAlignment="Center"
+                               IsVisible="{Binding !IsAudio}" />
+                    <files1:AudioCatalogInfo Grid.ColumnSpan="2" Item="{Binding}" IsCompact="True" IsVisible="{Binding IsAudio}"
+                                             ReadAudio="{Binding $parent[ListBox].((files:FileCatalogViewModel)DataContext).ReadAudio}"
+                                             IsAccessAllowed="{Binding $parent[ListBox].((files:FileCatalogViewModel)DataContext).CanRead}"
+                                             AccessRevision="{Binding $parent[ListBox].((files:FileCatalogViewModel)DataContext).AccessRevision}" />
+                    <TextBlock Grid.Column="2" Text="{loc:Text {Binding Details}}"
+                               FontSize="{DynamicResource RokatSecondaryFontSize}"
+                               Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" MinWidth="64"
+                               TextAlignment="Right" />
+                    <ContentControl Grid.Column="3" Content="{Binding}" ContentTemplate="{StaticResource CatalogItemActions}" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel Classes="emptyState" animation:UiMotion.IsShown="{Binding IsEmpty}" animation:UiMotion.Effect="Fade">
+              <LucideIcon Kind="FolderOpen" />
+              <TextBlock Text="{loc:Text UiThisFolderIsEmpty}" />
+            </StackPanel>
+            <StackPanel Classes="emptyState" IsVisible="{Binding ShowNoSearchMatches}">
+              <LucideIcon Kind="Search" />
+              <TextBlock Text="{loc:Text UiCatalogNoMatches}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+        <TextBlock Grid.Row="5" IsVisible="{Binding Uploads.HasDeferredUploads}"
+                   Text="{loc:Text {Binding Uploads.DeferredUploadsText}}" TextWrapping="Wrap" Margin="0,4"
+                   FontSize="{DynamicResource RokatSecondaryFontSize}" Foreground="{DynamicResource RokatMutedBrush}" />
+        <Expander Grid.Row="6" Classes="settingsExpander" IsExpanded="True"
+                  IsVisible="{Binding TransferCount}" HorizontalAlignment="Stretch" MaxWidth="Infinity">
+          <Expander.Header>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{loc:Text UiCatalogTransfers}" />
+              <TextBlock Text="{Binding TransferCount}" Foreground="{DynamicResource RokatMutedBrush}" />
+            </StackPanel>
+          </Expander.Header>
+          <ScrollViewer MaxHeight="144" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="6">
+              <files2:FileDownloadsView DataContext="{Binding Downloads}" IsVisible="{Binding RowCount}" />
+              <files2:CatalogUploadsView DataContext="{Binding Uploads}" IsVisible="{Binding RowCount}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Expander>
+        <files2:DownloadNoticesView DataContext="{Binding Downloads}" Grid.Row="1" Height="0" />
+        <ItemsControl ItemsSource="{Binding Uploads.Transfers}" Grid.Row="1" Height="0">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm1:FileUploadRow">
+              <ui:StatusStack>
+                <ui:StatusCard Text="{loc:Text {Binding StateText}}" Description="{loc:Text {Binding Name}}"
+                               Category="Ordinary" IsActive="{Binding ShowLocalResultNotice}" IsInformational="{Binding IsCancelled}"
+                               EventKey="{Binding StatusEventKey}" />
+                <ui:StatusCard Text="{loc:Text {Binding ErrorText}}" Description="{loc:Text {Binding Name}}"
+                               IsActive="{Binding ShowLocalErrorNotice}" IsError="True" EventKey="{Binding ErrorEventKey}" />
+              </ui:StatusStack>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ui:NotificationHost x:Name="Notifications" x:FieldModifier="internal" Grid.Row="4" />
+      </Grid>
+    </Border>
+    <Border Classes="modalBackdrop" IsVisible="{Binding #EditorOverlay.IsVisible}" />
+    <Border x:Name="EditorOverlay" animation:UiMotion.IsShown="False" animation:UiMotion.Effect="Fade"
+            Background="{DynamicResource RokatOverlayBrush}" CornerRadius="{DynamicResource ControlCornerRadius}">
+      <ContentControl x:Name="EditorHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    </Border>
+  </Grid>
+</UserControl>

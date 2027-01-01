@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="224" viewBox="0 0 960 224" role="img" aria-labelledby="title desc">
+<title id="title">Два независимых сообщества Rokat</title>
+<desc id="desc">У каждого сообщества свой сервер и свои участники. Между серверами нет общей учётной записи.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#11131D"/><stop offset="1" stop-color="#191E32"/></linearGradient><linearGradient id="a" x2="1" y2="1"><stop stop-color="#B5ACFF"/><stop offset="1" stop-color="#7A86EF"/></linearGradient><linearGradient id="b" x2="1" y2="1"><stop stop-color="#75C9F5"/><stop offset="1" stop-color="#8396F6"/></linearGradient></defs>
+<rect x=".5" y=".5" width="959" height="223" rx="16" fill="url(#bg)" stroke="#3A4056"/>
+<g font-family="'Segoe UI',Arial,sans-serif" text-anchor="middle">
+<rect x="24" y="22" width="444" height="180" rx="12" fill="#1A1D2A" stroke="#41465E"/><rect x="492" y="22" width="444" height="180" rx="12" fill="#1A1D2A" stroke="#41465E"/>
+<g fill="#E6E7F2" font-size="15" font-weight="600">
+<text x="246" y="47">Сообщество A</text><text x="714" y="47">Сообщество B</text>
+</g>
+<g fill="none" stroke="#656B91" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M246 110v18H145v16M246 128h101v16"/><path d="M714 110v18H613v16M714 128h101v16"/></g>
+<g><rect x="165" y="60" width="162" height="50" rx="8" fill="#23283D" stroke="#8C86DA"/><rect x="633" y="60" width="162" height="50" rx="8" fill="#23283D" stroke="#78A5E2"/>
+<g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><g stroke="url(#a)"><rect x="180" y="72" width="29" height="10" rx="2"/><rect x="180" y="85" width="29" height="10" rx="2"/><path d="M185 77h1m-1 13h1M201 77h3m-3 13h3"/></g><g stroke="url(#b)"><rect x="648" y="72" width="29" height="10" rx="2"/><rect x="648" y="85" width="29" height="10" rx="2"/><path d="M653 77h1m-1 13h1M669 77h3m-3 13h3"/></g></g>
+<g text-anchor="start" fill="#F0F1FB" font-size="15" font-weight="600"><text x="221" y="90">Сервер</text><text x="689" y="90">Сервер</text></g></g>
+<g fill="#222637" stroke="#4B526C"><rect x="91" y="144" width="108" height="42" rx="7"/><rect x="293" y="144" width="108" height="42" rx="7"/><rect x="559" y="144" width="108" height="42" rx="7"/><rect x="761" y="144" width="108" height="42" rx="7"/></g>
+<g fill="#C8CDDE" font-size="13"><text x="145" y="170">Клиент</text><text x="347" y="170">Клиент</text><text x="613" y="170">Клиент</text><text x="815" y="170">Клиент</text></g>
+</g></svg>

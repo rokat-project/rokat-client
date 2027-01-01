@@ -1,0 +1,725 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Views.Chat"
+             xmlns:video="clr-namespace:Rokat.Desktop.Views.Video"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+             Classes.compact="{Binding IsCompact}"
+             x:Class="Rokat.Desktop.Views.Chat.DirectMessagesView" x:DataType="chat:DirectMessagesViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="NoConversationsPlaceholder" x:DataType="chat:DirectMessagesViewModel">
+      <StackPanel Classes="emptyState chat">
+        <LucideIcon Kind="Inbox" />
+        <TextBlock Text="{loc:Text DirectMessagesNoConversations}" />
+        <Panel>
+          <TextBlock Text="{loc:Text DirectMessagesStartConversationHint}" Classes="settingsHelp"
+                     TextAlignment="Center" TextWrapping="Wrap" />
+        </Panel>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="DirectAvatar" x:DataType="chat:DirectMessageAvatar">
+      <Grid Background="{Binding Media.Background}">
+        <profile:ProfileMediaView Content="{Binding Media.Content}" FallbackImage="{Binding Media.Image}"
+                                  Crop="{Binding Media.Crop}" HoverOnly="True" IsLoading="{Binding Media.IsLoading}"
+                                  loading:LoadingState.Kind="Avatar" />
+        <Grid IsVisible="{Binding !Media.HasImageOrLoading}" IsHitTestVisible="False">
+          <TextBlock Classes="directInitials" Text="{Binding Initials}" Foreground="{Binding Media.FallbackForeground}" />
+          <LucideIcon Kind="UserRound" Size="20" VerticalAlignment="Center" HorizontalAlignment="Center"
+                      IsVisible="{Binding Initials, Converter={x:Static converters:StringConverters.IsNullOrEmpty}}"
+                      Foreground="{Binding Media.FallbackForeground}" />
+        </Grid>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="ConversationLabel" x:DataType="chat:DirectConversationRow">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6" MinHeight="38">
+        <Border Classes="directAvatar" Width="34" Height="34" CornerRadius="17" VerticalAlignment="Center">
+          <ContentControl Classes="directAvatar" Content="{Binding Avatar}" />
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{Binding Overview.DisplayName}" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding Overview.DisplayName}" />
+          <TextBlock Text="{Binding Overview.ServerName}" Classes="settingsHelp" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding Overview.ServerName}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <LucideIcon Kind="BellOff" Size="15" IsVisible="{Binding Overview.Muted}" Foreground="{DynamicResource RokatMutedBrush}"
+                      ToolTip.Tip="{loc:Text DirectMessagesNotificationsMuted}" />
+          <Border Classes="unreadBadge" IsVisible="{Binding Overview.Unread}" MinWidth="20" Padding="5,0"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource RokatAccentBrush}">
+            <TextBlock Text="{Binding Overview.UnreadLabel}" FontSize="{DynamicResource RokatChatTinyFontSize}"
+                       Foreground="{DynamicResource RokatAccentForegroundBrush}" FontWeight="SemiBold"
+                       VerticalAlignment="Center" HorizontalAlignment="Center" />
+          </Border>
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+    <ControlTheme x:Key="DirectMessageContainer" TargetType="ListBoxItem">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector=":is(TextBox)#Compose">
+      <Setter Property="MaxHeight" Value="140" />
+    </Style>
+    <Style Selector=":is(TextBox)#Compose.fileGroup">
+      <Setter Property="MaxHeight" Value="92" />
+    </Style>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/ChatComposer.axaml" />
+    <Style Selector="Border.directAvatar">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector=":is(Control).directProfile">
+      <Setter Property="Tag" Value="ProfileTarget" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ContentControl.directAvatar">
+      <Setter Property="ContentTemplate" Value="{StaticResource DirectAvatar}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="TextBlock.directInitials">
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox.directConversations ListBoxItem" x:DataType="chat:DirectConversationRow">
+      <Setter Property="Padding" Value="2,0,8,0" />
+      <Setter Property="Margin" Value="0,0,0,2" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.directConversationDelete">
+      <Setter Property="IsVisible" Value="False" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Background="Transparent" Content="{TemplateBinding Content}"
+                            HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox.directConversations ListBoxItem:pointerover Button.directConversationDelete">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ListBox.directConversations ListBoxItem:focus-within Button.directConversationDelete">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="Button.directConversationDelete LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    </Style>
+    <Style Selector="Button.directConversationDelete:pointerover LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource RokatDangerBrush}" />
+    </Style>
+    <Style Selector="Border.directSecurity:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    </Style>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/ChatMessages.axaml" />
+    <Style Selector="WrapPanel.directMessageHeader TextBlock">
+      <Setter Property="FontSize" Value="{DynamicResource RokatChatTinyFontSize}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.directKeyWarning">
+      <Setter Property="Foreground" Value="{DynamicResource RokatWarningBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid x:Name="Workspace" ColumnDefinitions="260,*" SizeChanged="OnWorkspaceSizeChanged">
+    <ui:StatusStack>
+      <ui:StatusCard x:Name="PartialHistoryNotice" Text="{loc:Text DirectMessagesPartialHistory}" IsError="True"
+                     IsActive="{Binding HasStorageWarningInConversationPane, FallbackValue=False}" EventKey="{Binding StorageWarningEvent}" />
+    </ui:StatusStack>
+    <Border x:Name="ConversationSidebar" IsVisible="{Binding ShowConversationList}"
+            Background="{DynamicResource RokatPanelBrush}"
+            BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,1,0" Padding="12,0,12,8">
+      <Grid>
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="4">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" MinHeight="76" Margin="0,0,8,0">
+            <ui:HelpIndicator x:Name="PartialHistoryIndicator" Width="26" Height="26"
+                              IsVisible="{Binding HasStorageWarningInConversationPane}"
+                              AutomationProperties.Name="{loc:Text DirectMessagesPartialHistory}">
+              <LucideIcon Kind="TriangleExclamationPoint" Size="18" Foreground="{DynamicResource RokatWarningBrush}" />
+              <ToolTip.Tip>
+                <TextBlock Text="{loc:Text DirectMessagesPartialHistory}" TextWrapping="Wrap" MaxWidth="320" />
+              </ToolTip.Tip>
+            </ui:HelpIndicator>
+            <TextBlock Grid.Column="1" Text="{loc:Text DirectMessagesTitle}" Classes="sectionTitle"
+                       VerticalAlignment="Center" />
+          </Grid>
+          <TextBox x:Name="ConversationSearch" Grid.Row="1" Margin="0,-8,0,0" Text="{Binding ConversationFilter}"
+                   PlaceholderText="{loc:Text DirectMessagesFindConversation}">
+            <TextBox.InnerRightContent>
+              <Button Classes="iconButton quiet" Width="28" Height="28" MinWidth="0" MinHeight="0" Padding="0"
+                      IsVisible="{Binding HasConversationFilter}" Click="OnClearConversationFilterClick"
+                      ToolTip.Tip="{loc:Text DirectMessagesClearConversationFilter}">
+                <LucideIcon Kind="X" Size="14" />
+              </Button>
+            </TextBox.InnerRightContent>
+          </TextBox>
+          <Grid Grid.Row="2">
+            <ListBox x:Name="ConversationList" Classes="directConversations" ItemsSource="{Binding VisibleConversations}"
+                     SelectedItem="{Binding ConversationListSelection, Mode=OneWay}" IsEnabled="{Binding !IsDeleteConfirmationVisible}"
+                     IsVisible="{Binding ShowConversationRows}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent"
+                     Tapped="OnConversationListTapped">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="chat:DirectConversationRow">
+                  <Grid ColumnDefinitions="*,36" ColumnSpacing="4" Background="Transparent" Margin="6,5,0,5">
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ConversationLabel}"
+                                    HorizontalContentAlignment="Stretch" />
+                    <Button Grid.Column="1" Classes="iconButton directConversationDelete" Width="36" Height="36"
+                            VerticalAlignment="Center"
+                            Command="{Binding $parent[vm1:DirectMessagesView].((chat:DirectMessagesViewModel)DataContext).RequestDeleteConversationCommand}"
+                            CommandParameter="{Binding Overview}" ToolTip.Tip="{loc:Text DirectMessagesDeleteChat}">
+                      <LucideIcon Kind="Trash" Size="16" />
+                    </Button>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                        MaxWidth="330" Margin="12" Spacing="8">
+              <TextBlock IsVisible="{Binding ShowConversationFilterEmpty}"
+                         Text="{loc:Text DirectMessagesNoMatches}" Classes="settingsHelp"
+                         TextAlignment="Center" />
+              <TextBlock IsVisible="{Binding ShowConversationListWarning}" Text="{loc:Text DirectMessagesPartialHistory}"
+                         Classes="settingsHelp" TextAlignment="Center" />
+              <StackPanel x:Name="ConversationListErrorPanel" IsVisible="{Binding ShowConversationListError}" Spacing="6">
+                <TextBlock Classes="contentError" Text="{loc:Text DirectMessagesListError}" />
+                <Button x:Name="RetryConversationsButton" Classes="quiet" Content="{loc:Text UiRetry}"
+                        Command="{Binding RetryConversationListCommand}" Click="OnRetryConversationsClick" HorizontalAlignment="Center" />
+              </StackPanel>
+            </StackPanel>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource NoConversationsPlaceholder}"
+                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+              <ContentControl.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                  <Binding Path="IsCompact" />
+                  <Binding Path="ShowNoConversations" />
+                </MultiBinding>
+              </ContentControl.IsVisible>
+            </ContentControl>
+            <loading:LoadingSkeleton Kind="Messages" Rows="3" IsVisible="{Binding IsLoading}" Margin="8" />
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <Grid x:Name="ConversationPane" Grid.Column="1" IsVisible="{Binding ShowConversationPane}"
+          ui:NotificationHost.ComposerHost="{Binding #EditorNotifications}" RowDefinitions="Auto,*,Auto" ClipToBounds="True">
+      <StackPanel IsVisible="{Binding !IsInlineCallFullscreen}">
+        <Border Padding="20,10,32,10" MinHeight="76" BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1"
+                IsVisible="{Binding ShowConversation}">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto" ColumnSpacing="4">
+              <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,4,0">
+                <Button x:Name="BackToConversations" Classes="iconButton quiet" IsVisible="{Binding IsCompact}"
+                        Click="OnBackToConversationsClick" ToolTip.Tip="{loc:Text DirectMessagesBackToList}">
+                  <LucideIcon Kind="ArrowLeft" Size="18" />
+                </Button>
+                <Border Classes="directAvatar directProfile" Width="38" Height="38" CornerRadius="19" VerticalAlignment="Center">
+                  <ContentControl Classes="directAvatar" Content="{Binding PeerAvatar}" />
+                </Border>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="2" HorizontalAlignment="Left">
+                  <TextBlock Classes="directProfile" Background="Transparent" Text="{Binding Selected?.DisplayName}"
+                             FontSize="{DynamicResource RokatChatTitleFontSize}"
+                             TextWrapping="NoWrap" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                             VerticalAlignment="Center" ToolTip.Tip="{Binding Selected?.DisplayName}" />
+                  <Border x:Name="SecurityIndicator" Grid.Column="1" Classes="directSecurity"
+                          Width="36" Height="36" Focusable="True" Background="Transparent"
+                          BorderThickness="2" CornerRadius="{DynamicResource ControlCornerRadius}"
+                          PointerEntered="OnSecurityPointerEntered" PointerExited="OnSecurityPointerExited"
+                          PointerReleased="OnSecurityPointerReleased"
+                          GotFocus="OnSecurityGotFocus" LostFocus="OnSecurityLostFocus">
+                    <Panel Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                      <LucideIcon Kind="Lock" Size="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource RokatMutedBrush}" />
+                      <Border HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                              IsVisible="{Binding Selected?.KeyChanged, TargetNullValue=False}"
+                              Background="{DynamicResource RokatChatSurfaceBrush}">
+                        <LucideIcon Kind="TriangleExclamationPoint" Size="11" Foreground="{DynamicResource RokatWarningBrush}" />
+                      </Border>
+                    </Panel>
+                  </Border>
+                  <Popup Grid.Column="0" x:Name="SecurityPopup" PlacementTarget="{Binding #SecurityIndicator}"
+                         Placement="BottomEdgeAlignedLeft" ShouldUseOverlayLayer="True"
+                         Opened="OnSecurityPopupOpened" Closed="OnSecurityPopupClosed">
+                    <Border x:Name="SecurityCard" Background="{DynamicResource RokatPopupBrush}"
+                            BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+                            CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14" MaxWidth="360"
+                            PointerEntered="OnSecurityPointerEntered" PointerExited="OnSecurityPointerExited"
+                            LostFocus="OnSecurityLostFocus">
+                      <StackPanel Spacing="8">
+                        <TextBlock Text="{loc:Text DirectMessagesEncrypted}" FontWeight="SemiBold" />
+                        <StackPanel Spacing="8" IsVisible="{Binding VerificationEmoji, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}">
+                          <Border Background="{DynamicResource RokatInsetBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                  Padding="10,6">
+                            <TextBlock Text="{Binding VerificationEmoji, Converter={x:Static appConverters:DirectMessageVerificationCodeConverter.Rows}}"
+                                       FontSize="17" LineHeight="25" />
+                          </Border>
+                          <TextBlock Classes="settingsHelp" Text="{loc:Text DirectMessagesCompareHint}" TextWrapping="Wrap" />
+                          <TextBlock Classes="settingsHelp" Text="{loc:Text DirectMessagesVerificationUnavailableOffline}"
+                                     TextWrapping="Wrap" IsVisible="{Binding !Selected?.Connected, TargetNullValue=False}" />
+                          <Button x:Name="SecurityConfirmButton" Classes="accent" Content="{loc:Text DirectMessagesMatches}"
+                                  Click="OnSecurityConfirmClick" IsEnabled="{Binding CanVerifySelected}" />
+                        </StackPanel>
+                        <TextBlock Text="{loc:Text DirectMessagesCompareUnavailable}" Classes="settingsHelp" TextWrapping="Wrap"
+                                   IsVisible="{Binding VerificationEmoji, Converter={x:Static converters:StringConverters.IsNullOrEmpty}}" />
+                      </StackPanel>
+                    </Border>
+                  </Popup>
+                </Grid>
+                <TextBlock Text="{loc:Text {Binding ServerLabel}}" Classes="settingsHelp" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{loc:Text {Binding ServerLabel}}" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="iconButton quiet" Command="{Binding StartCallCommand}"
+                      IsVisible="{Binding CanCallSelected}" ToolTip.Tip="{loc:Text DirectCallStart}">
+                <LucideIcon Kind="Phone" Size="18" />
+              </Button>
+              <Button x:Name="SearchButton" Grid.Column="3" Classes="iconButton quiet"
+                      Classes.current="{Binding IsSearchOpen}" Command="{Binding ToggleSearchCommand}"
+                      Click="OnSearchClick"
+                      ToolTip.Tip="{loc:Text DirectMessagesSearch}">
+                <LucideIcon Kind="Search" Size="18" />
+              </Button>
+              <Button Grid.Column="4" Classes="iconButton quiet" IsVisible="{Binding SavedFiles.Count}"
+                      ToolTip.Tip="{loc:Text DirectMessagesFiles}">
+                <LucideIcon Kind="FolderOpen" Size="18" />
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedRight">
+                    <ScrollViewer MaxWidth="350" MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
+                      <ItemsControl ItemsSource="{Binding SavedFiles}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="chat:DirectSavedFileRow">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="4,6">
+                              <LucideIcon Kind="Paperclip" Size="16" VerticalAlignment="Center" />
+                              <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="{loc:Text {Binding Summary}}" TextWrapping="Wrap" />
+                                <TextBlock Text="{loc:Text {Binding AcceptedBy}}" Classes="settingsHelp"
+                                           TextWrapping="Wrap" IsVisible="{Binding HasDevice}" />
+                                <TextBlock Text="{loc:Text DirectMessagesFileMissing}" Classes="settingsHelp"
+                                           IsVisible="{Binding MissingOnDevice}" />
+                              </StackPanel>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </ScrollViewer>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <Button Grid.Column="5" Classes="iconButton quiet"
+                      ToolTip.Tip="{loc:Text DirectMessagesConversationActions}">
+                <LucideIcon Kind="Ellipsis" Size="18" />
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedRight">
+                    <MenuItem IsVisible="{Binding HasStorageWarningInConversationPane}" IsEnabled="False">
+                      <MenuItem.Header>
+                        <TextBlock Text="{loc:Text DirectMessagesPartialHistory}" TextWrapping="Wrap" MaxWidth="260" />
+                      </MenuItem.Header>
+                      <MenuItem.Icon><LucideIcon Kind="TriangleExclamationPoint" Size="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{loc:Text UiRetryLoading}" Command="{Binding ReloadHistoryCommand}"
+                              IsVisible="{Binding HistoryError, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                              IsEnabled="{Binding CanReloadHistory}">
+                      <MenuItem.Icon><LucideIcon Kind="RefreshCw" Size="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{loc:Text {Binding MuteLabel}}" Command="{Binding ToggleMuteCommand}">
+                      <MenuItem.Icon><LucideIcon Kind="BellOff" Size="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{loc:Text {Binding ReadReceiptsLabel}}" Command="{Binding ToggleReadReceiptsCommand}">
+                      <MenuItem.Icon><LucideIcon Kind="Check" Size="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="{loc:Text {Binding BlockLabel}}" Command="{Binding ToggleBlockCommand}"
+                              IsEnabled="{Binding Selected?.Connected, TargetNullValue=True}">
+                      <MenuItem.Icon><LucideIcon Kind="Ban" Size="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <Separator />
+                    <MenuItem Header="{loc:Text DirectMessagesDeleteChat}" Classes="danger"
+                              Command="{Binding RequestDeleteConversationCommand}" CommandParameter="{Binding Selected}">
+                      <MenuItem.Icon><LucideIcon Kind="Trash" Size="16" /></MenuItem.Icon>
+                    </MenuItem>
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+            </Grid>
+            <vm1:DirectCallBar Classes="inConversation">
+              <vm1:DirectCallBar.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                  <Binding Path="HasCall" />
+                  <Binding Path="IsCallConversationOpen" />
+                </MultiBinding>
+              </vm1:DirectCallBar.IsVisible>
+            </vm1:DirectCallBar>
+          </StackPanel>
+        </Border>
+
+        <ui:StatusStack>
+          <ui:StatusCard Text="{Binding HistoryError}" IsError="True" IsActive="{Binding Messages.Count}"
+                         EventKey="{Binding HistoryErrorEvent}">
+            <ui:StatusCard.Actions>
+              <Button Content="{loc:Text UiRetryLoading}" HorizontalAlignment="Left"
+                      Command="{Binding ReloadHistoryCommand}" IsVisible="{Binding CanReloadHistory}"
+                      IsEnabled="{Binding !IsLoading}" />
+            </ui:StatusCard.Actions>
+          </ui:StatusCard>
+        </ui:StatusStack>
+      </StackPanel>
+
+      <Grid x:Name="Timeline" Grid.Row="1" RowDefinitions="Auto,*" ClipToBounds="True" SizeChanged="OnTimelineSizeChanged">
+        <Border x:Name="CallPreview" IsVisible="{Binding ShowInlineCallScreen}" Margin="12,8,12,4" Focusable="True"
+                Height="184" ClipToBounds="True">
+          <video:StreamViewer Classes="inlineCallPreview" DataContext="{Binding CallVideo}" />
+        </Border>
+        <loading:LoadingSkeleton Grid.Row="1" Kind="Messages" Rows="3" IsVisible="{Binding IsLoading}" Margin="12,8" />
+        <ContentControl Grid.Row="1" Content="{Binding}" ContentTemplate="{StaticResource NoConversationsPlaceholder}"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                        IsVisible="{Binding ShowNoConversations}" />
+        <StackPanel Grid.Row="1" Classes="emptyState chat" IsVisible="{Binding ShowEmptyConversation}">
+          <LucideIcon Kind="PanelLeft" />
+          <TextBlock Text="{loc:Text DirectMessagesChooseConversation}" />
+        </StackPanel>
+        <Grid Grid.Row="1">
+          <Grid.IsVisible>
+            <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+              <Binding Path="ShowConversation" />
+              <Binding Path="!IsInlineCallFullscreen" />
+            </MultiBinding>
+          </Grid.IsVisible>
+          <Grid IsVisible="{Binding !Messages.Count}">
+            <StackPanel IsVisible="{Binding HistoryError, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" Margin="16">
+              <TextBlock Classes="contentError" Text="{Binding HistoryError}" />
+              <Button Content="{loc:Text UiRetryLoading}" HorizontalAlignment="Center"
+                      Command="{Binding ReloadHistoryCommand}" IsEnabled="{Binding !IsLoading}"
+                      IsVisible="{Binding CanReloadHistory}" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Classes="emptyState chat" IsVisible="{Binding ShowEmptyHistory}">
+            <LucideIcon Kind="MessageCircle" />
+            <TextBlock Text="{loc:Text DirectMessagesEmptyHistory}" />
+          </StackPanel>
+          <Grid ColumnDefinitions="*,Auto">
+            <Grid x:Name="HistoryViewport">
+              <ListBox x:Name="History" AutoScrollToSelectedItem="False"
+                       Margin="{Binding $parent[vm1:DirectMessagesView].FormattingOverlayInset}"
+                       ItemsSource="{Binding Messages}" ItemContainerTheme="{StaticResource DirectMessageContainer}"
+                       Background="Transparent" BorderThickness="0" Padding="0,4" IsVisible="{Binding Messages.Count}"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled" SizeChanged="OnHistorySizeChanged">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="chat:DirectMessageRow">
+                    <StackPanel>
+                      <Grid IsVisible="{Binding ShowDaySeparator}" IsHitTestVisible="False"
+                            ColumnDefinitions="*,Auto,*" ColumnSpacing="12" Margin="20,12,20,16">
+                        <Border Height="1" VerticalAlignment="Center" Background="{DynamicResource RokatBorderBrush}" />
+                        <TextBlock Grid.Column="1" Text="{loc:Text {Binding DaySeparatorText}}"
+                                   FontSize="{DynamicResource RokatChatTinyFontSize}"
+                                   Foreground="{DynamicResource RokatMutedBrush}" />
+                        <Border Grid.Column="2" Height="1" VerticalAlignment="Center"
+                                Background="{DynamicResource RokatBorderBrush}" />
+                      </Grid>
+                      <Grid IsVisible="{Binding ShowUnreadBoundary}" ColumnDefinitions="*,Auto,*"
+                            ColumnSpacing="8" Margin="20,3,20,6">
+                        <Border Height="1" VerticalAlignment="Center" Background="{DynamicResource RokatAccentBrush}" Opacity="0.45" />
+                        <TextBlock Grid.Column="1" Classes="unreadMarker" Text="{loc:Text ChatUnreadBoundary}"
+                                   Focusable="True" IsTabStop="False"
+                                   FontSize="{DynamicResource RokatChatTinyFontSize}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource RokatAccentTextBrush}" />
+                        <Border Grid.Column="2" Height="1" VerticalAlignment="Center"
+                                Background="{DynamicResource RokatAccentBrush}" Opacity="0.45" />
+                      </Grid>
+                      <Border Classes="messageRow" Classes.located="{Binding IsLocated}">
+                        <Border.ContextFlyout>
+                          <MenuFlyout>
+                            <MenuItem Header="{loc:Text ReplyMessage}" Command="{Binding Owner.ReplyCommand}"
+                                      CommandParameter="{Binding}" IsEnabled="{Binding Owner.CanCompose}">
+                              <MenuItem.Icon><LucideIcon Kind="Reply" Size="16" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text AddReaction}" Click="OnReact" IsEnabled="{Binding Owner.CanCompose}">
+                              <MenuItem.Icon><LucideIcon Kind="FaceSlightlySmiling" Size="16" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text EditMessage}" Command="{Binding Owner.EditCommand}"
+                                      CommandParameter="{Binding}" IsVisible="{Binding IsOwn}" IsEnabled="{Binding Owner.CanEditMessage}">
+                              <MenuItem.Icon><LucideIcon Kind="Pencil" Size="16" /></MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text UiDelete}" Command="{Binding Owner.DeleteCommand}"
+                                      CommandParameter="{Binding}" IsVisible="{Binding IsOwn}" IsEnabled="{Binding Owner.CanDeleteMessage}">
+                              <MenuItem.Icon><LucideIcon Kind="Trash" Size="16" /></MenuItem.Icon>
+                            </MenuItem>
+                          </MenuFlyout>
+                        </Border.ContextFlyout>
+                        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                          <Grid RowDefinitions="*,*" IsVisible="{Binding HasReply}">
+                            <Border Grid.Row="1" Classes="replyConnector" />
+                          </Grid>
+                          <Button Grid.Column="1" Grid.ColumnSpan="2" Classes="quiet" Padding="8,3" Margin="0,0,0,4"
+                                  HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch"
+                                  IsVisible="{Binding HasReply}" IsEnabled="{Binding CanLocateReply}" Click="OnLocateReply"
+                                  ToolTip.Tip="{loc:Text UiGoToMessage}">
+                            <TextBlock Classes="replyQuote" Text="{loc:Text {Binding ReplyPreview}}" />
+                          </Button>
+                          <Border Grid.Column="0" Grid.Row="1" Classes="directAvatar" Classes.directProfile="{Binding !IsOwn}"
+                                  Width="38" Height="38" CornerRadius="19" Margin="0,3,0,0"
+                                  VerticalAlignment="Top">
+                            <ContentControl Classes="directAvatar" Content="{Binding AuthorAvatar}"
+                                            FontSize="{DynamicResource RokatChatSmallFontSize}" />
+                          </Border>
+                          <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                            <WrapPanel Classes="directMessageHeader" ItemSpacing="6" LineSpacing="2">
+                              <TextBlock Classes="directProfile" Background="Transparent" Text="{Binding Owner.Selected?.DisplayName}"
+                                         IsVisible="{Binding !IsOwn}"
+                                         FontSize="{DynamicResource RokatChatAuthorFontSize}" FontWeight="SemiBold"
+                                         Foreground="{DynamicResource RokatTextBrush}" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{loc:Text UiYou}" IsVisible="{Binding IsOwn}" FontWeight="SemiBold"
+                                         FontSize="{DynamicResource RokatChatAuthorFontSize}" Foreground="{DynamicResource RokatTextBrush}" />
+                              <TextBlock Text="{Binding Time}" ToolTip.Tip="{loc:Text {Binding TimeTooltip}}" />
+                              <TextBlock Text="{loc:Text EditedLabel}" IsVisible="{Binding Edited}" />
+                              <TextBlock Text="{loc:Text {Binding Delivery}}" IsVisible="{Binding ShowDelivery}" />
+                              <TextBlock Text="{loc:Text {Binding ChangeStatus}}" IsVisible="{Binding HasChangeStatus}" />
+                            </WrapPanel>
+                            <TextBlock Text="{loc:Text DirectCallMissed}" Classes="settingsHelp" IsVisible="{Binding IsMissedCall}" />
+                            <chat1:SafeMarkdownView Markdown="{Binding Text}" UseMarkdown="True" IsVisible="{Binding ShowBody}"
+                                                    FontSize="{DynamicResource RokatChatFontSize}" />
+                            <ContentControl Content="{Binding Editor}" IsVisible="{Binding IsEditing}" HorizontalContentAlignment="Stretch">
+                              <ContentControl.DataTemplates>
+                                <DataTemplate DataType="chat:DirectMessagesViewModel" x:DataType="chat:DirectMessagesViewModel">
+                                  <StackPanel Classes="directEditor" Spacing="6">
+                                    <Grid x:Name="EditTools" Classes="messageEditTools" ColumnDefinitions="*,Auto">
+                                      <ScrollViewer Classes="messageEditFormattingScroll">
+                                        <chat1:MarkdownFormattingBar x:Name="EditFormatting" Editor="{Binding #EditTextInput}" />
+                                      </ScrollViewer>
+                                      <Border Grid.Column="1" Classes="messageEditCountSlot"
+                                              Classes.withFormatting="{Binding #EditFormatting.IsVisible}" VerticalAlignment="Top">
+                                        <TextBlock Classes="characterCount" Tag="{Binding #EditTextInput}" />
+                                      </Border>
+                                    </Grid>
+                                    <Border Background="{DynamicResource RokatInsetBrush}" Padding="8"
+                                            CornerRadius="{DynamicResource ControlCornerRadius}" IsVisible="{Binding #EditFormatting.IsPreview}">
+                                      <ScrollViewer MaxHeight="240" Classes="formScroll">
+                                        <chat1:SafeMarkdownView Markdown="{Binding EditText}" UseMarkdown="True" IsLivePreview="True" />
+                                      </ScrollViewer>
+                                    </Border>
+                                    <chat1:ServerEmojiTextBox x:Name="EditTextInput" Loaded="OnEditorLoaded" IsReadOnly="{Binding SaveEditCommand.IsRunning}"
+                                             Text="{Binding EditText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             TextWrapping="Wrap" AcceptsReturn="True" ClearSelectionOnLostFocus="False"
+                                             MaxHeight="160" MaxLength="4000" ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                                    <WrapPanel ItemSpacing="6" LineSpacing="4">
+                                      <Button Classes="accent" Content="{loc:Text UiSave}" Command="{Binding SaveEditCommand}"
+                                              IsEnabled="{Binding CanSaveEdit}" />
+                                      <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelEditCommand}"
+                                              IsEnabled="{Binding !IsBusy}" />
+                                    </WrapPanel>
+                                    <TextBlock Text="{loc:Text {Binding EditKeyboardHint}}" TextWrapping="Wrap"
+                                               FontSize="{DynamicResource RokatChatTinyFontSize}" Foreground="{DynamicResource RokatMutedBrush}" />
+                                  </StackPanel>
+                                </DataTemplate>
+                              </ContentControl.DataTemplates>
+                            </ContentControl>
+                            <chat1:ChatReactionsView Reactions="{Binding Reactions}" IsVisible="{Binding HasReactions}"
+                                                     IsEnabled="{Binding Owner.CanCompose}" Margin="0,3,0,0" />
+                          </StackPanel>
+                          <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Classes="messageActions"
+                                      VerticalAlignment="Top" IsVisible="{Binding CanChange}" Classes.withJump="{Binding #HistoryJump.IsVisible}">
+                            <Button Classes="iconButton quiet" Click="OnReact" IsEnabled="{Binding Owner.CanCompose}"
+                                    ToolTip.Tip="{loc:Text AddReaction}">
+                              <LucideIcon Kind="FaceSlightlySmiling" Size="16" />
+                            </Button>
+                            <Button Classes="iconButton quiet messageActions" Click="OnMessageActions"
+                                    ToolTip.Tip="{loc:Text MessageActions}">
+                              <LucideIcon Kind="Ellipsis" Size="16" />
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </StackPanel>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Grid RowDefinitions="*,Auto" Margin="{Binding $parent[vm1:DirectMessagesView].FormattingOverlayInset}">
+                <ui:NotificationHost x:Name="EditorNotifications" AboveComposer="True" />
+                <Button Grid.Row="1" x:Name="HistoryJump" Classes="iconButton historyJump" Click="OnHistoryJumpClick" IsVisible="False"
+                        AutomationProperties.Name="{loc:Text ChatJumpToLatest}" ToolTip.Tip="{loc:Text ChatJumpToLatest}">
+                  <LucideIcon Kind="ArrowDown" Size="18" />
+                </Button>
+              </Grid>
+            </Grid>
+            <vm1:DirectMessageSearchView x:Name="SearchPanel" Grid.Column="1" IsVisible="{Binding IsSearchOpen}"
+                                         Width="320" MessageSelected="OnSearchResultSelected" />
+          </Grid>
+        </Grid>
+
+        <Border Grid.Row="1" IsVisible="{Binding IsDeleteConfirmationVisible}" Background="{DynamicResource RokatPopupBrush}"
+                BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+                CornerRadius="{DynamicResource ControlCornerRadius}" Padding="{DynamicResource RokatSettingsCardPadding}"
+                Margin="12" MaxWidth="480" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <ScrollViewer Classes="formScroll">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:Text DirectMessagesDeleteConfirmation}" Classes="sectionTitle" />
+              <StackPanel Spacing="2">
+                <TextBlock Text="{Binding ConversationToDelete?.DisplayName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ConversationToDelete?.ServerName}" Classes="settingsHelp" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Text="{loc:Text DirectMessagesDeleteLocalWarning}" Classes="settingsHelp" TextWrapping="Wrap" />
+              <Panel Height="3">
+                <ProgressBar IsVisible="{Binding IsDeletingConversation}" IsIndeterminate="True" Height="3" MinHeight="0" />
+              </Panel>
+              <WrapPanel ItemSpacing="8" LineSpacing="6" HorizontalAlignment="Right">
+                <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelDeleteConfirmationCommand}"
+                        IsEnabled="{Binding !IsDeletingConversation}" />
+                <Button Classes="danger" Content="{loc:Text UiDelete}"
+                        Command="{Binding ConfirmDeleteConversationCommand}" IsEnabled="{Binding !IsDeletingConversation}" />
+              </WrapPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+
+      <Border x:Name="FormattingOverlay" Grid.Row="1" ZIndex="10" Margin="12,0,12,2"
+              VerticalAlignment="Bottom" MaxWidth="840" Background="{DynamicResource RokatPopupBrush}"
+              BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+              CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8"
+              IsVisible="{Binding #Formatting.IsVisible}">
+        <StackPanel Spacing="4">
+          <Border Background="{DynamicResource RokatInsetBrush}" Padding="8"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" IsVisible="{Binding #Formatting.IsPreview}">
+            <ScrollViewer x:Name="FormattingPreviewScroll" MaxHeight="180" Classes="formScroll">
+              <chat1:SafeMarkdownView Markdown="{Binding Draft}" UseMarkdown="True" IsLivePreview="True" />
+            </ScrollViewer>
+          </Border>
+          <chat1:MarkdownFormattingBar x:Name="Formatting" Editor="{Binding #Compose}"
+                                       IsTransientOverlay="True" IsEnabled="{Binding CanCompose}" />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Grid.Row="2" Margin="12,2,12,8" Spacing="6" MaxWidth="840"
+                  IsVisible="{Binding !IsInlineCallFullscreen}">
+        <ui:StatusStack AboveComposer="{Binding ShowConversation}">
+          <ui:StatusCard Text="{Binding Error}" IsError="True"
+                         EventKey="{Binding ActionErrorEvent}" DismissCommand="{Binding DismissErrorCommand}" />
+        </ui:StatusStack>
+
+        <StackPanel IsVisible="{Binding ShowConversation}" Spacing="6">
+          <ui:StatusStack AboveComposer="True">
+            <ui:StatusCard x:Name="TransferCard" Text="{loc:Text {Binding TransferLabel}}" EventKey="{Binding ActiveTransfer}"
+                           Category="Ordinary" IsActive="{Binding ShowTransferStatus}" IsPending="{Binding IsTransferPending}"
+                           IsError="{Binding IsTransferError}" IsInformational="{Binding IsTransferNotice}">
+              <ui:StatusCard.Actions>
+                <StackPanel Spacing="4" x:DataType="chat:DirectMessagesViewModel">
+                  <ProgressBar IsVisible="{Binding IsFileActive}" Value="{Binding FileProgress}" Maximum="100" Height="4"
+                               IsIndeterminate="{Binding IsFileFinalizing}" />
+                  <WrapPanel ItemSpacing="6">
+                    <Button Classes="accent" Content="{loc:Text DirectMessagesAcceptFile}" Command="{Binding AcceptFileFromPickerCommand}"
+                            IsVisible="{Binding IsFileOffered}" />
+                    <Button Classes="quiet" Content="{loc:Text DirectMessagesRejectFile}" Command="{Binding RejectFileCommand}"
+                            IsVisible="{Binding IsFileOffered}" />
+                    <Button Classes="quiet" Content="{loc:Text DirectMessagesCancelFile}" Command="{Binding CancelFileCommand}"
+                            IsVisible="{Binding IsFileActive}" />
+                    <Button Content="{loc:Text {Binding RetryFileLabel}}" Command="{Binding RetryFileCommand}"
+                            IsVisible="{Binding HasFileRetry}" IsEnabled="{Binding CanRetryFile}" />
+                  </WrapPanel>
+                </StackPanel>
+              </ui:StatusCard.Actions>
+            </ui:StatusCard>
+          </ui:StatusStack>
+
+          <TextBlock x:Name="ServerUnavailableNotice" Text="{loc:Text ConnectionError_Unreachable}" Classes="settingsHelp" TextWrapping="Wrap"
+                     IsVisible="{Binding !Selected?.Connected, TargetNullValue=True}" />
+          <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding ShowComposeWarning}">
+            <TextBlock Text="{loc:Text DirectMessagesKeyChangedComposer}" Classes="settingsHelp directKeyWarning"
+                       TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding Selected?.KeyChanged, TargetNullValue=False}" />
+            <TextBlock Text="{loc:Text DirectMessagesBlocked}" Classes="settingsHelp" TextWrapping="Wrap"
+                       IsVisible="{Binding Selected?.Blocked, TargetNullValue=True}" />
+            <Button Classes="accent" Content="{loc:Text DirectMessagesActivate}" Command="{Binding ActivateCommand}"
+                    IsVisible="{Binding Selected?.ActivationRequired, TargetNullValue=True}" IsEnabled="{Binding Selected?.Connected, TargetNullValue=True}" />
+          </WrapPanel>
+
+          <vm1:DirectFileGroupView IsVisible="{Binding ShowGroupTransfer}" />
+          <vm1:DirectFileDraftsView IsVisible="{Binding ShowFileDrafts}" />
+
+          <Panel Classes="composerFrameHost" IsVisible="{Binding Selected?.Connected, TargetNullValue=False}">
+            <Border Classes="composerFrame" Background="{DynamicResource RokatInputBrush}" Padding="8,6" MinHeight="56"
+                    BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}">
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding IsReplying}">
+                  <LucideIcon Kind="Reply" Size="16" VerticalAlignment="Center" Foreground="{DynamicResource RokatAccentTextBrush}" />
+                  <TextBlock Grid.Column="1" Text="{loc:Text {Binding ReplyPreview}}" VerticalAlignment="Center"
+                             Classes="sectionCaption" MaxLines="1" TextTrimming="CharacterEllipsis" />
+                  <Button Grid.Column="2" Classes="iconButton quiet" Command="{Binding CancelReplyCommand}"
+                          Click="OnCancelReplyClick" ToolTip.Tip="{loc:Text CancelReply}">
+                    <LucideIcon Kind="X" Size="16" />
+                  </Button>
+                </Grid>
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Button Classes="iconButton quiet composerAction"
+                          IsEnabled="{Binding CanCompose}" VerticalAlignment="Bottom" Margin="0,0,0,3"
+                          ToolTip.Tip="{loc:Text ComposerActions}">
+                    <LucideIcon Kind="Plus" Size="20" />
+                    <Button.Flyout>
+                      <MenuFlyout Placement="TopEdgeAlignedLeft">
+                        <MenuItem Header="{loc:Text {Binding RetryFileLabel}}" Command="{Binding RetryFileCommand}"
+                                  IsVisible="{Binding HasFileRetry}" IsEnabled="{Binding CanRetryFile}">
+                          <MenuItem.Icon><LucideIcon Kind="RotateCw" Size="17" /></MenuItem.Icon>
+                        </MenuItem>
+                        <MenuItem Header="{loc:Text DirectMessagesOfferFiles}" Command="{Binding OfferFileFromPickerCommand}">
+                          <MenuItem.Icon>
+                            <LucideIcon Kind="FileUp" Size="17" />
+                          </MenuItem.Icon>
+                        </MenuItem>
+                      </MenuFlyout>
+                    </Button.Flyout>
+                  </Button>
+                  <chat1:ServerEmojiTextBox x:Name="Compose" Grid.Column="1" Classes="chatComposer" Classes.fileGroup="{Binding ShowGroupTransfer}"
+                           Text="{Binding Draft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True"
+                           TextWrapping="Wrap" MaxLength="4000" MinHeight="42" Padding="8,10"
+                           Background="Transparent" BorderThickness="0" ClearSelectionOnLostFocus="False"
+                           ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                           IsEnabled="{Binding CanCompose}" PlaceholderText="{loc:Text ChatComposerPlaceholder}" />
+                  <Button x:Name="ComposerEmojiButton" Grid.Column="2" Classes="iconButton quiet composerAction"
+                          Click="OnShowComposerEmojiPicker" IsEnabled="{Binding CanCompose}"
+                          ToolTip.Tip="{loc:Text EmojiPickerTitle}"
+                          VerticalAlignment="Bottom" Margin="0,0,0,3">
+                    <LucideIcon Kind="FaceSlightlySmiling" Size="20" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" VerticalAlignment="Top"
+                         Margin="6,1,6,0" IsHitTestVisible="False" />
+            <Border Classes="composerFocus" CornerRadius="{DynamicResource ControlCornerRadius}" BorderThickness="2"
+                    IsHitTestVisible="False" />
+          </Panel>
+        </StackPanel>
+      </StackPanel>
+      <Grid Grid.Row="0" x:Name="FileDropOverlay" Grid.RowSpan="3" IsVisible="False" IsHitTestVisible="False" ZIndex="30">
+        <Border Background="{DynamicResource RokatChatSurfaceBrush}" Opacity="0.5" />
+        <Border Classes="rokatPanel" MaxWidth="360" Margin="16" VerticalAlignment="Center">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <LucideIcon Kind="FileUp" Size="24" Foreground="{DynamicResource RokatAccentTextBrush}" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="{loc:Text ChatDropFilesTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text DirectMessagesDropHint}" FontSize="{DynamicResource RokatChatSmallFontSize}"
+                         Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

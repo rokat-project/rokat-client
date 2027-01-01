@@ -1,0 +1,77 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:views="using:Rokat.Desktop.Views.Chat"
+        xmlns:animation="using:Rokat.Desktop.Infrastructure.Animation">
+  <Style Selector="Border.messageRow">
+    <Setter Property="Padding" Value="20,7" /><Setter Property="Background" Value="Transparent" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="animation:UiMotion.Smooth" Value="False" />
+  </Style>
+  <Style Selector="views|TextChatView.compact Border.messageRow, views|DirectMessagesView.compact Border.messageRow">
+    <Setter Property="Padding" Value="12,6" />
+  </Style>
+  <Style Selector="Border.messageRow:pointerover, Border.messageRow:focus-within">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected Border.messageRow">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected Border.messageRow:pointerover">
+    <Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" />
+  </Style>
+  <Style Selector="Border.messageRow.located">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentBrush}" />
+    <Setter Property="BorderThickness" Value="2,0,0,0" />
+  </Style>
+  <Style Selector="Border.replyConnector">
+    <!-- From the center of the 38 DIP avatar across the 12 DIP gap to the quote. -->
+    <Setter Property="Margin" Value="18,-2,-12,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="BorderThickness" Value="2,2,0,0" />
+    <Setter Property="CornerRadius" Value="6,0,0,0" />
+    <Setter Property="Opacity" Value="0.7" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="TextBlock.replyQuote">
+    <Setter Property="FontSize" Value="{DynamicResource RokatChatReplyFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="MaxLines" Value="1" />
+  </Style>
+  <Style Selector="Button.historyJump">
+    <!-- Pressing outside the composer dismisses formatting and moves the button before release. -->
+    <Setter Property="ClickMode" Value="Press" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="0,0,8,6" />
+    <Setter Property="CornerRadius" Value="18" />
+    <Setter Property="Background" Value="{DynamicResource RokatPopupBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="views|TextChatView.compact Button.historyJump, views|DirectMessagesView.compact Button.historyJump">
+    <Setter Property="MinWidth" Value="28" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="2" />
+  </Style>
+  <!-- Use the 12px column gap and keep each action's original 36px slot, so messages never rewrap. -->
+  <Style Selector="StackPanel.messageActions.withJump">
+    <Setter Property="Margin" Value="-12,0,12,0" />
+  </Style>
+  <Style Selector="StackPanel.messageActions.withJump > Button.iconButton">
+    <Setter Property="MinWidth" Value="24" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,12,0" />
+  </Style>
+  <Style Selector="Button.messageActions">
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="StackPanel.messageActions">
+    <Setter Property="Opacity" Value="0" /><Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style
+    Selector="Border.messageRow:pointerover StackPanel.messageActions, Border.messageRow:focus-within StackPanel.messageActions">
+    <Setter Property="Opacity" Value="1" /><Setter Property="IsHitTestVisible" Value="True" />
+  </Style>
+</Styles>

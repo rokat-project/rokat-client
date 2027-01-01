@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:files="clr-namespace:Rokat.Desktop.Controls.Files"
+             x:Class="Rokat.Desktop.Controls.Files.FileCatalogTile">
+  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" MinHeight="{DynamicResource RokatCatalogTileNameHeight}">
+    <Grid x:Name="IconArea" Width="28" Height="58" VerticalAlignment="Top">
+      <Border x:Name="MediaFrame" CornerRadius="{DynamicResource ControlCornerRadius}"
+              Background="{DynamicResource RokatPanelBrush}" ClipToBounds="True">
+        <Grid x:Name="ThumbnailFrame">
+          <files:AnimatedImageView x:Name="Thumbnail" Stretch="Uniform"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality" />
+        </Grid>
+      </Border>
+      <LucideIcon x:Name="ItemIcon" Kind="File" Size="24" Foreground="{DynamicResource RokatMutedBrush}"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+    <files:CatalogFileNameText x:Name="ItemName" Grid.Column="1"
+               VerticalAlignment="Center"
+               LineHeight="{DynamicResource RokatCatalogTileLineHeight}"
+               FontSize="{DynamicResource RokatUiFontSize}" MaxLines="2"
+               TextWrapping="Wrap" TextTrimming="None" />
+    <files:AudioCatalogInfo x:Name="AudioInfo" Grid.ColumnSpan="2" IsVisible="False"
+                            Item="{Binding $parent[files:FileCatalogTile].Item}"
+                            ReadAudio="{Binding $parent[files:FileCatalogTile].ReadAudio}"
+                            IsAccessAllowed="{Binding $parent[files:FileCatalogTile].IsAccessAllowed}"
+                            AccessRevision="{Binding $parent[files:FileCatalogTile].AccessRevision}" />
+  </Grid>
+</UserControl>

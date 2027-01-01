@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:data="using:Avalonia.Data.Converters"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             xmlns:models="using:Rokat.Desktop.Models.Profile"
+             xmlns:views="using:Rokat.Desktop.Views.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationColorField" x:Name="ColorField"
+             x:DataType="views:AdministrationColorField">
+  <UserControl.Styles>
+    <Style Selector="Button.adminSwatch">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="MinWidth" Value="32" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource ControlCornerRadius}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.adminSwatch.selected, Button.adminSwatch:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatTextBrush}" />
+    </Style>
+    <Style Selector="Button.adminSwatch:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+  </UserControl.Styles>
+  <WrapPanel ItemSpacing="10" LineSpacing="8">
+    <ItemsControl ItemsSource="{Binding #ColorField.Choices}" VerticalAlignment="Center">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel ItemSpacing="8" LineSpacing="8" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="models:ProfileAccentChoice">
+          <Button Classes="adminSwatch" Classes.selected="{Binding IsSelected}" Background="{Binding Color}"
+                  Click="SelectColor" ToolTip.Tip="{loc:Text {Binding Label}}">
+            <LucideIcon Kind="Check" Size="16" IsVisible="{Binding IsSelected}"
+                        Foreground="{Binding Color, Converter={x:Static converters:ProfileAccentBrushConverter.Foreground}}" />
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="8">
+      <ColorPicker Color="{Binding #ColorField.Value, Mode=TwoWay, Converter={x:Static converters:ColorPickerHexConverter.Opaque}, ConverterParameter=#5865F2}"
+                   IsAlphaEnabled="False" IsAlphaVisible="False" IsColorPaletteVisible="False"
+                   Width="42" MinHeight="36" CornerRadius="{DynamicResource ControlCornerRadius}"
+                   ToolTip.Tip="{loc:Text ProfileCustomColor}" />
+      <TextBox Grid.Column="1" Text="{Binding #ColorField.Value, Mode=TwoWay}" MaxLength="7"
+               Width="106" PlaceholderText="#RRGGBB" />
+      <Button Grid.Column="2" Classes="iconButton quiet adminColorReset" VerticalAlignment="Center"
+              Command="{Binding #ColorField.ResetCommand}"
+              IsVisible="{Binding #ColorField.ResetCommand, Converter={x:Static data:ObjectConverters.IsNotNull}}"
+              ToolTip.Tip="{loc:Text AdminRoleDefaultColor}">
+        <LucideIcon Kind="RotateCcw" Size="16" />
+      </Button>
+    </Grid>
+  </WrapPanel>
+</UserControl>

@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lucide="using:Lucide.Avalonia"
+             x:Class="Rokat.Desktop.Controls.Profile.GameIconView"
+             x:Name="Root">
+  <Grid>
+    <Image Source="{Binding Icon, ElementName=Root}" Stretch="Uniform"
+           IsVisible="{Binding HasIcon, ElementName=Root}" />
+    <lucide:LucideIcon Kind="Gamepad2" Size="{Binding IconSize, ElementName=Root}"
+                       Foreground="{Binding FallbackBrush, ElementName=Root}"
+                       IsVisible="{Binding !HasIcon, ElementName=Root}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+  </Grid>
+</UserControl>

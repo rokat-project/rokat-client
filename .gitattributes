@@ -1,0 +1,14 @@
+# Keep text consistent with .editorconfig on every platform.
+* text=auto eol=lf
+*.bin binary
+*.gz binary
+
+# Linux deployment scripts must retain LF after checkout.
+*.sh text eol=lf
+
+# Preserve the consolidated upstream texts and their original whitespace.
+/LICENSE -text -whitespace
+
+# Preserve the exact upstream bytes verified by the MiniAudio build recipe.
+/src/Rokat.Native.MiniAudio/vendor/miniaudio/* -text -whitespace
+/src/Rokat.Native.WebRtcApm/licenses/* -text -whitespace

@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:files="clr-namespace:Rokat.Desktop.Controls.Files"
+             x:Class="Rokat.Desktop.Controls.News.NewsFeedAttachmentView"
+             HorizontalAlignment="Stretch" Margin="0,2">
+  <StackPanel HorizontalAlignment="Stretch" Spacing="4">
+    <Border x:Name="PreviewBorder" MaxWidth="320" MinWidth="1" IsVisible="False"
+            Background="{DynamicResource RokatInsetBrush}"
+            CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+      <files:AnimatedImageView x:Name="PreviewImage" Stretch="Uniform"
+                               RenderOptions.BitmapInterpolationMode="HighQuality" />
+    </Border>
+    <TextBlock x:Name="FileName" IsVisible="False" TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

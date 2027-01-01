@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:servers="using:Rokat.Desktop.Controls.Servers"
+             xmlns:models="using:Rokat.Desktop.Models.Servers"
+             xmlns:profile="using:Rokat.Desktop.Controls.Profile"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             x:Class="Rokat.Desktop.Controls.Servers.ServerChannelHeader" x:Name="HeaderRoot">
+  <UserControl.Styles>
+    <Style Selector="Button.channelServerMenu.overImage">
+      <Setter Property="Foreground" Value="{DynamicResource RokatImageOverlayForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.channelServerMenu.solidCover">
+      <Setter Property="Foreground"
+              Value="{Binding #HeaderRoot.Artwork?.CoverColor, Converter={x:Static converters:ServerCoverBrushConverter.Foreground}}" />
+    </Style>
+    <Style Selector="Button.channelServerMenu:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.channelServerMenu:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter,
+                     Button.channelServerMenu:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    </Style>
+    <Style Selector="Button.channelServerMenu:focus-visible Border.serverMenuFocus">
+      <Setter Property="BorderBrush" Value="{Binding #ServerMenu.Foreground}" />
+    </Style>
+  </UserControl.Styles>
+  <Border CornerRadius="4,4,0,0" ClipToBounds="True">
+    <Grid>
+      <servers:ServerCoverFrame DataContext="{Binding #HeaderRoot.Artwork}" x:DataType="models:IServerArtwork"
+                               IsVisible="{Binding ShowCoverFrame, FallbackValue=False}"
+                               IsHitTestVisible="False">
+        <Grid Background="{DynamicResource RokatPanelBrush}">
+          <Border Background="{Binding CoverColor, Converter={x:Static converters:ServerCoverBrushConverter.Background}}" />
+          <profile:ProfileMediaView Content="{Binding CoverContent}" Crop="{Binding CoverCrop}"
+                                    IsLoading="{Binding IsCoverLoading}" />
+          <Border Height="52" VerticalAlignment="Top" IsVisible="{Binding HasCover}">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="50%,0%" EndPoint="50%,100%">
+                <GradientStop Color="#B8000000" Offset="0" />
+                <GradientStop Color="#A6000000" Offset="0.63" />
+                <GradientStop Color="#00000000" Offset="1" />
+              </LinearGradientBrush>
+            </Border.Background>
+          </Border>
+        </Grid>
+      </servers:ServerCoverFrame>
+      <Button x:Name="ServerMenu" Classes="quiet channelServerMenu" VerticalAlignment="Top" Margin="4,2"
+              Classes.overImage="{Binding #HeaderRoot.Artwork?.HasCover, FallbackValue=False}"
+              Classes.solidCover="{Binding #HeaderRoot.Artwork?.HasSolidCover, FallbackValue=False}"
+              MinHeight="32" Padding="10,4" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+              VerticalContentAlignment="Center" Focusable="{Binding #HeaderRoot.IsInteractive}"
+              IsHitTestVisible="{Binding #HeaderRoot.IsInteractive}" Click="OnMenuClick"
+              FocusAdorner="{x:Null}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Text="{Binding #HeaderRoot.Title}" FontWeight="SemiBold"
+                     Foreground="{Binding #ServerMenu.Foreground}"
+                     TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          <Border Grid.Column="1" Classes="serverMenuFocus" Width="22" Height="22" BorderThickness="2"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False"
+                  VerticalAlignment="Center">
+            <LucideIcon Kind="ChevronDown" Size="16" Foreground="{Binding #ServerMenu.Foreground}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </Grid>
+      </Button>
+    </Grid>
+  </Border>
+</UserControl>

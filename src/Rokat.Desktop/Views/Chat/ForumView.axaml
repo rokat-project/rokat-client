@@ -1,0 +1,605 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:conv="using:Rokat.Desktop.Converters"
+             xmlns:sys="using:System"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Views.Chat"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Chat"
+             xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:chat2="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:ui="clr-namespace:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Chat.ForumView" x:DataType="chat:TextChatViewModel"
+             Container.Name="forumHost" Container.Sizing="Width">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ForumComposerTemplate" x:DataType="chat:TextChatViewModel">
+      <chat1:ForumPostComposerView />
+    </DataTemplate>
+    <DataTemplate x:Key="ForumSettingsTemplate" x:DataType="chat:TextChatViewModel">
+      <chat1:ForumSettingsView />
+    </DataTemplate>
+    <ControlTheme x:Key="ForumTopicTheme" TargetType="Button">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
+                  animation:UiMotion.Smooth="True">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <ControlTheme x:Key="ForumTopicContainerTheme" TargetType="ListBoxItem">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            Background="{DynamicResource RokatClearBrush}" BorderThickness="0"
+                            animation:UiMotion.Smooth="False" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+    <DataTemplate x:Key="ForumParticipantTemplate" x:DataType="local1:ForumParticipantItem">
+      <Border Width="24" Height="24" CornerRadius="12" ClipToBounds="True" Margin="0,0,3,0"
+              Background="{Binding Avatar.Background}" ToolTip.Tip="{Binding DisplayName}">
+        <Grid>
+          <profile:ProfileMediaView Content="{Binding Avatar.Content}" FallbackImage="{Binding Avatar.Image}"
+                                  Crop="{Binding Avatar.Crop}" HoverOnly="True" IsLoading="{Binding Avatar.IsLoading}"
+                                  loading:LoadingState.Kind="Avatar" />
+          <TextBlock Text="{Binding Initials}" IsVisible="{Binding !Avatar.HasImageOrLoading}"
+                     FontSize="{DynamicResource RokatSecondaryFontSize}"
+                     Foreground="{Binding Avatar.FallbackForeground}" FontWeight="Medium"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.forumTopic">
+      <Setter Property="Background" Value="{DynamicResource RokatChatSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="12,10" />
+      <Setter Property="MinHeight" Value="72" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="animation:UiMotion.Smooth" Value="False" />
+    </Style>
+    <Style Selector="Button.forumTopic:pointerover:not(:disabled)">
+      <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    </Style>
+    <Style Selector="Button.forumTopic:pressed:not(:disabled)">
+      <Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    </Style>
+    <Style Selector="Button.forumTopic:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    </Style>
+    <Style Selector="Button.forumTopic:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource RokatDisabledBrush}" />
+      <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style Selector="Border.forumEditorFrame">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatInputBorderBrush}" />
+    </Style>
+    <Style Selector="Border.forumEditorFrame:focus-within">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    </Style>
+    <Style Selector="TextBox.chatComposer">
+      <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style
+      Selector="TextBox.chatComposer /template/ Border, TextBox.chatComposer:pointerover /template/ Border, TextBox.chatComposer:focus-within /template/ Border, TextBox.chatComposer:disabled /template/ Border">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    </Style>
+    <Style Selector="Grid.forumColumns">
+      <Setter Property="ColumnSpacing" Value="12" />
+    </Style>
+    <Style Selector="ItemsControl.forumParticipantsCompact">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="StackPanel.forumStatsCompact">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Button.forumColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="Padding" Value="0,4" />
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+    </Style>
+    <Style Selector="Button.forumColumnHeader.selected">
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.forumTag">
+      <Setter Property="Background" Value="{DynamicResource RokatInsetBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+      <Setter Property="Margin" Value="0,0,5,4" />
+      <Setter Property="MaxWidth" Value="180" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.forumTag TextBlock">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Button.forumTag.selected">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentBrush}" />
+    </Style>
+    <Style Selector="TextBlock.forumMetadata">
+      <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.forumNewPostLabel">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="StackPanel.forumSearchControl">
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+    </Style>
+    <Style Selector="Grid.forumFilterControl">
+      <Setter Property="Row" Value="0" />
+      <Setter Property="Column" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="StackPanel.forumTagFilterControl">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="ListBox.forumTopics ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style Selector="ListBox.forumTopics ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    </Style>
+    <ContainerQuery Name="forumHost" Query="max-width:760">
+      <Style Selector="StackPanel.forumSearchControl">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.forumFilterControl">
+        <Setter Property="Row" Value="1" />
+        <Setter Property="Column" Value="0" />
+        <Setter Property="ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="StackPanel.forumTagFilterControl">
+        <Setter Property="Grid.Row" Value="2" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="forumHost" Query="max-width:560">
+      <Style Selector="WrapPanel.forumDraftActions">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.forumColumns">
+        <Setter Property="ColumnSpacing" Value="8" />
+      </Style>
+      <Style Selector="Border.forumParticipantsSpacer">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="ItemsControl.forumParticipantsWide">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="ItemsControl.forumParticipantsCompact">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="TextBlock.forumNewPostLabel">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="forumHost" Query="max-width:440">
+      <Style Selector="Grid.forumColumns">
+        <Setter Property="ColumnSpacing" Value="4" />
+      </Style>
+      <Style Selector="TextBlock.forumStatsWide">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="Button.forumStatsWide">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="StackPanel.forumStatsCompact">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*" Background="{DynamicResource RokatChatSurfaceBrush}">
+    <ScrollViewer x:Name="ForumHeaderScroll" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel>
+        <Border Padding="18,12" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource RokatBorderBrush}">
+          <StackPanel Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+              <LucideIcon Kind="{Binding SelectedChannelItem, Converter={x:Static conv:ChannelNavigationConverters.ForumIcon}}"
+                          Size="20" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{loc:Text {Binding ChannelTitle}}" Classes="sectionTitle" Background="Transparent"
+                         VerticalAlignment="Center" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis">
+                <ToolTip.Tip>
+                  <TextBlock Text="{loc:Text {Binding ChannelTitle}}" TextWrapping="Wrap" MaxWidth="320" MaxLines="0" />
+                </ToolTip.Tip>
+              </TextBlock>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                          IsVisible="{Binding IsForumListContentVisible}">
+                <chat1:ChannelNotificationSettingsButton />
+                <Button x:Name="ForumSettingsButton" Classes="iconButton quiet"
+                        Classes.adminAction="{Binding IsForumSettingsActionElevated}"
+                        Command="{Binding ToggleForumSettingsCommand}"
+                        IsEnabled="{Binding CanOpenForumSettings}"
+                        IsVisible="{Binding CanEditForumSettings}" ToolTip.Tip="{loc:Text ForumSettings}">
+                  <LucideIcon Kind="Settings" Size="18" />
+                </Button>
+                <Button x:Name="ForumNewPostButton" Classes="accent" Command="{Binding ToggleForumComposerCommand}"
+                        IsVisible="{Binding !HasForumListDraft}"
+                        IsEnabled="{Binding CanCreateForumPost}"
+                        ToolTip.Tip="{loc:Text ForumNewPost}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="Plus" Size="18" VerticalAlignment="Center" />
+                    <TextBlock Text="{loc:Text ForumNewPost}" Classes="forumNewPostLabel" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </Grid>
+            <Grid IsVisible="{Binding IsForumListContentVisible}" ColumnDefinitions="*,Auto"
+                  RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+              <StackPanel Spacing="6" Classes="forumSearchControl">
+                <TextBlock Text="{loc:Text ForumSearch}" Classes="sectionCaption" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox x:Name="ForumSearchInput" Text="{Binding ForumSearchQuery}"
+                           PlaceholderText="{loc:Text ForumSearchEnterHint}">
+                  </TextBox>
+                  <Button Grid.Column="1" Classes="iconButton" Command="{Binding RefreshForumCommand}"
+                          ToolTip.Tip="{loc:Text ForumSearch}">
+                    <LucideIcon Kind="Search" Size="18" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+              <Grid Classes="forumFilterControl" RowDefinitions="Auto,Auto" RowSpacing="6">
+                <TextBlock Text="{loc:Text ForumSort}" Classes="forumMetadata" />
+                <WrapPanel Grid.Row="1">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" MaxWidth="320" Margin="0,0,12,0"
+                        VerticalAlignment="Center">
+                    <ComboBox SelectedIndex="{Binding ForumSortIndex}"
+                              MaxWidth="280" HorizontalAlignment="Stretch">
+                      <ComboBoxItem Content="{loc:Text UiLastActivity}" />
+                      <ComboBoxItem Content="{loc:Text ForumSortCreated}" />
+                      <ComboBoxItem Content="{loc:Text ForumSortReplies}" />
+                      <ComboBoxItem Content="{loc:Text ForumSortViews}" />
+                    </ComboBox>
+                    <Button Grid.Column="1" Classes="iconButton" Command="{Binding ToggleForumSortDirectionCommand}"
+                            ToolTip.Tip="{loc:Text {Binding ForumSortDirectionHint}}">
+                      <TextBlock Text="{Binding ForumSortArrow}" FontSize="18" VerticalAlignment="Center" />
+                    </Button>
+                  </Grid>
+                  <CheckBox IsChecked="{Binding ForumShowArchived}" VerticalAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            MinHeight="{DynamicResource RokatControlMinHeight}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <LucideIcon Kind="Archive" Size="16" VerticalAlignment="Center" />
+                      <TextBlock Text="{loc:Text ForumArchived}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </CheckBox>
+                </WrapPanel>
+              </Grid>
+              <StackPanel Spacing="6" Classes="forumTagFilterControl" IsVisible="{Binding HasForumTagFilters}">
+                <TextBlock Text="{loc:Text ForumFilterTags}" Classes="sectionCaption" />
+                <ScrollViewer MaxHeight="84" Classes="formScroll">
+                  <ItemsControl ItemsSource="{Binding ForumTagFilters}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="local1:ForumTagFilterOption">
+                        <Button Classes="forumTag" Classes.selected="{Binding IsSelected}"
+                                Command="{Binding $parent[chat1:ForumView].((chat:TextChatViewModel)DataContext).SelectForumTagCommand}"
+                                CommandParameter="{Binding Value}"
+                                ToolTip.Tip="{loc:Text {Binding Label}}">
+                          <TextBlock Text="{loc:Text {Binding Label}}" TextTrimming="CharacterEllipsis" />
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <StackPanel Margin="18,0" Spacing="8">
+          <ui:StatusStack>
+            <ui:StatusCard Text="{loc:Text {Binding ErrorText}}" IsError="True" EventKey="{Binding ErrorText}"
+                           DismissCommand="{Binding DismissForumListErrorCommand}">
+              <ui:StatusCard.IsActive>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsForumListLoadFailed" />
+                  <Binding Path="HasForumPosts" />
+                </MultiBinding>
+              </ui:StatusCard.IsActive>
+              <ui:StatusCard.Actions>
+                <Button Command="{Binding RefreshForumCommand}" HorizontalAlignment="Left"
+                        IsVisible="{Binding IsForumListContentVisible}" Content="{loc:Text UiRetryLoading}" />
+              </ui:StatusCard.Actions>
+            </ui:StatusCard>
+            <ui:StatusCard Text="{loc:Text UiWorking}" IsPending="True" IsActive="{Binding IsForumBusy, FallbackValue=False}" />
+          </ui:StatusStack>
+          <Border Classes="settingsGroup" Margin="0,8,0,0" IsVisible="{Binding HasForumListAccessText}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <LucideIcon Kind="Info" Size="18" Foreground="{DynamicResource RokatMutedBrush}" />
+              <TextBlock Grid.Column="1" Text="{loc:Text {Binding ForumListAccessText}}" TextWrapping="Wrap" />
+            </Grid>
+          </Border>
+          <Grid Height="3">
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsForumLoading}" Height="3" />
+          </Grid>
+        </StackPanel>
+        <StackPanel Margin="18,0" IsVisible="{Binding IsForumListContentVisible}">
+          <Border Classes="settingsGroup" IsVisible="{Binding HasForumGuidelines}" Margin="0,8,0,0">
+            <StackPanel Spacing="8">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <LucideIcon Kind="BookOpen" Size="16" Foreground="{DynamicResource RokatMutedBrush}"
+                            VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text ForumGuidelines}" Classes="settingsTitle" TextWrapping="Wrap" />
+              </Grid>
+              <ScrollViewer MaxHeight="120" HorizontalScrollBarVisibility="Disabled">
+                <chat2:SafeMarkdownView Markdown="{Binding ForumGuidelines}" ServerEmojis="{Binding ServerEmojis}" />
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
+          <Border Classes="settingsGroup" IsVisible="{Binding HasForumListDraft}" Margin="0,8,0,8">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text {Binding ForumListDraftLabel}}" TextWrapping="Wrap"
+                           MaxLines="2" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{loc:Text ComposerSessionHint}" Classes="settingsHelp" TextWrapping="Wrap" />
+              </StackPanel>
+              <WrapPanel Grid.Column="1" Classes="forumDraftActions" IsVisible="{Binding !IsForumListDraftDeleteRequested}"
+                         VerticalAlignment="Center">
+                <Button Classes="accent" Command="{Binding ContinueForumListDraftCommand}"
+                        IsEnabled="{Binding CanCreateForumPost}"
+                        Content="{loc:Text ForumContinueTitle}" Margin="0,0,8,4" />
+                <Button Classes="quiet" Command="{Binding RequestDeleteForumListDraftCommand}"
+                        IsEnabled="{Binding !IsForumBusy}"
+                        Content="{loc:Text UiDelete}" Margin="0,0,0,4" />
+              </WrapPanel>
+              <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Spacing="6"
+                          IsVisible="{Binding IsForumListDraftDeleteRequested}">
+                <TextBlock Text="{loc:Text DraftDiscardConfirm}" TextWrapping="Wrap" />
+                <WrapPanel>
+                  <Button Classes="danger" Command="{Binding DeleteForumListDraftCommand}"
+                          IsEnabled="{Binding !IsForumBusy}"
+                          Content="{loc:Text UiDelete}" Margin="0,0,8,4" />
+                  <Button Classes="quiet" Command="{Binding CancelDeleteForumListDraftCommand}"
+                          Content="{loc:Text Cancel}" Margin="0,0,8,4" />
+                </WrapPanel>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Row="1" Margin="18,8,18,12">
+      <Grid RowDefinitions="Auto,*,Auto" IsVisible="{Binding IsForumListContentVisible}">
+        <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1"
+                Padding="13,8" IsVisible="{Binding HasForumPosts}">
+          <Grid Classes="forumColumns" ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+            <TextBlock Text="{loc:Text ForumColumnTopic}" Classes="forumMetadata" />
+            <Border Grid.Column="1" Classes="forumParticipantsSpacer" Width="136" />
+            <Button Grid.Column="2" Classes="forumColumnHeader forumStatsWide"
+                    Classes.selected="{Binding IsForumRepliesSort}"
+                    Width="64" Command="{Binding SortForumRepliesCommand}" ToolTip.Tip="{loc:Text ForumSortReplies}">
+              <Viewbox StretchDirection="DownOnly">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <TextBlock Text="{loc:Text ForumColumnReplies}" />
+                  <TextBlock Text="{Binding ForumSortArrow}" IsVisible="{Binding IsForumRepliesSort}" />
+                </StackPanel>
+              </Viewbox>
+            </Button>
+            <Button Grid.Column="3" Classes="forumColumnHeader forumStatsWide"
+                    Classes.selected="{Binding IsForumViewsSort}"
+                    Width="64" Command="{Binding SortForumViewsCommand}" ToolTip.Tip="{loc:Text ForumSortViews}">
+              <Viewbox StretchDirection="DownOnly">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <TextBlock Text="{loc:Text ForumColumnViews}" />
+                  <TextBlock Text="{Binding ForumSortArrow}" IsVisible="{Binding IsForumViewsSort}" />
+                </StackPanel>
+              </Viewbox>
+            </Button>
+            <Button Grid.Column="4" Classes="forumColumnHeader forumStatsWide"
+                    Classes.selected="{Binding IsForumActivitySort}"
+                    Width="86" HorizontalContentAlignment="Right" Command="{Binding SortForumActivityCommand}"
+                    ToolTip.Tip="{loc:Text UiLastActivity}">
+              <Viewbox StretchDirection="DownOnly">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                  <TextBlock Text="{loc:Text ForumColumnActivity}" />
+                  <TextBlock Text="{Binding ForumSortArrow}" IsVisible="{Binding IsForumActivitySort}" />
+                </StackPanel>
+              </Viewbox>
+            </Button>
+          </Grid>
+        </Border>
+        <Grid Grid.Row="1" loading:LoadingState.IsLoading="{Binding IsForumLoading}"
+              loading:LoadingState.HasContent="{Binding ForumPosts.Count}">
+          <Grid IsVisible="{Binding !HasForumPosts}">
+            <StackPanel IsVisible="{Binding IsForumListLoadFailed}" HorizontalAlignment="Center"
+                        VerticalAlignment="Center" Spacing="8" Margin="12">
+              <TextBlock Classes="contentError" Text="{loc:Text {Binding ErrorText}}" />
+              <Button Command="{Binding RefreshForumCommand}" Content="{loc:Text UiRetryLoading}" HorizontalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+          <StackPanel Classes="emptyState chat" IsVisible="{Binding ShowForumEmpty}">
+            <LucideIcon Kind="BookOpen" IsVisible="{Binding !HasForumFilter}" />
+            <LucideIcon Kind="Search" IsVisible="{Binding HasForumFilter}" />
+            <TextBlock Text="{loc:Text {Binding ForumEmptyTitle}}" />
+          </StackPanel>
+          <ListBox ItemsSource="{Binding ForumPosts}" IsVisible="{Binding HasForumPosts}" Classes="forumTopics"
+                   ItemContainerTheme="{StaticResource ForumTopicContainerTheme}"
+                   Background="{DynamicResource RokatClearBrush}" BorderThickness="0" Padding="0"
+                   Focusable="False" KeyboardNavigation.TabNavigation="Continue" AutoScrollToSelectedItem="False"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="local1:ForumPostItem">
+                <Button Command="{Binding OpenCommand}"
+                        Classes="forumTopic" Theme="{StaticResource ForumTopicTheme}">
+                  <Button.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{loc:Text UiCopyLink}"
+                                Command="{Binding $parent[chat1:ForumView].((chat:TextChatViewModel)DataContext).CopyForumPostLinkCommand}"
+                                CommandParameter="{Binding}">
+                        <MenuItem.Icon>
+                          <LucideIcon Kind="Link" Size="16" />
+                        </MenuItem.Icon>
+                      </MenuItem>
+                    </ContextMenu>
+                  </Button.ContextMenu>
+                  <Grid Classes="forumColumns" ColumnDefinitions="*,Auto,Auto,Auto,Auto"
+                        KeyboardNavigation.TabNavigation="None">
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <StackPanel Spacing="5">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                                      IsVisible="{Binding HasStatus}" Margin="0,0,6,0">
+                            <LucideIcon Kind="Pin" Size="14" IsVisible="{Binding IsPinned}"
+                                        Foreground="{DynamicResource RokatMutedBrush}"
+                                        ToolTip.Tip="{loc:Text ForumPinned}" />
+                            <LucideIcon Kind="Lock" Size="14" IsVisible="{Binding IsLocked}"
+                                        Foreground="{DynamicResource RokatMutedBrush}"
+                                        ToolTip.Tip="{loc:Text ForumLocked}" />
+                            <LucideIcon Kind="Archive" Size="14" IsVisible="{Binding IsArchived}"
+                                        Foreground="{DynamicResource RokatMutedBrush}"
+                                        ToolTip.Tip="{loc:Text ForumArchived}" />
+                          </StackPanel>
+                          <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="Medium" Background="Transparent"
+                                     FontSize="{DynamicResource RokatSectionTitleSize}" TextWrapping="Wrap"
+                                     MaxLines="2" TextTrimming="CharacterEllipsis">
+                            <ToolTip.Tip>
+                              <TextBlock Text="{Binding Title}" TextWrapping="Wrap" MaxWidth="320" MaxLines="0" />
+                            </ToolTip.Tip>
+                          </TextBlock>
+                          <Border Grid.Column="2" IsVisible="{Binding HasUnread}" Padding="5,2"
+                                  Margin="6,0,0,0"
+                                  VerticalAlignment="Center"
+                                  Background="{DynamicResource RokatSelectedBrush}"
+                                  CornerRadius="{DynamicResource ControlCornerRadius}"
+                                  ToolTip.Tip="{loc:Text {Binding UnreadText}}">
+                            <TextBlock Text="{Binding UnreadCount}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource RokatAccentTextBrush}"
+                                       FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                          </Border>
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding IsPinned}">
+                          <chat2:AttachmentCard Attachment="{Binding Thumbnail}" IsVisible="{Binding HasThumbnail}"
+                                                IsThumbnail="True" IsHitTestVisible="False" Margin="0,0,8,0"
+                                                ReadImage="{Binding $parent[chat1:ForumView].((chat:TextChatViewModel)DataContext).ReadForumThumbnail}"
+                                                IsAccessAllowed="True" />
+                          <TextBlock Grid.Column="1" Text="{Binding Preview}" IsVisible="{Binding ShowPreview}"
+                                     TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                                     Foreground="{DynamicResource RokatMutedBrush}" />
+                        </Grid>
+                      </StackPanel>
+                      <TextBlock
+                        Text="{loc:Text {Binding $parent[chat1:ForumView].((chat:TextChatViewModel)DataContext).ChannelTitle}}"
+                        Classes="forumMetadata" TextTrimming="CharacterEllipsis" />
+                      <ItemsControl ItemsSource="{Binding Tags}" IsVisible="{Binding HasTags}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <WrapPanel />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="sys:String">
+                            <Border Background="{DynamicResource RokatInsetBrush}" Padding="6,2" Margin="0,0,5,4"
+                                    CornerRadius="{DynamicResource ControlCornerRadius}" Cursor="Arrow"
+                                    MaxWidth="{Binding $parent[ItemsControl].Bounds.Width}" ToolTip.Tip="{Binding}">
+                              <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"
+                                         Foreground="{DynamicResource RokatMutedBrush}"
+                                         FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                            </Border>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <ItemsControl ItemsSource="{Binding Participants}" Classes="forumParticipantsCompact"
+                                    ItemTemplate="{StaticResource ForumParticipantTemplate}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                      </ItemsControl>
+                      <StackPanel Classes="forumStatsCompact" Orientation="Horizontal" Spacing="12">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <LucideIcon Kind="MessageSquare" Size="14" Foreground="{DynamicResource RokatMutedBrush}"
+                                      VerticalAlignment="Center" />
+                          <TextBlock Text="{loc:Text {Binding ReplyCountDisplay}}" Classes="forumMetadata" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                          <LucideIcon Kind="Eye" Size="14" Foreground="{DynamicResource RokatMutedBrush}"
+                                      VerticalAlignment="Center" />
+                          <TextBlock Text="{loc:Text {Binding ViewCountDisplay}}" Classes="forumMetadata" />
+                        </StackPanel>
+                        <TextBlock Text="{loc:Text {Binding ActivityText}}" Classes="forumMetadata"
+                                   ToolTip.Tip="{Binding Activity}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Participants}" Classes="forumParticipantsWide"
+                                  Width="136" VerticalAlignment="Center"
+                                  ItemTemplate="{StaticResource ForumParticipantTemplate}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <TextBlock Grid.Column="2" Text="{loc:Text {Binding ReplyCountDisplay}}"
+                               HorizontalAlignment="Center" Width="64"
+                               TextAlignment="Center" Classes="forumStatsWide"
+                               VerticalAlignment="Center" FontWeight="SemiBold"
+                               Foreground="{DynamicResource RokatMutedBrush}"
+                               ToolTip.Tip="{loc:Text {Binding ReplyCountText}}" />
+                    <TextBlock Grid.Column="3" Text="{loc:Text {Binding ViewCountDisplay}}"
+                               Classes="forumMetadata forumStatsWide"
+                               Width="64" TextAlignment="Center" ToolTip.Tip="{loc:Text {Binding ViewCountText}}" />
+                    <TextBlock Grid.Column="4" Text="{loc:Text {Binding ActivityText}}"
+                               Classes="forumMetadata forumStatsWide"
+                               Width="86" TextAlignment="Right" ToolTip.Tip="{Binding Activity}" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+        <Button Grid.Row="2" Command="{Binding LoadMoreForumPostsCommand}" IsVisible="{Binding HasMoreForumPosts}"
+                IsEnabled="{Binding !IsForumBusy}" HorizontalAlignment="Center" Margin="0,8,0,0">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <LucideIcon Kind="ChevronDown" Size="16" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text ForumLoadMore}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <ContentControl Content="{Binding ForumComposerContent}" ContentTemplate="{StaticResource ForumComposerTemplate}" />
+      <ContentControl Content="{Binding ForumSettingsContent}" ContentTemplate="{StaticResource ForumSettingsTemplate}" />
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,151 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:chat="using:Rokat.Desktop.Controls.Chat"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:views="using:Rokat.Desktop.Views.Shell"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:news="clr-namespace:Rokat.Desktop.Controls.News"
+             x:Class="Rokat.Desktop.Views.Shell.NewsFeedView"
+             x:DataType="shell:MainWindowViewModel">
+  <UserControl.Styles>
+    <Style Selector="Grid.newsPage"><Setter Property="Margin" Value="32,0,16,16" /></Style>
+    <ContainerQuery Name="sectionPage" Query="max-width:1000">
+      <Style Selector="Grid.newsPage"><Setter Property="Margin" Value="24,0,12,8" /></Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <UserControl.Resources>
+    <ControlTheme x:Key="NewsCardActionTheme" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="CardActionOutline" Background="Transparent" BorderBrush="Transparent"
+                  BorderThickness="{DynamicResource RokatControlBorderThickness}"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" />
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ Border#CardActionOutline">
+        <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentTextBrush}" />
+      </Style>
+      <Style
+        Selector="^:pressed /template/ Border#CardActionOutline, ^:focus-visible /template/ Border#CardActionOutline">
+        <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+      </Style>
+    </ControlTheme>
+  </UserControl.Resources>
+  <Grid Container.Name="sectionPage" Container.Sizing="Width" RowDefinitions="Auto,Auto,Auto,Auto,*">
+    <Border Classes="sectionHeading">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+        <TextBlock Text="{loc:Text NewsTitle}" Classes="sectionTitle" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="iconButton quiet" Command="{Binding RefreshNewsFeedCommand}"
+                IsEnabled="{Binding !IsNewsLoading}" ToolTip.Tip="{loc:Text NewsRefreshAction}" AutomationProperties.Name="{loc:Text NewsRefreshAction}">
+          <LucideIcon Kind="RefreshCw" Size="18" />
+        </Button>
+      </Grid>
+    </Border>
+    <ui:StatusStack Grid.Row="1">
+      <ui:StatusCard Text="{loc:Text UiReconnecting}" IsPending="True" IsActive="{Binding IsChatStartRetrying, FallbackValue=False}" />
+      <ui:StatusCard Text="{loc:Text NewsRefreshing}" IsPending="True" IsActive="{Binding IsNewsRefreshing, FallbackValue=False}" />
+      <ui:StatusCard Text="{loc:Text {Binding NewsActionError}}" IsError="True" EventKey="{Binding NewsActionError}" />
+    </ui:StatusStack>
+    <Border Grid.Row="2" IsVisible="{Binding HasChatStartError}" Padding="12,8"
+            Background="{DynamicResource RokatInsetBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+            BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+        <LucideIcon Kind="CircleExclamationPoint" Size="16" VerticalAlignment="Center"
+                    Foreground="{DynamicResource RokatErrorBrush}" />
+        <TextBlock Grid.Column="1" Text="{loc:Text ChatStartFailed}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Command="{Binding RetryChatStartCommand}" Content="{loc:Text UiRetryConnection}" />
+      </Grid>
+    </Border>
+    <Border Grid.Row="3" IsVisible="{Binding ShowNewsAvailabilityNotice}" Padding="12,8"
+            Background="{DynamicResource RokatInsetBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+            BorderThickness="0,0,0,1">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+        <LucideIcon Kind="CircleExclamationPoint" Size="16" VerticalAlignment="Center"
+                    Foreground="{DynamicResource RokatWarningBrush}" />
+        <TextBlock Grid.Column="1" Text="{loc:Text {Binding NewsAvailabilityNotice}}" TextWrapping="Wrap"
+                   Classes="settingsHelp" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+    <Grid Grid.Row="4" Classes="newsPage">
+      <loading:LoadingSkeleton Kind="Messages" Rows="4" IsVisible="{Binding IsInitialNewsLoading}" />
+      <StackPanel x:Name="NewsEmptyState" Classes="emptyState" IsVisible="{Binding HasNoNewsItems}">
+        <LucideIcon Kind="Newspaper" />
+        <TextBlock Text="{loc:Text NewsEmpty}" />
+        <Panel>
+          <TextBlock Text="{loc:Text NewsEmptyHint}" Classes="settingsHelp" TextAlignment="Center" TextWrapping="Wrap" />
+        </Panel>
+      </StackPanel>
+      <StackPanel x:Name="NewsUnavailableState" Classes="emptyState" IsVisible="{Binding ShowNewsUnavailable}">
+        <LucideIcon Kind="CloudOff" />
+        <TextBlock Text="{loc:Text {Binding NewsUnavailableTitle}}" />
+        <Panel>
+          <TextBlock Text="{loc:Text NewsRetryHint}" Classes="settingsHelp" TextAlignment="Center" TextWrapping="Wrap" />
+        </Panel>
+      </StackPanel>
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                    IsScrollChainingEnabled="False" Padding="0,0,10,0" Focusable="True"
+                    IsVisible="{Binding HasNewsItems}">
+        <ItemsControl ItemsSource="{Binding NewsItems}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel CacheLength="0.5" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="shell:NewsFeedCard">
+              <Grid>
+                <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1" Padding="0,20">
+                  <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="8">
+                    <Border Width="42" Height="42" Grid.RowSpan="2" VerticalAlignment="Top"
+                            Background="{DynamicResource RokatSelectedBrush}" CornerRadius="{DynamicResource ControlCornerRadius}">
+                      <TextBlock Text="{Binding SourceInitials}" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource RokatAccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <WrapPanel Grid.Column="1" ItemSpacing="8" LineSpacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Source}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                      <LucideIcon Kind="{Binding Converter={x:Static converters:NewsFeedIconConverters.Item}}" Size="15"
+                                  Foreground="{DynamicResource RokatAccentTextBrush}" VerticalAlignment="Center" />
+                      <TextBlock Text="{loc:Text {Binding Context}}" IsVisible="{Binding HasContext}"
+                                 Foreground="{DynamicResource RokatMutedBrush}" TextTrimming="CharacterEllipsis"
+                                 FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                      <TextBlock Text="{loc:Text OfficialNewsLabel}" IsVisible="{Binding IsOfficial}"
+                                 Foreground="{DynamicResource RokatAccentTextBrush}" />
+                    </WrapPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text {Binding PublishedText}}" Foreground="{DynamicResource RokatMutedBrush}"
+                                 FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                      <LucideIcon Kind="{Binding Converter={x:Static converters:NewsFeedIconConverters.Action}}" Size="15"
+                                  IsVisible="{Binding HasAction}" Foreground="{DynamicResource RokatMutedBrush}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Spacing="{DynamicResource RokatUiSpacing}">
+                      <TextBlock Text="{loc:Text {Binding Title}}" FontWeight="SemiBold" IsVisible="{Binding IsOfficial}"
+                                 FontSize="{DynamicResource RokatUiFontSize}" TextWrapping="Wrap" />
+                      <chat:SafeMarkdownView Markdown="{Binding BodyText}" UseMarkdown="{Binding IsOfficial}" IsVisible="{Binding HasBody}" />
+                      <ItemsControl ItemsSource="{Binding Attachments}" IsVisible="{Binding HasAttachments}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="shell:NewsFeedAttachment">
+                            <news:NewsFeedAttachmentView Attachment="{Binding Attachment}"
+                                                         ReadPreview="{Binding ReadPreview}" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+                <Button Theme="{StaticResource NewsCardActionTheme}" IsVisible="{Binding HasAction}"
+                        HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                        Command="{Binding $parent[views:NewsFeedView].((shell:MainWindowViewModel)DataContext).OpenNewsCardCommand}"
+                        CommandParameter="{Binding}"
+                        ToolTip.Tip="{loc:Text {Binding ActionHint}}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,259 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:admin="using:Rokat.Desktop.ViewModels.Administration"
+             xmlns:artwork="using:Rokat.Desktop.Controls.Servers"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             xmlns:loading="using:Rokat.Desktop.Controls.Loading"
+             xmlns:profile="using:Rokat.Desktop.Controls.Profile"
+             xmlns:servers="using:Rokat.Desktop.Views.Servers"
+             xmlns:shell="using:Rokat.Desktop.ViewModels.Shell"
+             xmlns:data="using:Avalonia.Data.Converters"
+             x:Class="Rokat.Desktop.Views.Administration.ServerAppearancePreviewView"
+             x:Name="PreviewRoot" x:DataType="admin:AdministrationViewModel"
+             MaxWidth="560">
+  <UserControl.Resources>
+    <DataTemplate x:Key="UnavailableDetailsPreview" x:DataType="admin:AdministrationViewModel">
+      <StackPanel Spacing="8">
+        <servers:ServerIdentityHeader ArtworkPreview="{Binding AppearancePreviewArtwork}" ShowBrandDots="True"
+                                      DisplayName="{loc:Text UiServerName}" IsNameEmpty="True" />
+        <TextBlock Classes="settingsHelp" Text="{loc:Text AdminAppearancePreviewUnavailable}" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="DiscoveryPreviewRow" x:DataType="admin:AdministrationViewModel">
+      <Button Classes="quiet discoveryRow" Focusable="False" IsHitTestVisible="False">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <Border Classes="discoveryIcon">
+            <Grid>
+              <artwork:ServerBannerImage DataContext="{Binding AppearanceArtwork}" Animate="False" />
+              <TextBlock Text="{Binding AppearancePreviewInitials}" IsVisible="{Binding !AppearanceArtwork.HasBanner}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
+            </Grid>
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+            <TextBlock Text="{Binding BannerPreview?.Name}" FontWeight="SemiBold" TextWrapping="Wrap"
+                       MaxLines="2" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding BannerPreview?.Description}" TextWrapping="Wrap" MaxLines="2"
+                       IsVisible="{Binding BannerPreview?.HasDescription, TargetNullValue=False}"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <LucideIcon Grid.Column="2" Kind="ChevronRight" Size="18" VerticalAlignment="Center" />
+        </Grid>
+      </Button>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/ServerPanel.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/ServerDiscoveryRow.axaml" />
+    <Style Selector="Button.appearanceServerTab">
+      <Setter Property="Width" Value="32" />
+    </Style>
+    <Style Selector="Button.appearanceServerTab.withCover">
+      <Setter Property="Width" Value="96" />
+    </Style>
+    <Style Selector="ToggleSwitch.appearanceCoverSwitch /template/ ContentPresenter#SwitchContent">
+      <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+    <Style Selector="ToggleSwitch.appearanceCoverSwitch /template/ Border#SwitchTrack, ToggleSwitch.appearanceCoverSwitch /template/ Border#SwitchFocusOutline">
+      <Setter Property="Grid.Column" Value="0" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Classes="settingsField">
+    <Grid ColumnDefinitions="Auto,*,Auto"
+          ColumnSpacing="{DynamicResource RokatUiSpacing}">
+      <Button Classes="quiet iconButton" Command="{Binding PreviousAppearancePreviewCommand}"
+              VerticalAlignment="Center"
+              ToolTip.Tip="{loc:Text AdminAppearancePreviewPrevious}">
+        <LucideIcon Kind="ChevronLeft" Size="18" />
+      </Button>
+      <TextBlock Grid.Column="1" Text="{loc:Text {Binding AppearancePreviewLabel}}"
+                 Classes="settingsTitle" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button Grid.Column="2" Classes="quiet iconButton" Command="{Binding NextAppearancePreviewCommand}"
+              VerticalAlignment="Center"
+              ToolTip.Tip="{loc:Text AdminAppearancePreviewNext}">
+        <LucideIcon Kind="ChevronRight" Size="18" />
+      </Button>
+    </Grid>
+    <Border Classes="rokatPanel" Padding="0"
+            MaxWidth="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).ChannelPanelWidth, FallbackValue=238, TargetNullValue=238}"
+            IsVisible="{Binding ShowAppearanceChannelsPreview}">
+      <StackPanel Spacing="10">
+        <artwork:ServerChannelHeader Artwork="{Binding AppearancePreviewArtwork}" Title="{Binding BannerPreview?.Name}"
+                                    IsInteractive="False" />
+        <TextBlock Text="{loc:Text UiChannels}" Classes="sectionTitle" Margin="14,0" />
+        <StackPanel Margin="14,0,0,10">
+          <Button Classes="quiet navigationItem textSelected" IsHitTestVisible="False" Focusable="False"
+                  HorizontalAlignment="Stretch" Background="{DynamicResource RokatSelectedBrush}">
+            <Grid ColumnDefinitions="3,Auto,*" ColumnSpacing="6">
+              <Border Classes="channelSelectionMark" Width="3" Height="20"
+                      CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource RokatAccentBrush}" />
+              <LucideIcon Grid.Column="1" Kind="Hash" Size="15" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{loc:Text ServerSetupTextChannelDefault}" VerticalAlignment="Center" />
+            </Grid>
+          </Button>
+          <Button Classes="quiet navigationItem" IsHitTestVisible="False" Focusable="False" HorizontalAlignment="Stretch">
+            <Grid ColumnDefinitions="3,Auto,*" ColumnSpacing="6">
+              <LucideIcon Grid.Column="1" Kind="Hash" Size="15" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{loc:Text AdminAppearancePreviewScreenshots}" VerticalAlignment="Center" />
+            </Grid>
+          </Button>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <!-- A selected server tile from the top list, using the draft in place of ServerNavigationItem.Artwork. -->
+    <Border Classes="rokatPanel" Padding="14,8" IsVisible="{Binding ShowAppearanceTabsPreview}">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Height="40">
+        <Button Classes="iconButton quiet" Width="32" Height="32" MinWidth="32" MinHeight="32"
+                Padding="0" Focusable="False"
+                VerticalAlignment="Center" ToolTip.Tip="{Binding BannerPreview?.Name}">
+          <artwork:ServerTabAnchorIcon Artwork="{Binding AppearancePreviewArtwork}" />
+        </Button>
+        <Border BorderThickness="2" CornerRadius="{DynamicResource ControlCornerRadius}">
+          <Grid MinWidth="36" Height="36" RowDefinitions="*,2">
+            <Button Classes="quiet appearanceServerTab" Classes.withCover="{Binding AppearancePreviewArtwork.HasCoverBackground}"
+                    Height="32" MinWidth="0" MinHeight="0" Padding="0" CornerRadius="4" BorderThickness="0"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch" Focusable="False" ToolTip.Tip="{Binding BannerPreview?.Name}">
+              <Border CornerRadius="4" ClipToBounds="True" Background="{DynamicResource RokatSelectedBrush}">
+                <Grid>
+                  <Border Background="{Binding AppearancePreviewArtwork.CoverColor, Converter={x:Static converters:ServerCoverBrushConverter.Background}}" />
+                  <profile:ProfileMediaView Content="{Binding AppearancePreviewArtwork.CoverContent}"
+                      Crop="{Binding AppearancePreviewArtwork.CoverCrop}"
+                      Animate="{Binding $parent[Button].IsPointerOver}"
+                      IsVisible="{Binding AppearancePreviewArtwork.ShowCoverFrame}"
+                      IsLoading="{Binding AppearancePreviewArtwork.IsCoverLoading}" />
+                  <Border Background="{DynamicResource RokatPanelBrush}" Opacity="0.65" IsHitTestVisible="False"
+                          IsVisible="{Binding AppearancePreviewArtwork.HasCover}" />
+                  <Grid ColumnDefinitions="24,*" ColumnSpacing="4" Margin="4,0"
+                        IsVisible="{Binding AppearancePreviewArtwork.HasCoverBackground}">
+                    <Border Width="24" Height="24" VerticalAlignment="Center" CornerRadius="4" ClipToBounds="True"
+                            Background="{DynamicResource RokatPanelBrush}">
+                      <Grid>
+                        <loading:LoadingSkeleton Kind="Image" IsVisible="{Binding AppearancePreviewArtwork.IsBannerLoading}" />
+                        <artwork:ServerBannerImage DataContext="{Binding AppearancePreviewArtwork}"
+                                                   Animate="{Binding $parent[Button].IsPointerOver}" />
+                        <TextBlock Text="{Binding AppearancePreviewInitials}" IsVisible="{Binding !AppearancePreviewArtwork.HasBanner}"
+                                   FontSize="{DynamicResource RokatSecondaryFontSize}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource RokatTextBrush}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{Binding BannerPreview?.Name}" FontWeight="SemiBold"
+                               FontSize="{DynamicResource RokatSecondaryFontSize}"
+                               Classes.solidCover="{Binding AppearancePreviewArtwork.HasSolidCover}"
+                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                      <TextBlock.Styles>
+                        <Style Selector="TextBlock">
+                          <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+                        </Style>
+                        <Style Selector="TextBlock.solidCover">
+                          <Setter Property="Foreground"
+                                  Value="{Binding AppearancePreviewArtwork.CoverColor, Converter={x:Static converters:ServerCoverBrushConverter.Foreground}}" />
+                        </Style>
+                      </TextBlock.Styles>
+                    </TextBlock>
+                  </Grid>
+                  <Grid IsVisible="{Binding !AppearancePreviewArtwork.HasCoverBackground}">
+                    <loading:LoadingSkeleton Kind="Image" IsVisible="{Binding AppearancePreviewArtwork.IsBannerLoading}" />
+                    <artwork:ServerBannerImage DataContext="{Binding AppearancePreviewArtwork}"
+                                               Animate="{Binding $parent[Button].IsPointerOver}" />
+                    <TextBlock Text="{Binding AppearancePreviewInitials}" IsVisible="{Binding !AppearancePreviewArtwork.HasBanner}"
+                               FontWeight="SemiBold" Foreground="{DynamicResource RokatTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Grid>
+                </Grid>
+              </Border>
+            </Button>
+            <Border Grid.Row="1" Width="24" Height="2" CornerRadius="{DynamicResource ControlCornerRadius}"
+                    Background="{DynamicResource RokatAccentTextBrush}" HorizontalAlignment="Center" />
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Border>
+    <Border Classes="rokatPanel" Padding="0" IsVisible="{Binding ShowAppearanceAboutPreview}">
+      <Grid RowDefinitions="Auto,*" MaxHeight="320">
+        <Border Classes="serverPanelHeader">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Text="{loc:Text ServerAbout}" Classes="serverPanelTitle" VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+              <TextBlock Text="{loc:Text {Binding BannerPreview?.VersionText}}" Classes="settingsHelp"
+                         IsVisible="{Binding BannerPreview?.HasVersion, TargetNullValue=False}"
+                         VerticalAlignment="Center" MaxWidth="100" TextTrimming="CharacterEllipsis" />
+              <Button Classes="quiet iconButton" Focusable="False" IsHitTestVisible="False"
+                      IsVisible="{Binding BannerPreview?.HasInfo, TargetNullValue=False}">
+                <LucideIcon Kind="Copy" Size="16" />
+              </Button>
+            </StackPanel>
+            <ToggleButton Grid.Column="2" Classes="iconButton quiet" IsChecked="True" Focusable="False" IsHitTestVisible="False">
+              <LucideIcon Kind="X" Size="18" />
+            </ToggleButton>
+          </Grid>
+        </Border>
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+          <Panel Margin="20,0,20,20">
+            <servers:ServerDetailsView ShowHeaderActions="False" ShowBrandDots="True"
+                ArtworkPreview="{Binding #PreviewRoot.((admin:AdministrationViewModel)DataContext).AppearancePreviewArtwork}"
+                DataContext="{Binding BannerPreview}" />
+            <ContentControl IsVisible="{Binding BannerPreview?.LoadFailed, TargetNullValue=False}"
+                            Content="{Binding}" ContentTemplate="{StaticResource UnavailableDetailsPreview}"
+                            HorizontalContentAlignment="Stretch" />
+          </Panel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+    <ScrollViewer MaxWidth="400" MaxHeight="320" HorizontalScrollBarVisibility="Disabled"
+                  IsVisible="{Binding ShowAppearanceAddServerPreview}">
+      <Border Classes="serverPanelStatus">
+        <Panel>
+          <servers:ServerDetailsView ShowBrandDots="True" IsHitTestVisible="False"
+              ArtworkPreview="{Binding #PreviewRoot.((admin:AdministrationViewModel)DataContext).AppearancePreviewArtwork}"
+              DataContext="{Binding BannerPreview}" />
+          <ContentControl IsVisible="{Binding BannerPreview?.LoadFailed, TargetNullValue=False}"
+                          Content="{Binding}" ContentTemplate="{StaticResource UnavailableDetailsPreview}"
+                          HorizontalContentAlignment="Stretch" />
+        </Panel>
+      </Border>
+    </ScrollViewer>
+    <Border Classes="rokatPanel" IsVisible="{Binding ShowAppearanceDiscoveryPreview}">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{loc:Text AdminAppearancePreviewWide}" Classes="settingsHelp" />
+        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource DiscoveryPreviewRow}"
+                        HorizontalContentAlignment="Stretch" />
+        <Border Classes="settingsRule" Margin="0,0,0,6" />
+        <TextBlock Text="{loc:Text AdminAppearancePreviewCompact}" Classes="settingsHelp" />
+        <ContentControl Container.Name="discovery" Container.Sizing="Width"
+                        Content="{Binding}" ContentTemplate="{StaticResource DiscoveryPreviewRow}"
+                        HorizontalContentAlignment="Stretch" />
+      </StackPanel>
+    </Border>
+    <!-- Match the public catalog card independently of the desktop theme. -->
+    <Border Padding="24" Background="#171A23" BorderBrush="#292D3A" BorderThickness="1" CornerRadius="20"
+            IsVisible="{Binding ShowAppearanceWebsitePreview}">
+      <StackPanel Spacing="18">
+        <Border x:Name="WebsiteIconPreview" Width="50" Height="50" HorizontalAlignment="Left"
+                BorderBrush="#457B61FF" BorderThickness="1" Background="#207B61FF" CornerRadius="14" ClipToBounds="True">
+          <Grid>
+            <TextBlock Text="{Binding AppearanceWebsiteInitials}" IsVisible="{Binding !AppearanceArtwork.HasBanner}"
+                       FontSize="20" FontWeight="Medium" Foreground="#C7BCFF"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <artwork:ServerBannerImage DataContext="{Binding AppearanceArtwork}" Animate="False" />
+          </Grid>
+        </Border>
+        <TextBlock Text="{Binding BannerPreview?.Name}" Foreground="#E8ECF5" FontSize="22" FontWeight="SemiBold"
+                   LetterSpacing="-0.55" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+    </Border>
+    <TextBlock Classes="settingsHelp" Text="{loc:Text AdminAppearancePreviewIconOnly}"
+               TextWrapping="Wrap" IsVisible="{Binding IsIconOnlyPreview}" />
+    <ToggleSwitch Classes="settingsSwitch appearanceCoverSwitch"
+                  IsChecked="{Binding PreviewWithoutCover, Mode=TwoWay}">
+      <ToggleSwitch.IsVisible>
+        <MultiBinding Converter="{x:Static data:BoolConverters.And}">
+          <Binding Path="HasCoverAppearance" />
+          <Binding Path="!IsIconOnlyPreview" />
+        </MultiBinding>
+      </ToggleSwitch.IsVisible>
+      <TextBlock Text="{loc:Text AdminAppearancePreviewWithoutCover}" TextWrapping="Wrap" />
+    </ToggleSwitch>
+  </StackPanel>
+</UserControl>

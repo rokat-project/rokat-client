@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:brand="clr-namespace:Rokat.Desktop.Controls.Brand"
+             x:Class="Rokat.Desktop.Controls.Brand.BrandMark" x:DataType="brand:BrandMark"
+             Focusable="False" IsHitTestVisible="False"
+             Foreground="{DynamicResource RokatTextBrush}">
+  <!-- Geometry and positioning follow assets/brand/rokat-mark.svg. -->
+  <UserControl.Resources>
+    <LinearGradientBrush x:Key="BrandMarkGradient" StartPoint="0,196" EndPoint="287,0">
+      <GradientStop Color="#B259FF" Offset="0" />
+      <GradientStop Color="#7B61FF" Offset="0.48" />
+      <GradientStop Color="#5CC2FF" Offset="1" />
+    </LinearGradientBrush>
+  </UserControl.Resources>
+  <Viewbox Stretch="Uniform">
+    <Canvas Width="320" Height="224">
+      <Path Canvas.Left="16" Canvas.Top="14" Data="M28 0H235L287 57L203 122L263 187H187L126 121L212 52H76ZM64 76H157L0 196Z" Fill="{StaticResource BrandMarkGradient}" />
+    </Canvas>
+  </Viewbox>
+</UserControl>

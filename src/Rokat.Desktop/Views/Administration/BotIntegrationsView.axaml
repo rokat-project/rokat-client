@@ -1,0 +1,628 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:contracts="using:Rokat.Contracts.Bots"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             xmlns:data="using:Avalonia.Data.Converters"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:administration1="clr-namespace:Rokat.Desktop.Views.Administration"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             xmlns:appearance="clr-namespace:Rokat.Desktop.Infrastructure.Appearance"
+             xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Administration.BotIntegrationsView" x:DataType="administration:BotIntegrationsViewModel"
+             Container.Name="botWorkspace" Container.Sizing="Width">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="Border.botIntentNotice">
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="Grid.botPair > StackPanel.botSecond">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Grid.integrationRow &gt; StackPanel.integrationRowState">
+      <Setter Property="Grid.Column" Value="2" />
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Grid.integrationRow &gt; TextBlock.integrationRowState">
+      <Setter Property="Grid.Column" Value="2" />
+      <Setter Property="Grid.Row" Value="0" />
+    </Style>
+    <Style Selector="StackPanel.integrationRowState > TextBlock.integrationRowMeta">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <ContainerQuery Name="botWorkspace" Query="max-width:560">
+      <Style Selector="Grid.botPair > StackPanel.botFirst">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.botPair > StackPanel.botSecond">
+        <Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.integrationRow &gt; StackPanel.integrationRowState">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+      </Style>
+      <Style Selector="Grid.integrationRow &gt; TextBlock.integrationRowState">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="StackPanel.integrationRowState > TextBlock.integrationRowMeta">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+    <Border Classes="adminInsetHeader" IsVisible="{Binding ShowEditorBack}">
+      <StackPanel Classes="settingsDescription adminContentColumn">
+        <Button Classes="quiet" Command="{Binding BackToIntegrationListCommand}"
+                HorizontalAlignment="Left">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <LucideIcon Kind="ArrowLeft" Size="18" /><TextBlock Text="{loc:Text BotWorkspaceBack}" />
+          </StackPanel>
+        </Button>
+        <StackPanel Classes="settingsDescription" IsVisible="{Binding ShowBotEditor}">
+          <TextBlock x:Name="BotEditorHeading" Text="{Binding ApplicationName}" Classes="sectionTitle"
+                     TextWrapping="Wrap" Focusable="True" IsVisible="{Binding ShowBotTabs}" />
+          <TextBlock x:Name="BotInstallationHeading" Text="{loc:Text BotInstallationLink}"
+                     Classes="sectionTitle" Focusable="True" IsVisible="{Binding ShowInstallationLink}" />
+          <TextBlock Text="{Binding ApplicationOrigin}" Classes="settingsHelp" TextWrapping="Wrap"
+                     IsVisible="{Binding ShowBotTabs}" />
+        </StackPanel>
+        <StackPanel Classes="settingsDescription" IsVisible="{Binding ShowWebhookEditor}">
+          <TextBlock x:Name="WebhookEditorHeading" Text="{Binding WebhookName}" Classes="sectionTitle"
+                     TextWrapping="Wrap" Focusable="True" IsVisible="{Binding HasSelectedWebhook}" />
+          <TextBlock x:Name="NewWebhookEditorHeading" Text="{loc:Text BotWebhookNew}" Classes="sectionTitle"
+                     Focusable="True"
+                     IsVisible="{Binding !HasSelectedWebhook}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="1" Margin="24,12,24,0" Classes="settingsCard adminContentColumn" animation:UiMotion.IsShown="{Binding HasFeedback}"
+            animation:UiMotion.Effect="Fade">
+      <StackPanel Spacing="8">
+        <Border Classes="adminConfirmation" animation:UiMotion.IsShown="{Binding HasPendingEditorDiscard}"
+                animation:UiMotion.Effect="Up">
+          <StackPanel Classes="settingsField">
+            <TextBlock Text="{loc:Text UiUnsavedChanges}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <WrapPanel Classes="settingsActions">
+              <Button Classes="danger" Content="{loc:Text AdminUxDiscardContinue}"
+                      Command="{Binding ConfirmEditorDiscardCommand}"
+                      IsEnabled="{Binding CanEdit}" />
+              <Button x:Name="KeepIntegrationDraftButton" Content="{loc:Text Cancel}"
+                      Command="{Binding CancelEditorDiscardCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBusy}">
+          <Border Classes="busySpinner" Classes.spinning="{Binding IsBusy}"
+                  Classes.motionAllowed="{DynamicResource RokatMotionEnabled}" Width="18" Height="18"
+                  RenderTransformOrigin="50%,50%" VerticalAlignment="Center">
+            <Border.RenderTransform>
+              <RotateTransform />
+            </Border.RenderTransform>
+            <LucideIcon Kind="LoaderCircle" Size="18" />
+          </Border>
+          <TextBlock Text="{loc:Text UiWorking}" Classes="settingsHelp" VerticalAlignment="Center" />
+        </StackPanel>
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding Error}}" IsError="True" EventKey="{Binding Error}"
+                         DismissCommand="{Binding DismissErrorCommand}" />
+          <ui:StatusCard Text="{loc:Text {Binding Status}}" EventKey="{Binding Status}"
+                         DismissCommand="{Binding DismissStatusCommand}" />
+        </ui:StatusStack>
+      </StackPanel>
+    </Border>
+    <Border Grid.Row="2" Classes="adminInsetHeader" IsVisible="{Binding ShowBotTabs}">
+      <WrapPanel Classes="adminContentColumn adminTabs">
+        <Button Classes="adminPageTab" Classes.current="{Binding IsBotOverview}"
+                Content="{loc:Text UiOverview}" Command="{Binding OpenBotTabCommand}"
+                CommandParameter="overview" />
+        <Button Classes="adminPageTab" Classes.current="{Binding IsBotAccess}" Content="{loc:Text BotRequestedAccess}"
+                Command="{Binding OpenBotTabCommand}" CommandParameter="access" />
+        <Button Classes="adminPageTab" Classes.current="{Binding IsBotCommands}" Content="{loc:Text BotCommands}"
+                Command="{Binding OpenBotTabCommand}" CommandParameter="commands" />
+      </WrapPanel>
+    </Border>
+    <ScrollViewer x:Name="WorkspaceScroll" Grid.Row="3" Classes="settingsContent"
+                  HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Classes="settingsPage">
+        <administration1:AdministrationIntegrationSettingsView
+            DataContext="{Binding $parent[administration1:AdministrationView].DataContext}" />
+        <StackPanel Classes="settingsField" IsVisible="{Binding ShowBotList}">
+          <Grid Classes="botPair adminWorkspaceHeader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <StackPanel Classes="botFirst" VerticalAlignment="Center">
+              <TextBlock x:Name="BotsListHeading" Text="{loc:Text AdminBotsInstalled}" Classes="sectionTitle" TextWrapping="Wrap" Focusable="True"
+                         ToolTip.Tip="{loc:Text BotWorkspaceBotsHelp}" />
+            </StackPanel>
+            <StackPanel Classes="botSecond">
+              <WrapPanel ItemSpacing="10" LineSpacing="6">
+                <Button Classes="quiet" Content="{loc:Text UiKeepEditing}" Command="{Binding ResumeBotCommand}"
+                        IsVisible="{Binding CanResumeBot}" />
+                <Button Command="{Binding AddNewCommand}" IsEnabled="{Binding CanEdit}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="Plus" Size="16" /><TextBlock Text="{loc:Text UiAddBot}" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </Grid>
+          <Border Classes="adminWorkspaceEmpty" IsVisible="{Binding ShowNoIntegrations}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <Border Classes="adminWorkspaceIcon">
+                <LucideIcon Kind="Bot" Size="18" />
+              </Border>
+              <StackPanel Grid.Column="1" Classes="settingsDescription">
+                <TextBlock Text="{loc:Text BotNoIntegrations}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text BotWorkspaceEmptyBots}" Classes="settingsHelp" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Button Classes="quiet" Content="{loc:Text UiRetry}" Command="{Binding InitializeCommand}"
+                  IsVisible="{Binding ShowInitialIntegrationLoadError}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Left" />
+          <TextBlock Text="{loc:Text BotListMayBeStale}" Classes="settingsHelp"
+                     IsVisible="{Binding IsIntegrationListStale}" Margin="0,8,0,0" />
+          <Border Classes="settingsCard" IsVisible="{Binding HasIntegrations}">
+            <ItemsControl Classes="adminTable" x:Name="BotListItems" ItemsSource="{Binding Integrations}" IsEnabled="{Binding CanEdit}"
+                          loading:LoadingState.IsLoading="{Binding IsBusy}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local1:BotIntegrationItem">
+                  <Border Classes="adminTableRow">
+                    <Button Classes="adminWorkspaceRow adminTableButton"
+                            Command="{Binding $parent[administration1:BotIntegrationsView].((administration:BotIntegrationsViewModel)DataContext).OpenIntegrationCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid Classes="integrationRow" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto"
+                            ColumnSpacing="12" RowSpacing="4">
+                        <LucideIcon Kind="Bot" Size="16" VerticalAlignment="Center"
+                                    Foreground="{DynamicResource RokatMutedBrush}" />
+                        <StackPanel Grid.Column="1" Classes="settingsDescription" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding DisplayName}" Classes="settingsTitle" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="settingsHelp" Text="{Binding Source.Manifest.Description}" MaxLines="1"
+                                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Origin}" />
+                        </StackPanel>
+                        <StackPanel Classes="settingsDescription integrationRowState">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <LucideIcon Kind="{Binding Converter={x:Static converters:AdministrationIconConverters.BotStatusToIcon}}"
+                                        Size="16" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Text {Binding Status}}" Classes="settingsHelp" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <TextBlock Text="{loc:Text BotRequiresApproval}" IsVisible="{Binding NeedsApproval}"
+                                     Classes="settingsHelp" Foreground="{DynamicResource RokatAccentTextBrush}"
+                                     TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Namespace}" Classes="adminWorkspaceMeta integrationRowMeta" />
+                        </StackPanel>
+                        <LucideIcon Grid.Column="3" Kind="ChevronRight" Size="16" VerticalAlignment="Center"
+                                    Foreground="{DynamicResource RokatMutedBrush}" />
+                      </Grid>
+                    </Button>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+        <StackPanel Classes="settingsField" IsVisible="{Binding ShowWebhookList}">
+          <Border Classes="adminConfirmation">
+            <Border.IsVisible>
+              <MultiBinding Converter="{x:Static data:BoolConverters.And}">
+                <Binding Path="ShowWebhookHttpsNotice" />
+                <Binding Path="!$parent[administration1:AdministrationView].((administration:AdministrationViewModel)DataContext).HasRuntimeSettings"
+                         FallbackValue="True" />
+              </MultiBinding>
+            </Border.IsVisible>
+            <TextBlock Text="{loc:Text {Binding WebhookHttpsNoticeText}}" TextWrapping="Wrap" />
+          </Border>
+          <Grid Classes="botPair adminWorkspaceHeader" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <StackPanel Classes="botFirst" VerticalAlignment="Center">
+              <TextBlock x:Name="WebhooksListHeading" Text="{loc:Text AdminChannelWebhooks}" Classes="sectionTitle" TextWrapping="Wrap" Focusable="True"
+                         ToolTip.Tip="{loc:Text BotWorkspaceWebhooksHelp}" />
+            </StackPanel>
+            <StackPanel Classes="botSecond">
+              <WrapPanel ItemSpacing="10" LineSpacing="6">
+                <Button Classes="quiet" Content="{loc:Text UiKeepEditing}" Command="{Binding ResumeWebhookCommand}"
+                        IsVisible="{Binding CanResumeWebhook}" />
+                <Button Command="{Binding NewWebhookCommand}" IsEnabled="{Binding CanEdit}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="Plus" Size="16" /><TextBlock Text="{loc:Text BotWebhookNew}" />
+                  </StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </Grid>
+          <Border Classes="adminWorkspaceEmpty" IsVisible="{Binding ShowNoWebhooks}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <Border Classes="adminWorkspaceIcon">
+                <LucideIcon Kind="Webhook" Size="18" />
+              </Border>
+              <StackPanel Grid.Column="1" Classes="settingsDescription">
+                <TextBlock Text="{loc:Text BotWebhookNoItems}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text BotWorkspaceEmptyWebhooks}" Classes="settingsHelp" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Button Classes="quiet" Content="{loc:Text UiRefresh}" Command="{Binding LoadWebhooksCommand}"
+                  IsEnabled="{Binding CanEdit}" IsVisible="{Binding HasError}" HorizontalAlignment="Left" />
+          <Border Classes="settingsCard" IsVisible="{Binding HasWebhooks}">
+            <ItemsControl Classes="adminTable" x:Name="WebhookListItems" ItemsSource="{Binding Webhooks}" IsEnabled="{Binding CanEdit}"
+                          loading:LoadingState.IsLoading="{Binding IsBusy}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local1:IncomingWebhookItem">
+                  <Border Classes="adminTableRow">
+                    <Button Classes="adminWorkspaceRow adminTableButton"
+                            Command="{Binding $parent[administration1:BotIntegrationsView].((administration:BotIntegrationsViewModel)DataContext).OpenWebhookCommand}"
+                            CommandParameter="{Binding}">
+                      <Grid Classes="integrationRow" ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto"
+                            ColumnSpacing="12" RowSpacing="4">
+                        <LucideIcon Kind="Webhook" Size="16" VerticalAlignment="Center"
+                                    Foreground="{DynamicResource RokatMutedBrush}" />
+                        <StackPanel Grid.Column="1" Classes="settingsDescription" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Name}" Classes="settingsTitle" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="settingsHelp" Text="{Binding ChannelName, StringFormat='# {0}'}"
+                                     TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Classes="settingsHelp integrationRowState"
+                                   Text="{loc:Text {Binding State}}" VerticalAlignment="Center" />
+                        <LucideIcon Grid.Column="3" Kind="ChevronRight" Size="16" VerticalAlignment="Center"
+                                    Foreground="{DynamicResource RokatMutedBrush}" />
+                      </Grid>
+                    </Button>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+        </StackPanel>
+        <StackPanel Classes="settingsSection" IsVisible="{Binding ShowBotEditor}">
+          <Border Classes="settingsCard" IsVisible="{Binding ShowInstallationLink}">
+            <StackPanel Classes="settingsField">
+              <TextBox x:Name="InstallationUrlInput" Text="{Binding InstallationUrl}" IsEnabled="{Binding CanEdit}"
+                       MaxLength="4096"
+                       PlaceholderText="https://bot.example.org/rokat/manifest.json" />
+              <TextBlock Text="{loc:Text BotInstallationLinkHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text BotErrorBotConfigurationUrlInvalid}" Classes="errorMessage"
+                         IsVisible="{Binding HasInstallationUrlError}" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text {Binding InstallationLoadError}}" Classes="errorMessage"
+                         IsVisible="{Binding HasInstallationLoadError}" TextWrapping="Wrap" />
+              <Button Classes="accent" Command="{Binding LoadConfigurationCommand}"
+                      IsEnabled="{Binding CanLoad}" IsVisible="{Binding !HasInstallationLoadError}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <LucideIcon Kind="Download" Size="18" /><TextBlock Text="{loc:Text BotLoadConfiguration}" />
+                </StackPanel>
+              </Button>
+              <Button Content="{loc:Text UiRetry}" Command="{Binding LoadConfigurationCommand}"
+                      IsVisible="{Binding HasInstallationLoadError}" IsEnabled="{Binding CanLoad}"
+                      HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+          <Border Classes="botIntentNotice" IsVisible="{Binding HasIntent}">
+            <StackPanel Classes="settingsField">
+              <TextBlock Text="{loc:Text {Binding IntentState}}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text BotIntentDeadline}" Classes="settingsHelp" />
+              <TextBlock Text="{Binding IntentDeadline}" Classes="settingsHelp" />
+              <Button Content="{loc:Text Cancel}" Command="{Binding CancelInstallationCommand}"
+                      IsEnabled="{Binding CanCancelIntent}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </Border>
+          <Border Classes="settingsCard" IsVisible="{Binding ShowBotOverview}">
+            <StackPanel Classes="settingsRows">
+              <TextBlock Text="{loc:Text BotOriginHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+              <Grid Classes="botPair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16"
+                    RowSpacing="12">
+                <StackPanel Classes="settingsDescription botFirst">
+                  <TextBlock Text="{Binding Developer}" Classes="settingsHelp" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Classes="settingsDescription botSecond">
+                  <TextBlock Text="{loc:Text BotConfigurationVersion}" Classes="settingsHelp" />
+                  <TextBlock Text="{Binding ConfigurationVersion}" />
+                </StackPanel>
+              </Grid>
+              <Border Classes="settingsDisclosure" animation:UiMotion.IsShown="{Binding HasProposal}"
+                      animation:UiMotion.Effect="Fade">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text BotConfigurationChanges}" FontWeight="SemiBold" />
+                  <TextBlock Text="{Binding ProposalSummary}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Border>
+              <Grid Classes="botPair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16"
+                    RowSpacing="12">
+                <StackPanel Classes="settingsField botFirst">
+                  <TextBlock Text="{loc:Text BotLocalName}" Classes="settingsTitle" />
+                  <TextBox x:Name="BotDisplayNameInput" Text="{Binding DisplayName}" MaxLength="128"
+                           IsEnabled="{Binding CanEdit}" />
+                </StackPanel>
+                <StackPanel Classes="settingsField botSecond">
+                  <TextBlock Text="{loc:Text BotCommandNamespace}" Classes="settingsTitle" />
+                  <TextBox Text="{Binding CommandNamespace}" MaxLength="32" IsEnabled="{Binding CanEdit}" />
+                  <TextBlock Text="{loc:Text BotNamespaceInvalid}" Classes="errorMessage"
+                             IsVisible="{Binding HasNamespaceError}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+              <TextBlock Text="{loc:Text BotNamespaceHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Classes="settingsCard" IsVisible="{Binding ShowProfileSave}">
+            <StackPanel Classes="settingsField">
+              <StackPanel Classes="settingsDescription">
+                <TextBlock Text="{loc:Text BotAccessManagement}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text {Binding IntegrationState}}" Classes="settingsHelp" />
+              </StackPanel>
+              <Grid Classes="botPair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16"
+                    RowSpacing="12">
+                <StackPanel Classes="settingsDescription botFirst">
+                  <TextBlock Text="{loc:Text BotInstalledAt}" Classes="settingsHelp" />
+                  <TextBlock Text="{Binding InstalledAt}" TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:Text BotInstalledBy}" Classes="settingsHelp" />
+                  <TextBlock Text="{Binding InstalledBy}" TextWrapping="Wrap" />
+                </StackPanel>
+                <StackPanel Classes="settingsDescription botSecond">
+                  <TextBlock Text="{loc:Text UiLastActivity}" Classes="settingsHelp" />
+                  <TextBlock Text="{Binding LastActivity}" TextWrapping="Wrap" />
+                </StackPanel>
+              </Grid>
+              <WrapPanel Classes="settingsActions" IsEnabled="{Binding CanEdit}">
+                <Button Classes="iconButton quiet" Command="{Binding RefreshConfigurationCommand}"
+                        ToolTip.Tip="{loc:Text UiCheckForUpdates}">
+                  <LucideIcon Kind="RefreshCw" Size="18" />
+                </Button>
+                <Button Command="{Binding EnableCommand}" IsVisible="{Binding IsDisabled}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="Play" Size="18" /><TextBlock Text="{loc:Text BotEnable}" />
+                  </StackPanel>
+                </Button>
+                <Button Command="{Binding DisableCommand}" IsVisible="{Binding !IsDisabled}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="Pause" Size="18" /><TextBlock Text="{loc:Text BotDisable}" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="iconButton quiet" Command="{Binding DeleteCommand}"
+                        ToolTip.Tip="{loc:Text BotDelete}">
+                  <LucideIcon Kind="Trash" Size="18" />
+                </Button>
+              </WrapPanel>
+              <settings:SettingsReveal IsExpanded="{Binding PendingDelete}">
+                <Border Classes="adminConfirmation">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{loc:Text BotDeleteHelp}" TextWrapping="Wrap" />
+                    <WrapPanel Classes="settingsActions">
+                      <Button Classes="danger" Content="{loc:Text BotDelete}" Command="{Binding ConfirmDeleteCommand}"
+                              IsEnabled="{Binding CanEdit}" />
+                      <Button Content="{loc:Text Cancel}" Command="{Binding CancelDeleteCommand}"
+                              IsEnabled="{Binding CanEdit}" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+              </settings:SettingsReveal>
+            </StackPanel>
+          </Border>
+          <StackPanel Classes="settingsField" IsVisible="{Binding ShowBotAccess}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <LucideIcon Kind="Shield" Classes="settingsIcon" />
+              <TextBlock x:Name="BotAccessHeading" Grid.Column="1" Text="{loc:Text BotRequestedAccess}"
+                         Classes="sectionTitle" Focusable="True" />
+            </Grid>
+            <Border Classes="settingsCard">
+              <StackPanel Classes="settingsField">
+                <TextBlock Text="{loc:Text BotPermissionsHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+                <Border Classes="settingsDisclosure" IsVisible="{Binding HasProposal}">
+                  <StackPanel Classes="settingsField">
+                    <TextBlock Text="{loc:Text BotConfigurationChanges}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding ProposalSummary}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+                <ItemsControl ItemsSource="{Binding Permissions}" IsEnabled="{Binding CanEdit}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local1:BotPermissionChoice">
+                      <StackPanel Margin="0,0,0,8" Spacing="4">
+                        <CheckBox IsChecked="{Binding Selected}" IsEnabled="{Binding CanChange}">
+                          <TextBlock Text="{loc:Text {Binding Title}}" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <TextBlock Text="{loc:Text BotPermissionRequired}" IsVisible="{Binding Required}"
+                                   Classes="settingsHelp" Margin="30,0,0,0" />
+                        <TextBlock Text="{loc:Text {Binding Description}}" Classes="settingsHelp" TextWrapping="Wrap"
+                                   Margin="30,0,0,0" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="{loc:Text BotAllowedChannels}" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Text BotChannelHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Channels}" IsEnabled="{Binding CanEdit}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local1:BotChannelChoice">
+                      <CheckBox IsChecked="{Binding Selected}">
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                      </CheckBox>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <settings:SettingsReveal IsExpanded="{Binding HasManageableRoles}">
+                  <StackPanel Classes="settingsField" IsEnabled="{Binding CanEdit}">
+                    <TextBlock Text="{loc:Text BotManageableRoles}" Classes="settingsTitle" />
+                    <ItemsControl ItemsSource="{Binding ManageableRoles}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="local1:BotRoleChoice">
+                          <CheckBox IsChecked="{Binding Selected}">
+                            <TextBlock Text="{Binding Name}" appearance:RoleNicknameColor.Value="{Binding Color}"
+                                       TextWrapping="Wrap" />
+                          </CheckBox>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </settings:SettingsReveal>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Classes="settingsSection" IsVisible="{Binding ShowBotCommands}">
+            <TextBlock x:Name="BotCommandsHeading" Text="{loc:Text BotCommands}" FontWeight="SemiBold" Focusable="True" />
+            <TextBlock Text="{loc:Text BotNoDeclaredCommands}" Classes="settingsHelp"
+                       IsVisible="{Binding !HasCommands}" />
+            <ItemsControl ItemsSource="{Binding Commands}" loading:LoadingState.IsLoading="{Binding IsBusy}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="contracts:BotCommandDefinitionDto">
+                  <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,8" ColumnSpacing="8">
+                    <LucideIcon Kind="Terminal" Size="16" Foreground="{DynamicResource RokatMutedBrush}" />
+                    <StackPanel Grid.Column="1" Spacing="4">
+                      <TextBlock Text="{Binding Key}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Description}" Classes="settingsHelp" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Classes="settingsSection" IsVisible="{Binding ShowWebhookEditor}">
+          <TextBlock Text="{loc:Text BotWorkspaceWebhooksHelp}" Classes="settingsHelp" />
+          <Border Classes="adminConfirmation" IsVisible="{Binding ShowWebhookHttpsNotice}">
+            <TextBlock Text="{loc:Text {Binding WebhookHttpsNoticeText}}" TextWrapping="Wrap" />
+          </Border>
+          <Border Classes="settingsCard">
+            <StackPanel Classes="settingsRows">
+              <Grid ColumnDefinitions="64,*" ColumnSpacing="12" IsVisible="{Binding HasSelectedWebhook}">
+                <Border Width="64" Height="64" CornerRadius="32" ClipToBounds="True"
+                        Background="{DynamicResource RokatSurfaceBrush}">
+                  <profile:ProfileMediaView Content="{Binding WebhookAvatar.Content}" Crop="{Binding WebhookAvatar.Crop}" />
+                </Border>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" Classes="settingsActions">
+                  <Button Classes="iconButton quiet" Command="{Binding ChooseWebhookAvatarCommand}"
+                          IsEnabled="{Binding CanEdit}"
+                          ToolTip.Tip="{loc:Text ChooseAvatar}">
+                    <LucideIcon Kind="Image" Size="18" />
+                  </Button>
+                  <Button Classes="iconButton quiet" Command="{Binding RemoveWebhookAvatarCommand}"
+                          IsEnabled="{Binding CanRemoveWebhookAvatar}"
+                          ToolTip.Tip="{loc:Text RemoveAvatar}">
+                    <LucideIcon Kind="Trash" Size="18" />
+                  </Button>
+                </WrapPanel>
+              </Grid>
+              <Grid Classes="botPair" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16"
+                    RowSpacing="12">
+                <StackPanel Classes="settingsField botFirst">
+                  <TextBlock Text="{loc:Text BotWebhookName}" Classes="settingsTitle" />
+                  <TextBox x:Name="WebhookNameInput" Text="{Binding WebhookName}" MaxLength="128"
+                           IsEnabled="{Binding CanEdit}" />
+                </StackPanel>
+                <StackPanel Classes="settingsField botSecond">
+                  <TextBlock Text="{loc:Text BotWebhookChannel}" Classes="settingsTitle" />
+                  <ComboBox ItemsSource="{Binding WebhookChannels}" SelectedItem="{Binding WebhookChannel}"
+                            HorizontalAlignment="Stretch" IsEnabled="{Binding CanChooseWebhookChannel}">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="local1:BotChannelChoice">
+                        <TextBlock Text="{Binding Name}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+              </Grid>
+              <StackPanel Classes="settingsRows" IsEnabled="{Binding CanEdit}">
+                <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding WebhookEnabled}" IsVisible="{Binding HasSelectedWebhook}">
+                  <TextBlock Classes="settingsTitle" Text="{loc:Text UiEnabled}" TextWrapping="Wrap" />
+                </ToggleSwitch>
+                <Border Classes="settingsRule" IsVisible="{Binding HasSelectedWebhook}" />
+                <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding WebhookAllowFiles}">
+                  <TextBlock Classes="settingsTitle" Text="{loc:Text BotWebhookAllowFiles}" TextWrapping="Wrap" />
+                </ToggleSwitch>
+                <Border Classes="settingsRule" />
+                <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding WebhookAllowRichContent}">
+                  <TextBlock Classes="settingsTitle" Text="{loc:Text BotWebhookAllowRich}" TextWrapping="Wrap" />
+                </ToggleSwitch>
+                <Border Classes="settingsRule" />
+                <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding WebhookAllowMentions}">
+                  <TextBlock Classes="settingsTitle" Text="{loc:Text BotWebhookAllowMentions}" TextWrapping="Wrap" />
+                </ToggleSwitch>
+              </StackPanel>
+              <WrapPanel Classes="settingsActions" IsVisible="{Binding HasSelectedWebhook}">
+                <Button Classes="iconButton quiet" Command="{Binding RequestRotateWebhookCommand}"
+                        IsVisible="{Binding HasSelectedWebhook}" IsEnabled="{Binding CanEdit}"
+                        ToolTip.Tip="{loc:Text BotWebhookRotate}">
+                  <LucideIcon Kind="KeyRound" Size="18" />
+                </Button>
+                <Button Classes="iconButton quiet" Command="{Binding RequestDeleteWebhookCommand}"
+                        IsVisible="{Binding HasSelectedWebhook}" IsEnabled="{Binding CanEdit}"
+                        ToolTip.Tip="{loc:Text BotWebhookDelete}">
+                  <LucideIcon Kind="Trash" Size="18" />
+                </Button>
+              </WrapPanel>
+              <settings:SettingsReveal IsExpanded="{Binding WebhookRotatePending}">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text BotWebhookRotateHelp}" TextWrapping="Wrap" />
+                  <WrapPanel Classes="settingsActions">
+                    <Button Classes="danger" Content="{loc:Text BotWebhookRotate}"
+                            Command="{Binding RotateWebhookCommand}" IsEnabled="{Binding CanEdit}" />
+                    <Button Content="{loc:Text Cancel}" Command="{Binding CancelRotateWebhookCommand}"
+                            IsEnabled="{Binding CanEdit}" />
+                  </WrapPanel>
+                </StackPanel>
+              </settings:SettingsReveal>
+              <settings:SettingsReveal IsExpanded="{Binding WebhookDeletePending}">
+                <StackPanel Spacing="8">
+                  <TextBlock Text="{loc:Text BotWebhookDeleteHelp}" TextWrapping="Wrap" />
+                  <WrapPanel Classes="settingsActions">
+                    <Button Classes="danger" Content="{loc:Text BotWebhookDelete}"
+                            Command="{Binding DeleteWebhookCommand}"
+                            IsEnabled="{Binding CanEdit}" />
+                    <Button Content="{loc:Text Cancel}" Command="{Binding CancelDeleteWebhookCommand}"
+                            IsEnabled="{Binding CanEdit}" />
+                  </WrapPanel>
+                </StackPanel>
+              </settings:SettingsReveal>
+              <Border x:Name="WebhookEndpointPanel" Classes="settingsDisclosure"
+                      animation:UiMotion.IsShown="{Binding HasWebhookEndpoint}" Focusable="True"
+                      animation:UiMotion.Effect="Fade">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text BotWebhookEndpointOnce}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                  <TextBlock Text="{loc:Text BotWebhookEndpoint}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding WebhookIssuedEndpoint, Mode=OneWay}" IsReadOnly="True" />
+                    <Button Grid.Column="1" Classes="iconButton quiet" Command="{Binding CopyWebhookEndpointCommand}"
+                            ToolTip.Tip="{loc:Text BotWebhookCopyEndpoint}">
+                      <LucideIcon Kind="Copy" Size="18" />
+                    </Button>
+                  </Grid>
+                  <TextBlock Text="{loc:Text BotWebhookHeaderHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+                  <WrapPanel Classes="settingsActions">
+                    <Button Content="{loc:Text UiClose}" Command="{Binding HideWebhookEndpointCommand}" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="4" Classes="adminSectionActions" IsVisible="{Binding ShowWorkspaceFooter}">
+      <StackPanel Classes="adminContentColumn" Spacing="8">
+        <TextBlock Text="{loc:Text UiUnsavedChanges}" Classes="settingsHelp"
+                   IsVisible="{Binding HasActiveEditorChanges}" />
+        <WrapPanel Classes="settingsActions">
+          <Button Classes="accent" Content="{loc:Text BotSaveLocalProfile}" Command="{Binding SaveProfileCommand}"
+                  IsVisible="{Binding ShowProfileSave}" IsEnabled="{Binding CanSaveProfile}" />
+          <Button Classes="accent" Content="{loc:Text BotSaveAccess}" Command="{Binding SaveAccessCommand}"
+                  IsVisible="{Binding ShowAccessSave}" IsEnabled="{Binding CanSaveAccess}" />
+          <Button Classes="quiet" Content="{loc:Text UiDiscardChanges}" Command="{Binding ResetBotTabCommand}"
+                  IsVisible="{Binding ShowBotReset}" IsEnabled="{Binding CanEdit}" />
+          <Button Classes="accent" Content="{loc:Text BotWorkspaceReviewAccess}" Command="{Binding OpenBotTabCommand}"
+                  CommandParameter="access" IsVisible="{Binding ShowConsentNext}" />
+          <Button Classes="accent" Content="{loc:Text UiAddBot}" Command="{Binding ApproveCommand}"
+                  IsVisible="{Binding ShowConsentApprove}" IsEnabled="{Binding CanApprove}" />
+          <Button Classes="accent" Content="{loc:Text UiSave}" Command="{Binding SaveWebhookCommand}"
+                  IsVisible="{Binding ShowWebhookEditor}" IsEnabled="{Binding CanSaveWebhook}" />
+          <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelWebhookEditCommand}"
+                  IsVisible="{Binding ShowWebhookEditor}" IsEnabled="{Binding CanEdit}" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

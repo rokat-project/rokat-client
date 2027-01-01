@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:shell="using:Rokat.Desktop.ViewModels.Shell"
+        xmlns:ui="using:Rokat.Desktop.Controls"
+        x:Class="Rokat.Desktop.Views.Shell.ClientDiagnosticExportWindow" x:DataType="shell:ClientDiagnosticExportViewModel"
+        Title="{loc:Text DiagnosticExportTitle}" Width="560" SizeToContent="Height"
+        MinWidth="420" MinHeight="220" CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
+        Classes="rokatChrome" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource RokatWindowBrush}">
+  <Grid RowDefinitions="*,Auto" Margin="20,12" RowSpacing="12">
+    <ScrollViewer Classes="formScroll"
+                  Focusable="True">
+      <StackPanel Classes="settingsField">
+        <TextBlock Text="{loc:Text DiagnosticExportTitle}" Classes="sectionTitle" />
+        <Border Classes="settingsCard">
+          <StackPanel Classes="settingsField">
+            <TextBlock Text="{loc:Text DiagnosticExportDescription}" Classes="settingsHelp" />
+            <TextBlock Text="{loc:Text DiagnosticExportIncludes}" Classes="settingsHelp" />
+            <CheckBox Content="{loc:Text DiagnosticExportServerAddress}" IsVisible="{Binding CanIncludeServerAddress}"
+                      IsChecked="{Binding IncludeServerAddress, Mode=TwoWay}" IsEnabled="{Binding !IsExporting}" />
+          </StackPanel>
+        </Border>
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding Status}}" IsError="{Binding StatusIsError}"
+                         IsPending="{Binding IsExporting}" EventKey="{Binding Status}"
+                         DismissCommand="{Binding DismissStatusCommand}" />
+        </ui:StatusStack>
+      </StackPanel>
+    </ScrollViewer>
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" HorizontalAlignment="Right" ColumnSpacing="8">
+      <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelCommand}"
+              VerticalAlignment="Center" />
+      <Button Grid.Column="1" Classes="accent" IsDefault="True" Command="{Binding ExportCommand}">
+        <TextBlock Text="{loc:Text DiagnosticExportButton}" TextWrapping="Wrap" TextAlignment="Center" />
+      </Button>
+    </Grid>
+    <ui:NotificationHost />
+  </Grid>
+</Window>

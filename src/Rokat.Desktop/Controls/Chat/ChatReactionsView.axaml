@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:controls="using:Rokat.Desktop.Controls.Chat"
+             xmlns:models="using:Rokat.Desktop.Models.Chat"
+             x:Class="Rokat.Desktop.Controls.Chat.ChatReactionsView"
+             x:DataType="controls:ChatReactionsView">
+  <UserControl.Styles>
+    <Style Selector="Button.reactionPill.mine">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <ItemsControl ItemsSource="{Binding $parent[controls:ChatReactionsView].Reactions}">
+    <ItemsControl.ItemsPanel>
+      <ItemsPanelTemplate>
+        <WrapPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="models:ChatReactionItem">
+        <Button Classes="reactionAction reactionPill" Classes.mine="{Binding IsMine}"
+                Command="{Binding ToggleCommand}" ToolTip.Tip="{loc:Text {Binding DisplayText}}"
+                Margin="0,0,5,3">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <controls:ChatEmojiView Emoji="{Binding Emoji}" MinWidth="24" Height="24"
+                                    Catalog="{Binding $parent[controls:ChatReactionsView].Catalog}" />
+            <TextBlock Text="{loc:Text {Binding Count}}"
+                       FontSize="{DynamicResource RokatChatSmallFontSize}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

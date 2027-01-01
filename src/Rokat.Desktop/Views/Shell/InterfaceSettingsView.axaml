@@ -1,0 +1,179 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:themes="clr-namespace:Rokat.Desktop.Themes"
+             xmlns:appearance="clr-namespace:Rokat.Desktop.Controls.Appearance"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Views.Shell"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Shell.InterfaceSettingsView" x:DataType="shell:InterfaceSettingsViewModel"
+             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+  <UserControl.Resources>
+    <DataTemplate x:Key="ThemePreviewTemplate" x:DataType="themes:DesktopThemeOption">
+      <StackPanel Spacing="8" ToolTip.Tip="{loc:Text {Binding Description}}">
+        <Border Height="70" CornerRadius="{DynamicResource ControlCornerRadius}" Background="{Binding PreviewWindow}"
+                ClipToBounds="True" IsHitTestVisible="False">
+          <appearance:DesktopThemePreview Palette="{Binding}" CornerRadius="{DynamicResource ControlCornerRadius}" />
+        </Border>
+        <StackPanel Spacing="4" Margin="2,0,24,0">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid RowDefinitions="Auto,*">
+    <DockPanel Classes="settingsSubtabRow">
+      <ListBox x:Name="InterfaceSections" Classes="settingsSubtabs" SelectedIndex="0">
+        <ListBoxItem x:Name="ThemesSection" Content="{loc:Text SettingsThemes}" />
+        <ListBoxItem x:Name="ReadingSection" Content="{loc:Text SettingsSizeAndMotion}" />
+      </ListBox>
+    </DockPanel>
+    <ScrollViewer Grid.Row="1" Classes="settingsContent settingsBelowSubtabs" x:Name="PageScroll" HorizontalScrollBarVisibility="Disabled"
+                  Container.Name="settingsBody" Container.Sizing="Width">
+      <StackPanel Spacing="{DynamicResource RokatSettingsSectionSpacing}">
+        <Grid IsVisible="{Binding #ThemesSection.IsSelected}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="{StaticResource RokatSettingsGroupMaxWidth}" />
+          </Grid.ColumnDefinitions>
+          <Grid ColumnDefinitions="2*,*" ColumnSpacing="12">
+              <ListBox x:Name="ThemeFilters" Classes="settingsChoices" ItemContainerTheme="{StaticResource SettingsTextChoiceItem}"
+                       SelectedIndex="{Binding ThemeFilterIndex, Mode=TwoWay}">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel ItemSpacing="{DynamicResource RokatUiSpacing}" LineSpacing="4" /></ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBoxItem Content="{loc:Text UiAll}" />
+                <ListBoxItem Content="{loc:Text SettingsDarkThemes}" />
+                <ListBoxItem Content="{loc:Text SettingsLightThemes}" />
+              </ListBox>
+              <TextBlock x:Name="SelectedThemeStatus" Grid.Column="1" Classes="settingsHelp" VerticalAlignment="Center"
+                         TextAlignment="Right" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                         Text="{loc:Text {Binding SelectedThemeStatus}}" ToolTip.Tip="{loc:Text {Binding SelectedThemeStatus}}" />
+          </Grid>
+        </Grid>
+        <Grid IsVisible="{Binding #ThemesSection.IsSelected}">
+          <StackPanel Classes="settingsPage">
+            <Border Classes="settingsCard">
+              <ListBox Classes="themePicker" ItemsSource="{Binding VisibleThemes}" SelectionChanged="OnThemeSelectionChanged"
+                       SelectedItem="{Binding SelectedVisibleTheme, Mode=TwoWay}" ItemTemplate="{StaticResource ThemePreviewTemplate}" />
+            </Border>
+          </StackPanel>
+        </Grid>
+        <Grid IsVisible="{Binding #ReadingSection.IsSelected}">
+        <StackPanel Classes="settingsPage settingsBlocks">
+          <StackPanel Classes="settingsField">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Classes="sectionTitle" Text="{loc:Text SettingsLayoutGroup}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="quiet" Command="{Binding ResetReadabilityCommand}"
+                      Foreground="{DynamicResource RokatMutedBrush}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <LucideIcon Kind="RotateCcw" Size="16" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Text ResetReadabilityLabel}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Border Classes="settingsCard">
+              <StackPanel Classes="settingsRows">
+                <Border Classes="settingsDisclosure" Classes.expanded="{Binding !AutomaticUiScalingEnabled}">
+                  <StackPanel Classes="settingsSection">
+                    <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding AutomaticUiScalingEnabled, Mode=TwoWay}">
+                      <StackPanel Classes="settingsDescription settingsCopy">
+                        <TextBlock Text="{loc:Text AutomaticUiScaling}" Classes="settingsTitle" />
+                        <TextBlock Text="{loc:Text AutomaticUiScalingHint}" Classes="settingsHelp" />
+                      </StackPanel>
+                    </ToggleSwitch>
+                    <settings:SettingsReveal IsExpanded="{Binding !AutomaticUiScalingEnabled}">
+                      <StackPanel Classes="settingsSection">
+                        <StackPanel Classes="settingsField settingsSliderField">
+                          <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+                            <LucideIcon Kind="Type" Classes="settingsIcon" />
+                            <TextBlock Grid.Column="1" Text="{loc:Text UiTextScale}" Classes="settingsTitle" />
+                            <TextBlock Grid.Column="2" Text="{loc:Text {Binding UiTextScaleText}}" Classes="settingsValue" />
+                          </Grid>
+                          <Slider Classes="settingsSlider" Minimum="80" Maximum="140" TickFrequency="10"
+                                  IsSnapToTickEnabled="True"
+                                  Value="{Binding UiTextScalePercent, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Classes="settingsField settingsSliderField">
+                          <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+                            <LucideIcon Kind="MessageSquare" Classes="settingsIcon" />
+                            <TextBlock Grid.Column="1" Text="{loc:Text ChatTextScale}" Classes="settingsTitle" />
+                            <TextBlock Grid.Column="2" Text="{loc:Text {Binding ChatTextScaleText}}"
+                                       Classes="settingsValue" />
+                          </Grid>
+                          <Slider Classes="settingsSlider" Minimum="80" Maximum="160" TickFrequency="10"
+                                  IsSnapToTickEnabled="True"
+                                  Value="{Binding ChatTextScalePercent, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Classes="settingsField settingsSliderField">
+                          <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+                            <LucideIcon Kind="Scaling" Classes="settingsIcon" />
+                            <TextBlock Grid.Column="1" Text="{loc:Text IconScale}" Classes="settingsTitle" />
+                            <TextBlock Grid.Column="2" Text="{loc:Text {Binding IconScaleText}}" Classes="settingsValue" />
+                          </Grid>
+                          <Slider Classes="settingsSlider" Minimum="80" Maximum="140" TickFrequency="10"
+                                  IsSnapToTickEnabled="True"
+                                  Value="{Binding IconScalePercent, Mode=TwoWay}" />
+                        </StackPanel>
+                        <StackPanel Classes="settingsField settingsSliderField">
+                          <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+                            <LucideIcon Kind="SlidersHorizontal" Classes="settingsIcon" />
+                            <TextBlock Grid.Column="1" Text="{loc:Text SpacingScale}" Classes="settingsTitle" />
+                            <TextBlock Grid.Column="2" Text="{loc:Text {Binding SpacingScaleText}}" Classes="settingsValue" />
+                          </Grid>
+                          <Slider Classes="settingsSlider" Minimum="80" Maximum="130" TickFrequency="10"
+                                  IsSnapToTickEnabled="True"
+                                  Value="{Binding SpacingScalePercent, Mode=TwoWay}" />
+                        </StackPanel>
+                      </StackPanel>
+                    </settings:SettingsReveal>
+                  </StackPanel>
+                </Border>
+                <Border Classes="settingsRule" />
+                <StackPanel Classes="settingsField settingsSliderField">
+                  <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Text InterfaceCornerRadius}" Classes="settingsTitle" />
+                    <TextBlock Grid.Column="1" Text="{Binding ElementCornerRadius}" Classes="settingsValue" />
+                  </Grid>
+                  <Slider Classes="settingsSlider" Minimum="0" Maximum="16" TickFrequency="1"
+                          IsSnapToTickEnabled="True" Value="{Binding ElementCornerRadius, Mode=TwoWay}" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="settingsHelp" Text="0" />
+                    <TextBlock Grid.Column="1" Classes="settingsHelp" Text="16" />
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Classes="settingsField">
+            <TextBlock Text="{loc:Text InterfaceMotionGroup}" Classes="sectionTitle" />
+            <Border Classes="settingsCard">
+              <StackPanel Classes="settingsRows">
+                <ToggleSwitch Classes="settingsSwitch" MinHeight="34" IsChecked="{Binding AnimationsEnabled, Mode=TwoWay}">
+                  <TextBlock Text="{loc:Text InterfaceAnimations}" Classes="settingsTitle" />
+                </ToggleSwitch>
+                <Border Classes="settingsRule" />
+                <ToggleSwitch x:Name="DisableProfileAnimationsSwitch" Classes="settingsSwitch" MinHeight="34"
+                              IsChecked="{Binding $parent[vm1:SettingsView].((shell:MainWindowViewModel)DataContext).DisableProfileAnimations, Mode=TwoWay}">
+                  <TextBlock Text="{loc:Text ProfileDisableAnimations}" Classes="settingsTitle" TextWrapping="Wrap" />
+                </ToggleSwitch>
+                <ui:StatusStack DataContext="{Binding $parent[vm1:SettingsView].((shell:MainWindowViewModel)DataContext)}"
+                                x:DataType="shell:MainWindowViewModel">
+                  <ui:StatusCard Text="{loc:Text {Binding ProfileAnimationError}}" IsError="True"
+                                 EventKey="{Binding ProfileAnimationError}" />
+                </ui:StatusStack>
+                <Border Classes="settingsRule" />
+                <ToggleSwitch Classes="settingsSwitch" MinHeight="34"
+                              IsChecked="{Binding $parent[vm1:SettingsView].((shell:MainWindowViewModel)DataContext).EnableServerDecoration}"
+                              IsEnabled="{Binding $parent[vm1:SettingsView].((shell:MainWindowViewModel)DataContext).CanConfigureServerDecoration}">
+                  <TextBlock Text="{loc:Text ShellEnableServerDecoration}" Classes="settingsTitle" />
+                </ToggleSwitch>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

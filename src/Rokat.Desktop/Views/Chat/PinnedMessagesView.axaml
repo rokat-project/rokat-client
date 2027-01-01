@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:local2="clr-namespace:Rokat.Desktop.Views.Chat"
+             x:Class="Rokat.Desktop.Views.Chat.PinnedMessagesView" x:DataType="chat:PinnedMessagesViewModel">
+  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1"
+          Background="{DynamicResource RokatInsetBrush}" Padding="16,10">
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{loc:Text {Binding Title}}" FontWeight="SemiBold" VerticalAlignment="Center"
+                   TextWrapping="Wrap" />
+        <Button Grid.Column="1" Classes="quiet" Command="{Binding CloseCommand}" Content="{loc:Text UiClose}" />
+      </Grid>
+      <Border Grid.Row="1" IsVisible="{Binding !IsLoading}">
+        <TextBlock Text="{loc:Text PinsEmpty}" IsVisible="{Binding !HasPins}"
+                   Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+      </Border>
+      <ScrollViewer Grid.Row="2" MaxHeight="300" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding PinnedMessages}" loading:LoadingState.IsLoading="{Binding IsLoading}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="local1:PinnedMessageItem">
+              <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1" Padding="0,6">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <Button Classes="quiet" Command="{Binding OpenCommand}" HorizontalContentAlignment="Stretch"
+                          Padding="4" BorderThickness="0" Background="Transparent">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                      <chat1:AttachmentCard Attachment="{Binding Thumbnail}" IsVisible="{Binding HasThumbnail}"
+                                            IsThumbnail="True" IsHitTestVisible="False"
+                                            ReadImage="{Binding $parent[local2:TextChatView].((chat:TextChatViewModel)DataContext).ReadAttachmentImage}"
+                                            PreviewLayouts="{Binding $parent[local2:TextChatView].PreviewLayouts}"
+                                            IsAccessAllowed="{Binding $parent[local2:TextChatView].((chat:TextChatViewModel)DataContext).CanDownloadAttachments}" />
+                      <StackPanel Grid.Column="1" Spacing="3">
+                        <TextBlock Text="{Binding Author}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding Author}" />
+                        <TextBlock Text="{loc:Text {Binding Preview}}" TextWrapping="Wrap" MaxLines="3"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{loc:Text {Binding PinnedBy}}" TextWrapping="Wrap"
+                                   FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                   Foreground="{DynamicResource RokatMutedBrush}" />
+                      </StackPanel>
+                    </Grid>
+                  </Button>
+                  <Button Grid.Column="1" Classes="iconButton quiet" Command="{Binding UnpinCommand}"
+                          IsVisible="{Binding CanUnpin}" ToolTip.Tip="{loc:Text MessageUnpin}">
+                    <LucideIcon Kind="X" Size="16" />
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Grid>
+  </Border>
+</UserControl>

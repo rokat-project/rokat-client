@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:files="clr-namespace:Rokat.Desktop.Models.Files"
+             xmlns:files1="clr-namespace:Rokat.Desktop.Controls.Files"
+             x:Class="Rokat.Desktop.Views.Files.FileContentViewer" Focusable="True">
+  <Grid Background="{DynamicResource RokatViewerBackdropBrush}">
+    <Border Margin="24" Padding="16" MaxWidth="1400" Background="{DynamicResource RokatPanelBrush}"
+            BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+            CornerRadius="{DynamicResource ControlCornerRadius}">
+      <Grid RowDefinitions="Auto,*" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock x:Name="NameText" VerticalAlignment="Center" FontWeight="SemiBold"
+                     TextTrimming="CharacterEllipsis" />
+          <Button x:Name="CopyButton" Grid.Column="1" Classes="iconButton quiet" Click="OnCopyClick"
+                  ToolTip.Tip="{loc:Text FileContentCopy}">
+            <LucideIcon Kind="Copy" Size="18" />
+          </Button>
+          <Button Grid.Column="2" Classes="iconButton quiet" Click="OnCloseClick"
+                  ToolTip.Tip="{loc:Text UiClose}">
+            <LucideIcon Kind="X" Size="20" />
+          </Button>
+        </Grid>
+        <ListBox x:Name="Pages" Grid.Row="1" Background="Transparent" BorderThickness="0" Padding="0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto" AutoScrollToSelectedItem="False"
+                 Focusable="False" SelectionMode="Single">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem">
+              <Setter Property="Padding" Value="0" /><Setter Property="Margin" Value="0" />
+              <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+              <Setter Property="Focusable" Value="False" />
+              <Setter Property="IsHitTestVisible" Value="False" />
+            </Style>
+            <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+              <Setter Property="Background" Value="Transparent" />
+            </Style>
+            <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+              <Setter Property="Background" Value="Transparent" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel CacheLength="1" />
+            </ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="files:FileContentPage">
+              <files1:FileContentPageView />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="StatusText" Grid.Row="1" Classes="quiet" TextWrapping="Wrap"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"
+                   IsVisible="False" />
+        <ui:StatusStack>
+          <ui:StatusCard x:Name="ErrorNotice" Text="{loc:Text FileContentCopyFailed}" IsError="True" IsActive="False" />
+        </ui:StatusStack>
+        <ui:NotificationHost Grid.Row="1" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Rokat.Client.Core/Rokat.Client.Core.csproj"/>
+    <ProjectReference Include="../Rokat.Client.Transport/Rokat.Client.Transport.csproj"/>
+    <ProjectReference Include="../Rokat.Media/Rokat.Media.csproj"/>
+    <PackageReference Include="Serilog"/>
+  </ItemGroup>
+</Project>

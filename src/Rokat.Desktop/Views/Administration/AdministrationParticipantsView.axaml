@@ -1,0 +1,199 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:local="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:brushes="using:Rokat.Desktop.Converters"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationParticipantsView"
+             x:DataType="administration:AdministrationParticipantsViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="Grid.participantRow">
+      <Setter Property="ColumnSpacing" Value="10" />
+    </Style>
+    <Style Selector="Border.memberRole">
+      <Setter Property="Width" Value="192" />
+    </Style>
+    <Style Selector="TextBlock.memberDate">
+      <Setter Property="Width" Value="148" />
+    </Style>
+    <Style Selector="Border.memberSource">
+      <Setter Property="Width" Value="172" />
+    </Style>
+    <Style Selector="Border.memberSource.noSource, Border.memberRole.noRole, StackPanel.memberDetails">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid.memberSearch">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <ContainerQuery Name="participantsBody" Query="max-width:828">
+      <Style Selector="Grid.participantRow TextBlock.memberDate, Grid.participantRow Border.memberSource,
+                       Grid.participantRow Border.memberRole, Grid.participantRow.memberHead">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="Grid.participantRow StackPanel.memberDetails">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="participantsBody" Query="max-width:600">
+      <Style Selector="Grid.memberSearch">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="Grid.Row" Value="1" />
+      </Style>
+      <Style Selector="WrapPanel.memberCount">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <DockPanel>
+    <Border DockPanel.Dock="Bottom" Padding="24,8,24,16" IsVisible="{Binding HasPager}">
+      <Grid Classes="adminContentColumn" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="{loc:Text {Binding PageSummary}}" Classes="settingsHelp"
+                   TextAlignment="Right" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="quiet iconButton" Command="{Binding PreviousPageCommand}"
+                IsEnabled="{Binding HasPreviousPage}"
+                ToolTip.Tip="{loc:Text UiBack}">
+          <LucideIcon Kind="ChevronLeft" Size="16" />
+        </Button>
+        <Button Grid.Column="2" Classes="quiet iconButton" Command="{Binding NextPageCommand}"
+                IsEnabled="{Binding HasNextPage}"
+                ToolTip.Tip="{loc:Text UiNext}">
+          <LucideIcon Kind="ChevronRight" Size="16" />
+        </Button>
+      </Grid>
+    </Border>
+    <ScrollViewer Classes="settingsContent" HorizontalScrollBarVisibility="Disabled"
+                  Container.Name="participantsBody" Container.Sizing="Width">
+      <StackPanel Classes="settingsPage" Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="4">
+          <WrapPanel Classes="memberCount" VerticalAlignment="Center" ItemSpacing="6" LineSpacing="4">
+            <TextBlock Classes="sectionTitle" Text="{loc:Text AdminAllMembers}" IsVisible="{Binding !HasSearch}" />
+            <TextBlock Classes="sectionTitle" Text="{loc:Text AdminMemberResults}" IsVisible="{Binding HasSearch}" />
+            <TextBlock Text="{Binding TotalCount, StringFormat='· {0}'}" Classes="settingsHelp"
+                       IsVisible="{Binding HasLoaded}" VerticalAlignment="Center" Margin="0,3,0,0" />
+          </WrapPanel>
+          <Grid Classes="memberSearch" ColumnDefinitions="*,Auto">
+            <TextBox x:Name="ParticipantsSearch" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="{loc:Text AdminParticipantsSearch}" />
+            <Button Grid.Column="1" Classes="quiet" Content="{loc:Text UiResetFilters}" Margin="6,0,0,0"
+                    Command="{Binding ClearSearchCommand}" IsVisible="{Binding HasSearch}" />
+          </Grid>
+        </Grid>
+        <Border Classes="adminWorkspaceEmpty" IsVisible="{Binding ShowError}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{loc:Text {Binding Error}}" Classes="contentError" />
+            <Button Content="{loc:Text UiRetry}" Command="{Binding RetryCommand}" HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding Error}}" IsActive="{Binding HasResults}"
+                         IsError="True" EventKey="{Binding Error}">
+            <ui:StatusCard.Actions>
+              <Button Content="{loc:Text UiRetry}" Command="{Binding RetryCommand}" HorizontalAlignment="Left" />
+            </ui:StatusCard.Actions>
+          </ui:StatusCard>
+        </ui:StatusStack>
+        <Border Classes="adminWorkspaceEmpty" IsVisible="{Binding ShowEmptyState}">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{loc:Text AdminParticipantsEmpty}" Classes="adminRowTitle" IsVisible="{Binding !HasSearch}" />
+            <TextBlock Text="{loc:Text AdminFormsUxNoFilterMatches}" Classes="settingsHelp" TextWrapping="Wrap"
+                       IsVisible="{Binding HasSearch}" />
+          </StackPanel>
+        </Border>
+        <Border Classes="settingsCard" IsVisible="{Binding HasResults}">
+          <StackPanel>
+            <Grid Classes="participantRow memberHead" ColumnDefinitions="*,Auto,Auto,Auto,36,32" Margin="0,0,0,13">
+              <TextBlock Text="{loc:Text UiMember}" Classes="settingsHelp" />
+              <Border Grid.Column="1" Classes="memberRole" Classes.noRole="{Binding !ShowRoleColumn}">
+                <TextBlock Text="{loc:Text UiRole}" Classes="settingsHelp" />
+              </Border>
+              <TextBlock Grid.Column="2" Text="{loc:Text AdminMemberJoined}" Classes="memberDate settingsHelp" />
+              <Border Grid.Column="3" Classes="memberSource" Classes.noSource="{Binding !CanViewJoinSource}">
+                <TextBlock Text="{loc:Text AdminParticipantsColumnSource}" Classes="settingsHelp" />
+              </Border>
+            </Grid>
+            <ItemsControl Margin="0,0,0,-10" ItemsSource="{Binding Items}" loading:LoadingState.IsLoading="{Binding IsBusy}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local:AdministrationParticipantItem">
+                  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,1,0,0" Padding="0,10">
+                    <Grid Classes="participantRow" ColumnDefinitions="*,Auto,Auto,Auto,36,32" MinHeight="40">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" VerticalAlignment="Center">
+                        <Border Width="36" Height="36" CornerRadius="18" ClipToBounds="True"
+                                Background="{Binding Avatar.Background}" VerticalAlignment="Center">
+                          <Grid>
+                            <profile:ProfileMediaView Content="{Binding Avatar.Content}" FallbackImage="{Binding Avatar.Image}"
+                                Crop="{Binding AvatarCrop}" HoverOnly="True"
+                                IsLoading="{Binding Avatar.IsLoading}" loading:LoadingState.Kind="Avatar" />
+                            <TextBlock Text="{loc:Text {Binding Initials}}" IsVisible="{Binding !Avatar.HasImageOrLoading}"
+                                       Foreground="{Binding Avatar.FallbackForeground}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       FontSize="{DynamicResource RokatSecondaryFontSize}" FontWeight="SemiBold" />
+                          </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding DisplayName}" Classes="settingsTitle" ToolTip.Tip="{Binding DisplayName}"
+                                     TextTrimming="CharacterEllipsis" TextWrapping="Wrap" MaxLines="2" />
+                          <StackPanel Classes="memberDetails" Spacing="3">
+                            <TextBlock Text="{Binding Role?.Name}" Classes="settingsHelp" TextWrapping="Wrap"
+                                       IsVisible="{Binding Role, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Text="{loc:Text {Binding JoinedAt}}" Classes="settingsHelp" />
+                            <TextBlock Text="{loc:Text {Binding JoinSource}}" IsVisible="{Binding CanViewJoinSource}"
+                                       Classes="settingsHelp" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </StackPanel>
+                      </Grid>
+                      <Border Grid.Column="1" Classes="memberRole" VerticalAlignment="Center"
+                              Classes.noRole="{Binding !$parent[ItemsControl].((administration:AdministrationParticipantsViewModel)DataContext).ShowRoleColumn}">
+                        <Border Padding="8,3" HorizontalAlignment="Left" BorderThickness="1"
+                                BorderBrush="{DynamicResource RokatBorderBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                IsVisible="{Binding Role, Converter={x:Static ObjectConverters.IsNotNull}}">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                            <Border Classes="adminRoleColor">
+                              <Ellipse Fill="{Binding Role?.Color, Converter={x:Static brushes:ServerCoverBrushConverter.Background}}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Text="{Binding Role?.Name}" TextTrimming="CharacterEllipsis"
+                                       ToolTip.Tip="{Binding Role?.Name}" FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                          </Grid>
+                        </Border>
+                      </Border>
+                      <TextBlock Grid.Column="2" Classes="memberDate settingsHelp" Text="{loc:Text {Binding JoinedAt}}"
+                                 VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <Border Grid.Column="3" Classes="memberSource" Classes.noSource="{Binding !CanViewJoinSource}" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Text {Binding JoinSource}}" Classes="settingsHelp" TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{loc:Text {Binding JoinSource}}" />
+                      </Border>
+                      <ui:StatusStack>
+                        <ui:StatusCard Text="{loc:Text {Binding ProfileCopyFeedback}}"
+                                       EventKey="{Binding ProfileCopyFeedback}" IsError="{Binding ProfileCopyFailed}"
+                                       DismissCommand="{Binding DismissProfileCopyFeedbackCommand}" />
+                      </ui:StatusStack>
+                      <Button Grid.Column="4" Classes="quiet" MinWidth="32" Click="OnParticipantIdCopyClick" Padding="5,2"
+                              VerticalAlignment="Center"
+                              ToolTip.Tip="{loc:Text UserAdminCopyProfileId}">
+                        <TextBlock Text="{loc:Text AdminParticipantIdShort}" FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+                        <Button.Flyout>
+                          <Flyout>
+                            <SelectableTextBlock Text="{Binding UserId}" TextWrapping="Wrap" MaxWidth="340" />
+                          </Flyout>
+                        </Button.Flyout>
+                      </Button>
+                      <Button x:Name="AdminParticipantActions" Grid.Column="5" Classes="quiet iconButton"
+                              Click="OnParticipantActionsClick"
+                              ToolTip.Tip="{loc:Text AdminParticipantActions}" VerticalAlignment="Center">
+                        <LucideIcon Kind="Ellipsis" Size="18" />
+                      </Button>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

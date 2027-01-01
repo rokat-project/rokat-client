@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:media="using:Rokat.Desktop.Controls.Profile"
+             xmlns:vm="using:Rokat.Desktop.ViewModels.Profile"
+             xmlns:profile="using:Rokat.Desktop.Views.Profile"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             x:Class="Rokat.Desktop.Views.Onboarding.ProfileSetupCard"
+             x:DataType="vm:ProfileEditorViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.bannerTool">
+      <Setter Property="Background" Value="{DynamicResource RokatMediaOverlayBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMediaTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    </Style>
+    <Style Selector="Button.bannerTool:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatViewerBackdropBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMediaTextBrush}" />
+    </Style>
+    <Style Selector="Button.portrait">
+      <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="CornerRadius" Value="44" />
+    </Style>
+    <Style Selector="Button.portrait:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Border Background="{DynamicResource RokatChatSurfaceBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+          BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+    <Grid RowDefinitions="Auto,Auto">
+      <Grid x:Name="BannerArea" Height="140">
+        <Border Background="{Binding Preview.AccentColor, Converter={x:Static converters:ProfileAccentBrushConverter.Background}}"
+                IsVisible="{Binding #BannerMedia.ShowFallback}" />
+        <media:ProfileMediaView x:Name="BannerMedia" Content="{Binding Banner}" Crop="{Binding Preview.BannerCrop}" IsVisible="{Binding HasBanner}"
+                                Animate="{Binding !DisableProfileAnimations}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="10" Spacing="6">
+          <Button Classes="bannerTool iconButton" IsVisible="{Binding HasBanner}" Command="{Binding OpenBannerEditorCommand}"
+                  ToolTip.Tip="{loc:Text ProfileBannerPosition}">
+            <LucideIcon Kind="Crop" Size="16" />
+          </Button>
+          <Button Classes="bannerTool iconButton" IsVisible="{Binding HasBanner}" Command="{Binding RemoveBannerCommand}"
+                  ToolTip.Tip="{loc:Text UiRemoveBanner}">
+            <LucideIcon Kind="Trash" Size="16" />
+          </Button>
+          <Button Classes="bannerTool" Command="{Binding ChooseBannerCommand}" ToolTip.Tip="{loc:Text ProfileBannerShortLimit}">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <LucideIcon Kind="Image" Size="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text UiChooseBanner}" FontSize="{DynamicResource RokatSecondaryFontSize}" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Row="1" Margin="16,-32,12,12" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <Border Background="{DynamicResource RokatChatSurfaceBrush}" CornerRadius="46" Padding="3" VerticalAlignment="Top">
+          <Button Classes="portrait" Command="{Binding OpenAvatarEditorCommand}"
+                  ToolTip.Tip="{loc:Text ProfileEditAvatar}">
+            <Grid Width="78" Height="78">
+              <Grid.Clip><EllipseGeometry Rect="0,0,78,78" /></Grid.Clip>
+              <Grid IsVisible="{Binding #AvatarMedia.ShowFallback}">
+                <Ellipse Fill="{Binding Preview.AccentColor, Converter={x:Static converters:ProfileAccentBrushConverter.Background}}" />
+                <TextBlock Text="{Binding Preview.Initials}" FontSize="26" FontWeight="SemiBold"
+                           Foreground="{Binding Preview.AccentColor, Converter={x:Static converters:ProfileAccentBrushConverter.Foreground}}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding !!DisplayName.Length}" />
+                <LucideIcon Kind="UserRound" Size="32" IsVisible="{Binding !DisplayName.Length}"
+                            Foreground="{Binding Preview.AccentColor, Converter={x:Static converters:ProfileAccentBrushConverter.Foreground}}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Grid>
+              <media:ProfileMediaView x:Name="AvatarMedia" Content="{Binding Avatar}" Crop="{Binding Preview.AvatarCrop}"
+                                      Animate="{Binding !DisableProfileAnimations}" />
+            </Grid>
+          </Button>
+        </Border>
+        <WrapPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,42,0,0">
+          <Button Classes="quiet" Command="{Binding ChooseAvatarCommand}" ToolTip.Tip="{loc:Text ProfileAvatarShortLimit}"
+                  Padding="8,6">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="Camera" Size="17" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text ChooseAvatar}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="iconButton quiet" Command="{Binding RemoveAvatarCommand}" IsVisible="{Binding HasAvatar}"
+                  ToolTip.Tip="{loc:Text RemoveAvatar}">
+            <LucideIcon Kind="Trash" Size="16" />
+          </Button>
+        </WrapPanel>
+        <Button Grid.Column="2" Classes="iconButton quiet" Margin="0,42,0,0" VerticalAlignment="Center"
+                ToolTip.Tip="{loc:Text ProfileLivePreview}">
+          <LucideIcon Kind="Eye" Size="18" />
+          <Button.Flyout>
+            <Flyout>
+              <ScrollViewer MaxHeight="420" Width="306" Classes="formScroll">
+                <StackPanel Spacing="10">
+                  <profile:ProfileCardView DataContext="{Binding Preview}" />
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text SettingsProfilePreviewHint}" />
+                </StackPanel>
+              </ScrollViewer>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

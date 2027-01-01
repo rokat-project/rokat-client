@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             x:Class="Rokat.Desktop.Views.Shell.UpdateRecoveryNotice" x:DataType="shell:UpdateSettingsViewModel"
+             IsVisible="{Binding ShowRecoveryToast, FallbackValue=False}">
+  <ui:StatusStack>
+    <ui:StatusCard Text="{loc:Text {Binding RecoveryNotice}}" IsError="True"
+                   IsActive="{Binding ShowRecoveryToast, FallbackValue=False}" EventKey="{Binding RecoveryToastEventKey}"
+                   DismissCommand="{Binding DismissRecoveryToastCommand}" />
+  </ui:StatusStack>
+</UserControl>

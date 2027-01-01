@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:views="clr-namespace:Rokat.Desktop.Views.Administration"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationRuntimeSettingsView"
+             x:DataType="administration:AdministrationViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="Grid.runtimeRow">
+      <Setter Property="ColumnSpacing" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.runtimeCurrent, TextBlock.runtimeRange">
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector="TextBlock.runtimeCurrent">
+      <Setter Property="Width" Value="68" />
+    </Style>
+    <Style Selector="TextBlock.runtimeRange">
+      <Setter Property="Width" Value="88" />
+    </Style>
+    <Style Selector="StackPanel.runtimeCompactHelp">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <ContainerQuery Name="settingsBody" Query="max-width:640">
+      <Style Selector="Grid.runtimeRow">
+        <Setter Property="ColumnSpacing" Value="0" />
+      </Style>
+      <Style Selector="settings|DraftNumberInput.runtimeNumber">
+        <Setter Property="Margin" Value="12,0,0,0" />
+      </Style>
+      <Style Selector="Grid.runtimeColumnHeader, Border.runtimeColumnRule, TextBlock.runtimeCurrent, TextBlock.runtimeRange, TextBlock.runtimeTableHelp">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="StackPanel.runtimeCompactHelp">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+      <Style Selector="Grid.runtimeForumRow">
+        <Setter Property="RowSpacing" Value="8" />
+      </Style>
+      <Style Selector="Grid.runtimeForumRow > StackPanel.adminRowTitle">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.runtimeForumRow > StackPanel.adminRowDetails">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <ScrollViewer Classes="settingsContent" IsEnabled="{Binding CanEdit}"
+                HorizontalScrollBarVisibility="Disabled"
+                Container.Name="settingsBody" Container.Sizing="Width">
+    <StackPanel Classes="settingsPage settingsBlocks">
+      <views:AdministrationRuntimeStatusView />
+      <StackPanel Classes="settingsField" IsVisible="{Binding ShowVoiceLimits}">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text UiVoiceRooms}" />
+        <Border Classes="settingsCard" IsVisible="{Binding HasRuntimeSettings}">
+          <StackPanel Classes="settingsRows">
+            <Grid Classes="runtimeRow runtimeColumnHeader" ColumnDefinitions="*,Auto,Auto,Auto">
+              <TextBlock Classes="settingsHelp" Text="{loc:Text AdminRuntimeParameterColumn}" />
+              <TextBlock Grid.Column="1" Classes="settingsHelp runtimeCurrent" Text="{loc:Text ChartNow}" />
+              <TextBlock Grid.Column="2" Classes="settingsHelp runtimeRange" Text="{loc:Text AdminRuntimeRangeColumn}" />
+              <TextBlock Grid.Column="3" Width="110" Classes="settingsHelp" Text="{loc:Text AdminRuntimeLimitColumn}" />
+            </Grid>
+            <Border Classes="settingsRule runtimeColumnRule" />
+            <Grid Classes="runtimeRow" ColumnDefinitions="*,Auto,Auto,Auto">
+              <StackPanel Classes="settingsDescription settingsCopy">
+                <TextBlock Classes="settingsTitle" Text="{loc:Text AdminRuntimeParticipants}" TextWrapping="Wrap" />
+                <StackPanel Classes="runtimeCompactHelp settingsDescription">
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding RuntimeParticipantsHelp}}" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Classes="errorMessage" Text="{loc:Text AdminRuntimeInvalidNumber}"
+                           IsVisible="{Binding HasRuntimeParticipantsError}" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="settingsHelp runtimeCurrent" Text="—" />
+              <TextBlock Grid.Column="2" Classes="settingsHelp runtimeRange"
+                         Text="{Binding RuntimeVoiceRoomCapacity, StringFormat='2–{0}'}" />
+              <settings:DraftNumberInput Grid.Column="3" Classes="runtimeNumber" Value="{Binding MaximumVoiceParticipantsPerRoom, Mode=TwoWay}"
+                                         ShowButtonSpinner="False" Width="110" VerticalAlignment="Center"
+                                         AutomationProperties.Name="{loc:Text AdminRuntimeParticipants}" />
+            </Grid>
+            <Border Classes="settingsRule" />
+            <Grid Classes="runtimeRow" ColumnDefinitions="*,Auto,Auto,Auto">
+              <StackPanel Classes="settingsDescription settingsCopy">
+                <TextBlock Classes="settingsTitle" Text="{loc:Text AdminVoiceRoomCount}" TextWrapping="Wrap" />
+                <StackPanel Classes="runtimeCompactHelp settingsDescription">
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding RuntimeRoomsLimitHelp}}" TextWrapping="Wrap" />
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding RuntimeActiveVoiceRoomsText}}" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Classes="errorMessage" Text="{loc:Text AdminRuntimeInvalidNumber}"
+                           IsVisible="{Binding HasRuntimeRoomsError}" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="settingsHelp runtimeCurrent" Text="{Binding RuntimeActiveVoiceRooms}" />
+              <TextBlock Grid.Column="2" Classes="settingsHelp runtimeRange"
+                         Text="{Binding RuntimeVoiceRoomsCapacity, StringFormat='1–{0}'}" />
+              <settings:DraftNumberInput Grid.Column="3" Classes="runtimeNumber" Value="{Binding MaximumActiveVoiceRooms, Mode=TwoWay}"
+                                         ShowButtonSpinner="False" Width="110" VerticalAlignment="Center"
+                                         AutomationProperties.Name="{loc:Text AdminVoiceRoomCount}" />
+            </Grid>
+            <Border Classes="settingsRule" />
+            <Grid Classes="runtimeRow" ColumnDefinitions="*,Auto,Auto,Auto">
+              <StackPanel Classes="settingsDescription settingsCopy">
+                <TextBlock Classes="settingsTitle" Text="{loc:Text AdminVoiceParticipantCount}" TextWrapping="Wrap" />
+                <StackPanel Classes="runtimeCompactHelp settingsDescription">
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding RuntimePeersLimitHelp}}" TextWrapping="Wrap" />
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding RuntimeActiveVoicePeersText}}" TextWrapping="Wrap" />
+                </StackPanel>
+                <TextBlock Classes="errorMessage" Text="{loc:Text AdminRuntimeInvalidNumber}"
+                           IsVisible="{Binding HasRuntimePeersError}" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Grid.Column="1" Classes="settingsHelp runtimeCurrent" Text="{Binding RuntimeActiveVoicePeers}" />
+              <TextBlock Grid.Column="2" Classes="settingsHelp runtimeRange"
+                         Text="{Binding RuntimeVoicePeersCapacity, StringFormat='1–{0}'}" />
+              <settings:DraftNumberInput Grid.Column="3" Classes="runtimeNumber" Value="{Binding MaximumActiveVoicePeers, Mode=TwoWay}"
+                                         ShowButtonSpinner="False" Width="110" VerticalAlignment="Center"
+                                         AutomationProperties.Name="{loc:Text AdminVoiceParticipantCount}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+        <StackPanel Classes="settingsDescription" IsVisible="{Binding HasRuntimeSettings}">
+          <TextBlock Classes="settingsHelp runtimeTableHelp" Text="{loc:Text AdminVoiceLimitsNote}" TextWrapping="Wrap" />
+          <TextBlock Classes="settingsHelp" Text="{loc:Text AdminRuntimeLimitsHelp}" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+      <StackPanel Classes="settingsField" IsVisible="{Binding ShowForumLimits}">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AdminForumLimitsTitle}" />
+        <Border Classes="settingsCard" IsVisible="{Binding HasRuntimeSettings}">
+          <Grid Classes="adminFlexibleRow runtimeForumRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <StackPanel Classes="adminRowTitle settingsDescription settingsCopy">
+              <TextBlock Classes="settingsTitle" Text="{loc:Text AdminRuntimeForumTopics}" TextWrapping="Wrap" />
+              <TextBlock Classes="settingsHelp" Text="{loc:Text AdminRuntimeForumTopicsHelp}" TextWrapping="Wrap" />
+              <TextBlock Classes="errorMessage" Text="{loc:Text AdminRuntimeInvalidNumber}"
+                         IsVisible="{Binding HasRuntimeForumTopicsError}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Classes="adminRowDetails" VerticalAlignment="Center">
+              <settings:DraftNumberInput Value="{Binding MaximumActiveForumTopics, Mode=TwoWay}"
+                                         ShowButtonSpinner="False" Width="110"
+                                         AutomationProperties.Name="{loc:Text AdminRuntimeForumTopics}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

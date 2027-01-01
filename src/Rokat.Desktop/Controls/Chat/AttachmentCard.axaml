@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:files="clr-namespace:Rokat.Desktop.Controls.Files"
+             x:Class="Rokat.Desktop.Controls.Chat.AttachmentCard"
+             MaxWidth="320" HorizontalAlignment="Left">
+  <UserControl.Styles>
+    <Style
+      Selector="Button#PreviewButton /template/ ContentPresenter#PART_ContentPresenter, Button#PreviewButton:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button#PreviewButton:pressed /template/ ContentPresenter#PART_ContentPresenter, Button#PreviewButton:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.previewFocus">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="Button#PreviewButton:focus-visible Border.previewFocus">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="4">
+    <ContentControl x:Name="ContentHost" IsVisible="False" HorizontalContentAlignment="Stretch" />
+    <ContentControl x:Name="VideoHost" IsVisible="False" HorizontalContentAlignment="Stretch" />
+    <Button x:Name="PreviewButton" HorizontalAlignment="Left" HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Stretch" Height="180" Padding="0"
+            CornerRadius="{DynamicResource ControlCornerRadius}"
+            ClipToBounds="True" BorderThickness="0" Background="Transparent" Click="OnPreviewClick">
+      <Border CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+        <Grid>
+          <loading:LoadingSkeleton Kind="Image" x:Name="ImagePlaceholder" IsVisible="False" />
+          <files:AnimatedImageView x:Name="Thumbnail" Stretch="Uniform"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality" />
+          <TextBlock x:Name="LoadingText" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" Margin="12,6" />
+          <Border Classes="previewFocus" BorderThickness="2" BorderBrush="{DynamicResource RokatMediaCanvasBrush}"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False" />
+          <Border Classes="previewFocus" BorderThickness="2" BorderBrush="{DynamicResource RokatMediaCanvasTextBrush}"
+                  Margin="2"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False" />
+        </Grid>
+      </Border>
+    </Button>
+    <Border x:Name="FileCard" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10"
+            Background="{DynamicResource RokatInsetBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <LucideIcon x:Name="FileIcon" Kind="File" Size="24" Foreground="{DynamicResource RokatMutedBrush}"
+                    VerticalAlignment="Center" Margin="0,0,10,0" />
+        <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+          <TextBlock x:Name="FileName" TextTrimming="CharacterEllipsis"
+                     Foreground="{DynamicResource RokatAccentTextBrush}" />
+          <TextBlock x:Name="FileDetails" FontSize="{DynamicResource RokatChatTinyFontSize}"
+                     Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+        </StackPanel>
+        <Button x:Name="DownloadButton" Grid.Column="2" Classes="iconButton quiet" Click="OnDownloadClick"
+                VerticalAlignment="Center" Margin="6,0,0,0">
+          <LucideIcon Kind="Download" Size="17" />
+        </Button>
+      </Grid>
+    </Border>
+    <Grid x:Name="ImageFooter" ColumnDefinitions="*,Auto">
+      <TextBlock x:Name="ImageFileName" FontSize="{DynamicResource RokatChatTinyFontSize}"
+                 TextTrimming="CharacterEllipsis"
+                 Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+      <Button x:Name="ImageDownloadButton" Grid.Column="1" Classes="iconButton quiet" Click="OnDownloadClick">
+        <LucideIcon Kind="Download" Size="16" />
+      </Button>
+    </Grid>
+  </StackPanel>
+</UserControl>

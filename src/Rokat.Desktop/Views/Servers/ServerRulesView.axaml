@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:servers="clr-namespace:Rokat.Desktop.Views.Servers"
+             x:Class="Rokat.Desktop.Views.Servers.ServerRulesView"
+             x:Name="RulesRoot" x:DataType="servers:ServerRulesView">
+  <Border Padding="{DynamicResource RokatSettingsCardPadding}">
+    <StackPanel DataContext="{Binding #RulesRoot}" Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+      <Grid ColumnDefinitions="16,*" ColumnSpacing="8">
+        <LucideIcon Kind="Shield" Size="16" Foreground="{DynamicResource RokatMutedBrush}"
+                    VerticalAlignment="Center" IsHitTestVisible="False" />
+        <TextBlock Grid.Column="1" Classes="sectionTitle" Text="{loc:Text ServerRules}" TextWrapping="Wrap" />
+      </Grid>
+      <SelectableTextBlock Text="{Binding Rules}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource RokatTextBrush}" />
+    </StackPanel>
+  </Border>
+</UserControl>

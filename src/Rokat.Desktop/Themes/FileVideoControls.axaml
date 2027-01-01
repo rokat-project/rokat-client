@@ -1,0 +1,98 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:measurements="clr-namespace:Rokat.Desktop.Controls.Measurements">
+  <ControlTheme x:Key="FileVideoButton" TargetType="Button">
+    <Setter Property="Width" Value="28" /><Setter Property="Height" Value="24" />
+    <Setter Property="MinWidth" Value="24" /><Setter Property="MinHeight" Value="24" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" /><Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+        <Border x:Name="ActionSurface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <!-- This surface owns interaction states; keep Fluent button selectors off its content. -->
+          <ContentPresenter x:Name="ActionContent" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" BorderThickness="0" CornerRadius="{TemplateBinding CornerRadius}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+        <Border x:Name="ActionFocusOutline" BorderBrush="Transparent" BorderThickness="2"
+                CornerRadius="{TemplateBinding CornerRadius}" IsHitTestVisible="False" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover:not(:disabled) /template/ Border#ActionSurface"><Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" /></Style>
+    <Style Selector="^:pressed:not(:disabled) /template/ Border#ActionSurface"><Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#ActionFocusOutline"><Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" /></Style>
+    <Style Selector="^:disabled /template/ Border#ActionSurface"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderBrush" Value="Transparent" /></Style>
+    <Style Selector="^:disabled /template/ ContentPresenter#ActionContent"><Setter Property="Foreground" Value="{DynamicResource RokatDisabledBrush}" /></Style>
+  </ControlTheme>
+  <ControlTheme x:Key="FileVideoPlayButton" TargetType="Button" BasedOn="{StaticResource FileVideoButton}">
+    <Setter Property="Width" Value="44" /><Setter Property="Height" Value="44" />
+    <Setter Property="CornerRadius" Value="22" />
+    <Setter Property="Background" Value="{DynamicResource RokatFloatingBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Style Selector="^:disabled /template/ Border#ActionSurface">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="FileVideoTrackButton" TargetType="RepeatButton">
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate><Border Background="Transparent" /></ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="FileVideoDecreaseTrackButton" TargetType="RepeatButton" BasedOn="{StaticResource FileVideoTrackButton}">
+    <Setter Property="ClipToBounds" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate><Border Background="Transparent" /></ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="FileVideoThumb" TargetType="Thumb">
+    <Setter Property="Width" Value="18" /><Setter Property="Height" Value="18" />
+    <Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+    <Setter Property="BorderThickness" Value="0" /><Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="Template">
+      <ControlTemplate><Grid Background="Transparent"><Border Width="2" Height="12" Background="{TemplateBinding Background}" HorizontalAlignment="Center" VerticalAlignment="Center" /></Grid></ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="FileVideoSlider" TargetType="Slider">
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PlayerFocusFrame" BorderBrush="Transparent" BorderThickness="2" CornerRadius="{DynamicResource ControlCornerRadius}">
+        <Grid Background="Transparent">
+          <measurements:SegmentedTrack x:Name="PlayerRail" Height="6" Margin="9,0" VerticalAlignment="Center"
+                                Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}"
+                                IsDirectionReversed="{TemplateBinding IsDirectionReversed}" IsHitTestVisible="False"
+                                ActiveBrush="{DynamicResource RokatAccentBrush}" InactiveBrush="{DynamicResource RokatTrackBrush}"
+                                SegmentWidth="{DynamicResource RokatMeterSegmentWidth}" SegmentGap="{DynamicResource RokatMeterSegmentGap}" />
+          <Track x:Name="PART_Track" Orientation="Horizontal" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                 Value="{TemplateBinding Value, Mode=TwoWay}" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+            <Track.DecreaseButton><RepeatButton x:Name="PART_DecreaseButton" Theme="{StaticResource FileVideoDecreaseTrackButton}" Background="{DynamicResource RokatAccentBrush}" /></Track.DecreaseButton>
+            <Track.IncreaseButton><RepeatButton x:Name="PART_IncreaseButton" Theme="{StaticResource FileVideoTrackButton}" Background="{DynamicResource RokatTrackBrush}" /></Track.IncreaseButton>
+            <Track.Thumb>
+              <Thumb x:Name="VideoThumb" Theme="{StaticResource FileVideoThumb}" />
+            </Track.Thumb>
+          </Track>
+        </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:focus-visible /template/ Thumb#VideoThumb"><Setter Property="Background" Value="{DynamicResource RokatFocusBrush}" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#PlayerFocusFrame"><Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" /></Style>
+    <Style Selector="^:disabled /template/ measurements|SegmentedTrack#PlayerRail"><Setter Property="ActiveBrush" Value="{DynamicResource RokatDisabledBrush}" /></Style>
+    <Style Selector="^:disabled /template/ Thumb#VideoThumb"><Setter Property="Background" Value="{DynamicResource RokatDisabledBrush}" /></Style>
+  </ControlTheme>
+</ResourceDictionary>

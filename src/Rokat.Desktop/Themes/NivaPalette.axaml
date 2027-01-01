@@ -1,0 +1,208 @@
+<Styles x:Class="Rokat.Desktop.Themes.NivaPaletteStyles" xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:fluent="using:Avalonia.Themes.Fluent2"
+        xmlns:themes="clr-namespace:Rokat.Desktop.Themes">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="{x:Static themes:DesktopThemeOption.NivaVariant}">
+          <SolidColorBrush x:Key="RokatWindowBrush" Color="#EDEDED" />
+          <SolidColorBrush x:Key="RokatPanelBrush" Color="#F5F5F5" />
+          <SolidColorBrush x:Key="RokatInsetBrush" Color="#E7E7E7" />
+          <SolidColorBrush x:Key="RokatInputBrush" Color="#FCFCFC" />
+          <SolidColorBrush x:Key="RokatTextBrush" Color="#222222" />
+          <SolidColorBrush x:Key="RokatMutedBrush" Color="#5C5C5C" />
+          <SolidColorBrush x:Key="RokatAccentBrush" Color="#128CFF" />
+          <SolidColorBrush x:Key="RokatAccentTextBrush" Color="#005EA6" />
+          <SolidColorBrush x:Key="RokatBorderBrush" Color="#BEBEBE" />
+          <SolidColorBrush x:Key="RokatErrorBrush" Color="#B02719" />
+          <SolidColorBrush x:Key="RokatDangerBrush" Color="#B02719" />
+          <SolidColorBrush x:Key="RokatDangerForegroundBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="RokatSuccessBrush" Color="#156944" />
+          <SolidColorBrush x:Key="RokatWarningBrush" Color="#7C5500" />
+          <SolidColorBrush x:Key="RokatAccentForegroundBrush" Color="#0C1F33" />
+          <SolidColorBrush x:Key="RokatAccentHoverBrush" Color="#2A99FF" />
+          <SolidColorBrush x:Key="RokatAccentPressedBrush" Color="#1286F5" />
+          <SolidColorBrush x:Key="RokatHoverBrush" Color="#E7E7E7" />
+          <SolidColorBrush x:Key="RokatClearBrush" Color="#00E7E7E7" />
+          <SolidColorBrush x:Key="RokatSelectedBrush" Color="#CEDEEF" />
+          <SolidColorBrush x:Key="RokatChatSurfaceBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="RokatSurfaceBrush" Color="#EEEEEE" />
+          <SolidColorBrush x:Key="RokatPopupBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="RokatInputBorderBrush" Color="#777777" />
+          <SolidColorBrush x:Key="RokatPressedBrush" Color="#C9D7E8" />
+          <SolidColorBrush x:Key="RokatDisabledBrush" Color="#929292" />
+          <SolidColorBrush x:Key="RokatPlaceholderBrush" Color="#676767" />
+          <SolidColorBrush x:Key="RokatTextSelectionBrush" Color="#CCB5D5FF" />
+          <SolidColorBrush x:Key="RokatOverlayBrush" Color="#55000000" />
+          <SolidColorBrush x:Key="RokatViewerBackdropBrush" Color="#E5EDEDED" />
+          <SolidColorBrush x:Key="RokatFloatingBrush" Color="#F2FFFFFF" />
+          <SolidColorBrush x:Key="RokatMediaCanvasBrush" Color="#000000" />
+          <SolidColorBrush x:Key="RokatMediaCanvasTextBrush" Color="#F3F3F3" />
+          <SolidColorBrush x:Key="RokatMediaOverlayBrush" Color="#E6F5F5F5" />
+          <SolidColorBrush x:Key="RokatMediaTextBrush" Color="#222222" />
+          <SolidColorBrush x:Key="RokatSwitchKnobBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="RokatScrollThumbBrush" Color="#838383" />
+          <SolidColorBrush x:Key="RokatScrollThumbHoverBrush" Color="#707070" />
+          <SolidColorBrush x:Key="RokatScrollThumbPressedBrush" Color="#0D68BD" />
+
+          <SolidColorBrush x:Key="RokatTextSelectionForegroundBrush" Color="#222222" />
+
+          <SolidColorBrush x:Key="RokatSwitchTrackBrush" Color="#5C5C5C" />
+
+          <StaticResource x:Key="RokatFocusBrush" ResourceKey="RokatAccentTextBrush" />
+
+          <StaticResource x:Key="RokatTrackBrush" ResourceKey="RokatBorderBrush" />
+
+          <!-- Native control templates consume these roles for every interaction state. -->
+          <StaticResource x:Key="AutoCompleteBoxSuggestionsListBackground" ResourceKey="RokatPopupBrush" />
+          <StaticResource x:Key="AutoCompleteBoxSuggestionsListBorderBrush" ResourceKey="RokatInputBorderBrush" />
+          <StaticResource x:Key="ExpanderContentBackground" ResourceKey="RokatSurfaceBrush" />
+          <StaticResource x:Key="ExpanderContentBorderBrush" ResourceKey="RokatInputBorderBrush" />
+          <StaticResource x:Key="ExpanderHeaderBackground" ResourceKey="RokatInsetBrush" />
+          <StaticResource x:Key="ExpanderHeaderBorderBrush" ResourceKey="RokatInputBorderBrush" />
+          <StaticResource x:Key="ExpanderHeaderForeground" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ExpanderChevronBackground" ResourceKey="RokatInsetBrush" />
+          <StaticResource x:Key="ExpanderChevronBorderBrush" ResourceKey="RokatInputBorderBrush" />
+          <StaticResource x:Key="ExpanderChevronForeground" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ExpanderHeaderBackgroundPointerOver" ResourceKey="RokatHoverBrush" />
+          <StaticResource x:Key="ExpanderHeaderBorderBrushPointerOver" ResourceKey="RokatMutedBrush" />
+          <StaticResource x:Key="ExpanderHeaderForegroundPointerOver" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ExpanderChevronBackgroundPointerOver" ResourceKey="RokatHoverBrush" />
+          <StaticResource x:Key="ExpanderChevronBorderBrushPointerOver" ResourceKey="RokatMutedBrush" />
+          <StaticResource x:Key="ExpanderChevronForegroundPointerOver" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ExpanderHeaderBackgroundPressed" ResourceKey="RokatPressedBrush" />
+          <StaticResource x:Key="ExpanderHeaderBorderBrushPressed" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="ExpanderHeaderForegroundPressed" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ExpanderChevronBackgroundPressed" ResourceKey="RokatPressedBrush" />
+          <StaticResource x:Key="ExpanderChevronBorderBrushPressed" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="ExpanderChevronForegroundPressed" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ExpanderHeaderBackgroundDisabled" ResourceKey="RokatPanelBrush" />
+          <StaticResource x:Key="ExpanderHeaderBorderBrushDisabled" ResourceKey="RokatBorderBrush" />
+          <StaticResource x:Key="ExpanderHeaderForegroundDisabled" ResourceKey="RokatDisabledBrush" />
+          <StaticResource x:Key="ExpanderChevronBackgroundDisabled" ResourceKey="RokatPanelBrush" />
+          <StaticResource x:Key="ExpanderChevronBorderBrushDisabled" ResourceKey="RokatBorderBrush" />
+          <StaticResource x:Key="ExpanderChevronForegroundDisabled" ResourceKey="RokatDisabledBrush" />
+
+          <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundPressed" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelectedPressed" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundDisabled" ResourceKey="RokatDisabledBrush" />
+          <StaticResource x:Key="ComboBoxItemForegroundSelectedDisabled" ResourceKey="RokatDisabledBrush" />
+          <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocused" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxDropDownGlyphForegroundFocusedPressed" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxDropDownGlyphForegroundDisabled" ResourceKey="RokatDisabledBrush" />
+          <StaticResource x:Key="ComboBoxPlaceHolderForeground" ResourceKey="RokatPlaceholderBrush" />
+          <StaticResource x:Key="ComboBoxPlaceHolderForegroundFocusedPressed" ResourceKey="RokatPlaceholderBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePointerOver" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeIndeterminatePressed" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" ResourceKey="RokatFocusBrush" />
+
+          <StaticResource x:Key="TextControlBackground" ResourceKey="RokatInputBrush" />
+          <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="RokatSurfaceBrush" />
+          <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="RokatInputBrush" />
+          <StaticResource x:Key="TextControlBackgroundDisabled" ResourceKey="RokatPanelBrush" />
+          <StaticResource x:Key="TextControlForeground" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="TextControlForegroundDisabled" ResourceKey="RokatDisabledBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForeground" ResourceKey="RokatPlaceholderBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundPointerOver" ResourceKey="RokatMutedBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundFocused" ResourceKey="RokatPlaceholderBrush" />
+          <StaticResource x:Key="TextControlPlaceholderForegroundDisabled" ResourceKey="RokatDisabledBrush" />
+          <StaticResource x:Key="TextControlBorderBrush" ResourceKey="RokatInputBorderBrush" />
+          <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="RokatMutedBrush" />
+          <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="TextControlBorderBrushDisabled" ResourceKey="RokatBorderBrush" />
+          <StaticResource x:Key="TextControlSelectionHighlightColor" ResourceKey="RokatTextSelectionBrush" />
+          <StaticResource x:Key="ComboBoxBackground" ResourceKey="RokatInputBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="RokatHoverBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="RokatPressedBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundDisabled" ResourceKey="RokatPanelBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundUnfocused" ResourceKey="RokatInputBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundBorderBrushFocused" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="ComboBoxBackgroundBorderBrushUnfocused" ResourceKey="RokatInputBorderBrush" />
+          <StaticResource x:Key="ComboBoxForeground" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxForegroundFocused" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxForegroundFocusedPressed" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ComboBoxForegroundDisabled" ResourceKey="RokatDisabledBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="RokatInputBorderBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="RokatMutedBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="ComboBoxBorderBrushDisabled" ResourceKey="RokatBorderBrush" />
+          <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="RokatPopupBrush" />
+          <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="RokatInputBorderBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="RokatHoverBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="RokatPressedBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="RokatSelectedBrush" />
+          <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="RokatPressedBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUnchecked" ResourceKey="RokatMutedBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPointerOver" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundStrokeUncheckedPressed" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillChecked" ResourceKey="RokatAccentBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" ResourceKey="RokatAccentHoverBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillCheckedPressed" ResourceKey="RokatAccentPressedBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminate" ResourceKey="RokatAccentBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminatePointerOver" ResourceKey="RokatAccentHoverBrush" />
+          <StaticResource x:Key="CheckBoxCheckBackgroundFillIndeterminatePressed" ResourceKey="RokatAccentPressedBrush" />
+          <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="RokatAccentForegroundBrush" />
+          <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="RokatAccentForegroundBrush" />
+          <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="RokatAccentForegroundBrush" />
+          <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminate" ResourceKey="RokatAccentForegroundBrush" />
+          <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminatePointerOver" ResourceKey="RokatAccentForegroundBrush" />
+          <StaticResource x:Key="CheckBoxCheckGlyphForegroundIndeterminatePressed" ResourceKey="RokatAccentForegroundBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseStroke" ResourceKey="RokatMutedBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseStrokePointerOver" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseStrokePressed" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseFill" ResourceKey="RokatInsetBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseFillPointerOver" ResourceKey="RokatHoverBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseFillPressed" ResourceKey="RokatPressedBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedStroke" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokePointerOver" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedStrokePressed" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedFill" ResourceKey="RokatAccentBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPointerOver" ResourceKey="RokatAccentHoverBrush" />
+          <StaticResource x:Key="RadioButtonOuterEllipseCheckedFillPressed" ResourceKey="RokatAccentPressedBrush" />
+          <StaticResource x:Key="RadioButtonCheckGlyphFill" ResourceKey="RokatAccentForegroundBrush" />
+          <StaticResource x:Key="RadioButtonCheckGlyphFillPointerOver" ResourceKey="RokatAccentForegroundBrush" />
+          <StaticResource x:Key="RadioButtonCheckGlyphFillPressed" ResourceKey="RokatAccentForegroundBrush" />
+          <StaticResource x:Key="SliderTrackFill" ResourceKey="RokatTrackBrush" />
+          <StaticResource x:Key="SliderTrackValueFill" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="SliderThumbBackground" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="RokatFocusBrush" />
+          <StaticResource x:Key="ScrollBarThumbFillPointerOver" ResourceKey="RokatScrollThumbHoverBrush" />
+          <StaticResource x:Key="ScrollBarThumbFillPressed" ResourceKey="RokatScrollThumbPressedBrush" />
+          <StaticResource x:Key="ToolTipBackground" ResourceKey="RokatPopupBrush" />
+          <StaticResource x:Key="ToolTipForeground" ResourceKey="RokatTextBrush" />
+          <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="RokatInputBorderBrush" />
+          <StaticResource x:Key="SystemControlRevealFocusVisualBrush" ResourceKey="RokatFocusBrush" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Niva uses light templates with layered neutral surfaces and a vivid blue accent. -->
+  <fluent:Fluent2Theme>
+    <fluent:Fluent2Theme.Palettes>
+      <fluent:ColorPaletteResources x:Key="Light"
+          Accent="#128CFF" RegionColor="#F5F5F5" ErrorText="#B02719"
+          BaseHigh="#222222" BaseMediumHigh="#444444" BaseMedium="#5C5C5C"
+          BaseMediumLow="#929292" BaseLow="#BFBFBF"
+          AltHigh="#FCFCFC" AltMediumHigh="#F5F5F5" AltMedium="#EEEEEE"
+          AltMediumLow="#E7E7E7" AltLow="#CEDEEF"
+          ChromeHigh="#929292" ChromeMedium="#BFBFBF" ChromeMediumLow="#DBDBDB"
+          ChromeLow="#EDEDED" ChromeAltLow="#E7E7E7" ChromeGray="#5C5C5C"
+          ChromeDisabledHigh="#929292" ChromeDisabledLow="#E7E7E7" ChromeWhite="#FFFFFF"
+          ListLow="#E7E7E7" ListMedium="#CEDEEF" />
+    </fluent:Fluent2Theme.Palettes>
+  </fluent:Fluent2Theme>
+</Styles>

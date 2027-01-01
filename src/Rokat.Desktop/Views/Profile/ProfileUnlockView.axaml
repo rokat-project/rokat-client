@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:profile="clr-namespace:Rokat.Desktop.ViewModels.Profile"
+             xmlns:brand="clr-namespace:Rokat.Desktop.Controls.Brand"
+             x:Class="Rokat.Desktop.Views.Profile.ProfileUnlockView"
+             x:DataType="profile:ProfileUnlockViewModel">
+  <ScrollViewer x:Name="UnlockScroll" Classes="formScroll">
+    <Grid MinHeight="{Binding #UnlockScroll.Viewport.Height}">
+      <StackPanel Margin="24,12,24,32" VerticalAlignment="Center">
+        <brand:StartupOrbit Scene="Protection" MaxHeight="224" HorizontalAlignment="Stretch" />
+        <StackPanel HorizontalAlignment="Stretch" MaxWidth="500" Spacing="{DynamicResource RokatUiLargeSpacing}">
+          <TextBlock Text="{loc:Text {Binding Heading}}" Classes="pageTitle" TextAlignment="Center" TextWrapping="Wrap"/>
+          <TextBlock Text="{loc:Text {Binding Explanation}}" Classes="onboardingHelp" TextAlignment="Center"
+                     IsVisible="{Binding IsPasswordRequired}"/>
+          <StackPanel Classes="settingsSection" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding IsPasswordRequired}">
+            <StackPanel Classes="settingsField">
+              <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{loc:Text ProfilePasswordLabel}" Classes="settingsTitle"/>
+                <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #PasswordInput}"/>
+              </Grid>
+              <TextBox x:Name="PasswordInput" PasswordChar="●" Text="{Binding Password, Mode=TwoWay}"
+                       MaxLength="1024" PlaceholderText="{loc:Text ProfilePasswordLabel}"/>
+            </StackPanel>
+            <StackPanel Classes="settingsField" IsVisible="{Binding IsCreating}">
+              <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                <TextBlock Text="{loc:Text ProfilePasswordConfirm}" Classes="settingsTitle"/>
+                <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ConfirmationInput}"/>
+              </Grid>
+              <TextBox x:Name="ConfirmationInput" PasswordChar="●" Text="{Binding Confirmation, Mode=TwoWay}"
+                       MaxLength="1024" PlaceholderText="{loc:Text ProfilePasswordConfirm}"/>
+            </StackPanel>
+            <TextBlock Classes="errorMessage" Text="{loc:Text {Binding Error}}"
+                       AutomationProperties.LiveSetting="Polite"
+                       IsVisible="{Binding HasPasswordValidation}" />
+            <Button Classes="accent" Content="{loc:Text {Binding ActionText}}" Command="{Binding UnlockCommand}"
+                    IsDefault="True" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+          </StackPanel>
+          <ui:StatusStack>
+            <ui:StatusCard Text="{loc:Text {Binding Error}}" IsError="True" EventKey="{Binding Error}"
+                           IsActive="{Binding !HasPasswordValidation}" />
+          </ui:StatusStack>
+          <WrapPanel HorizontalAlignment="Center" ItemSpacing="8" LineSpacing="8" IsEnabled="{Binding !IsBusy}">
+            <Button Classes="quiet" Content="{loc:Text OnboardingRestoreFromArchive}" Click="OnRecover"/>
+            <Button Classes="quiet" Content="{loc:Text ProfileOpenDirectory}" Command="{Binding OpenProfileDirectoryCommand}"/>
+          </WrapPanel>
+        </StackPanel>
+      </StackPanel>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" MinHeight="0"
+                   IsHitTestVisible="False" VerticalAlignment="Top" />
+    </Grid>
+  </ScrollViewer>
+</UserControl>

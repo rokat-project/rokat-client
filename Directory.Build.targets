@@ -1,0 +1,33 @@
+<Project>
+  <PropertyGroup Condition="'$(NuGetLockFilePath)' == ''">
+    <!-- Resolve the compiler with the release dependencies and preserve the development lock. -->
+    <NuGetLockFilePath Condition="'$(PublishAot)' == 'true'">$(MSBuildProjectDirectory)/packages.aot.lock.json</NuGetLockFilePath>
+    <NuGetLockFilePath Condition="'$(PublishTrimmed)' == 'true' And '$(PublishAot)' != 'true'">$(MSBuildProjectExtensionsPath)packages.trimmed.lock.json</NuGetLockFilePath>
+    <NuGetLockFilePath Condition="'$(NuGetLockFilePath)' == '' And '$(PublishSingleFile)' == 'true'">$(MSBuildProjectExtensionsPath)packages.single-file.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PublishAot)' == 'true'">
+    <DefineConstants>$(DefineConstants);ROKAT_NATIVE_AOT</DefineConstants>
+  </PropertyGroup>
+
+  <ItemDefinitionGroup Condition="'$(PublishAot)' == 'true'">
+    <ProjectReference>
+      <AdditionalProperties>PublishAot=true</AdditionalProperties>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+
+  <PropertyGroup Condition="'$(PublishTrimmed)' == 'true' And '$(PublishAot)' != 'true'">
+    <!-- Retain assemblies that have not opted into trimming, including Avalonia's generated XAML loaders. -->
+    <TrimMode Condition="'$(TrimMode)' == ''">partial</TrimMode>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(PublishTrimmed)' == 'true' And '$(PublishAot)' != 'true' And '$(TrimMode)' == 'partial'">
+    <!-- Preserve compatibility with dependencies that use reflection-based JSON or Windows COM. -->
+    <JsonSerializerIsReflectionEnabledByDefault Condition="'$(JsonSerializerIsReflectionEnabledByDefault)' == ''">true</JsonSerializerIsReflectionEnabledByDefault>
+    <BuiltInComInteropSupport Condition="'$(BuiltInComInteropSupport)' == ''">true</BuiltInComInteropSupport>
+    <!-- Leave linker diagnostics visible for this mode. The compiler checks full trimming when requested explicitly. -->
+    <EnableTrimAnalyzer Condition="'$(EnableTrimAnalyzer)' == ''">false</EnableTrimAnalyzer>
+    <ILLinkTreatWarningsAsErrors Condition="'$(ILLinkTreatWarningsAsErrors)' == ''">false</ILLinkTreatWarningsAsErrors>
+  </PropertyGroup>
+  <Import Project="$(RokatContractsRoot)/src/Rokat.Contracts/Build/Rokat.Contracts.targets" />
+</Project>

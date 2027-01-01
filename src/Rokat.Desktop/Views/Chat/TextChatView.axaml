@@ -1,0 +1,877 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:contracts="using:Rokat.Contracts.Files"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Views.Chat"
+             xmlns:shell="using:Rokat.Desktop.Views.Shell"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:administration="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:chat2="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Chat"
+             xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:appearance="clr-namespace:Rokat.Desktop.Infrastructure.Appearance"
+             xmlns:files1="clr-namespace:Rokat.Desktop.Views.Files"
+             x:Class="Rokat.Desktop.Views.Chat.TextChatView" x:DataType="chat:TextChatViewModel"
+             FontSize="{DynamicResource RokatChatFontSize}">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="chat:MessageSearchViewModel" x:DataType="chat:MessageSearchViewModel">
+      <chat1:MessageSearchView />
+    </DataTemplate>
+    <DataTemplate DataType="chat:PinnedMessagesViewModel" x:DataType="chat:PinnedMessagesViewModel">
+      <chat1:PinnedMessagesView />
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <UserControl.Resources>
+    <DataTemplate x:Key="ForumListTemplate" x:DataType="chat:TextChatViewModel">
+      <chat1:ForumView />
+    </DataTemplate>
+    <DataTemplate x:Key="ForumHeaderTemplate" x:DataType="chat:TextChatViewModel">
+      <chat1:ForumTopicHeaderView />
+    </DataTemplate>
+    <DataTemplate x:Key="BotCommandComposerTemplate" x:DataType="chat:TextChatViewModel">
+      <chat1:BotCommandComposerView />
+    </DataTemplate>
+    <DataTemplate x:Key="FeatureComposerTemplate" x:DataType="chat:TextChatViewModel">
+      <chat1:ChatFeatureComposerView />
+    </DataTemplate>
+    <ControlTheme x:Key="MessageContainerTheme" TargetType="ListBoxItem">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="KeyboardNavigation.TabNavigation" Value="Continue" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" /><Setter Property="Padding" Value="0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter x:Name="PART_ContentPresenter" Classes="chatMessagePresenter"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <!-- Preserve the timestamp width when a send is pending or can be retried. -->
+    <Style Selector="TextBlock.awaitingDelivery">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <!-- Release the panel content when UiMotion finishes hiding the host. -->
+    <Style Selector="ContentControl.channelPinsPanel[IsVisible=True]">
+      <Setter Property="Content" Value="{Binding PinsPanel}" />
+    </Style>
+    <Style Selector="ContentControl.featureComposer.voice">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Margin" Value="{Binding $parent[chat1:TextChatView].FormattingOverlayInset}" />
+    </Style>
+    <Style Selector="ContentControl.featureComposer.poll">
+      <Setter Property="Grid.RowSpan" Value="3" />
+    </Style>
+    <Style Selector="ContentControl.channelSearchPanel">
+      <Setter Property="Width" Value="320" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ContentControl.channelSearchPanel.hasResults">
+      <Setter Property="Width" Value="440" />
+    </Style>
+    <Style Selector="ContentControl.channelSearchPanel[IsVisible=True]">
+      <Setter Property="Content" Value="{Binding SearchPanel}" />
+    </Style>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/ChatComposer.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/ChatMessages.axaml" />
+    <Style Selector="Grid.botOperationStatus">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource RokatSuccessBrush}" />
+    </Style>
+    <Style Selector="Grid.botOperationStatus.pending">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    </Style>
+    <Style Selector="Grid.botOperationStatus.failed">
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource RokatErrorBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="animation:UiMotion.Smooth" Value="False" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <ContentControl Content="{Binding ForumListContent}" ContentTemplate="{StaticResource ForumListTemplate}"
+                    IsVisible="{Binding IsForumList}" />
+    <Grid RowDefinitions="Auto,*,Auto" IsVisible="{Binding !IsForumList}"
+          IsEnabled="{Binding !IsMessageDeleteConfirmationOpen}"
+          ui:NotificationHost.ComposerHost="{Binding #EditorNotifications}"
+          Background="{DynamicResource RokatChatSurfaceBrush}">
+      <Grid x:Name="ChatHeader" RowDefinitions="Auto,Auto,Auto" animation:UiMotion.ChangeKey="{Binding SelectedSummary?.Id}">
+        <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1" Padding="18,6">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <Grid Width="36" Height="36" VerticalAlignment="Center">
+              <LucideIcon Kind="{Binding SelectedChannelItem, Converter={x:Static appConverters:ChannelNavigationConverters.Icon}}"
+                          Size="21" Foreground="{DynamicResource RokatMutedBrush}" IsVisible="{Binding !CanReconnect}"
+                          VerticalAlignment="Center" HorizontalAlignment="Center" />
+              <Button Classes="iconButton quiet" Command="{Binding ReconnectCommand}" IsVisible="{Binding CanReconnect}"
+                      ToolTip.Tip="{loc:Text {Binding ConnectionStateText}}">
+                <LucideIcon Kind="RefreshCw" Size="18" Foreground="{DynamicResource RokatWarningBrush}" />
+              </Button>
+            </Grid>
+            <DockPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock DockPanel.Dock="Left" Text="{loc:Text {Binding ChannelTitle}}" FontWeight="SemiBold" Background="Transparent"
+                         FontSize="{DynamicResource RokatChatTitleFontSize}" TextWrapping="Wrap" MaxLines="2"
+                         TextTrimming="CharacterEllipsis">
+                <ToolTip.Tip>
+                  <TextBlock Text="{loc:Text {Binding ChannelTitle}}" TextWrapping="Wrap" MaxWidth="320" MaxLines="0" />
+                </ToolTip.Tip>
+              </TextBlock>
+              <Panel Margin="10,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text {Binding TypingText}}" IsVisible="{Binding !CanReconnect}"
+                           FontSize="{DynamicResource RokatChatSmallFontSize}" Foreground="{DynamicResource RokatMutedBrush}"
+                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{loc:Text {Binding TypingText}}" />
+                <TextBlock Text="{loc:Text {Binding ConnectionStateText}}" IsVisible="{Binding CanReconnect}"
+                           FontSize="{DynamicResource RokatChatSmallFontSize}" Foreground="{DynamicResource RokatWarningBrush}"
+                           TextTrimming="CharacterEllipsis" />
+              </Panel>
+            </DockPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+              <Button x:Name="SearchButton" Classes="iconButton quiet" Command="{Binding ToggleSearchCommand}"
+                      ToolTip.Tip="{loc:Text ChatSearchTitle}">
+                <LucideIcon Kind="Search" Size="18" />
+              </Button>
+              <Button x:Name="PinsButton" Classes="iconButton quiet" Command="{Binding TogglePinsCommand}"
+                      ToolTip.Tip="{loc:Text {Binding PinsTitle}}">
+                <Grid Width="24" Height="24">
+                  <LucideIcon Kind="Pin" Size="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Border IsVisible="{Binding HasPins}" Background="{DynamicResource RokatAccentBrush}"
+                          CornerRadius="{DynamicResource ControlCornerRadius}"
+                          MinWidth="15" Height="15" Padding="3,0" HorizontalAlignment="Right" VerticalAlignment="Top"
+                          Margin="0,-4,-5,0" IsHitTestVisible="False">
+                    <TextBlock Text="{Binding PinnedMessageCount}" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource RokatAccentForegroundBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                </Grid>
+              </Button>
+              <chat1:ChannelNotificationSettingsButton />
+              <Button Classes="iconButton quiet"
+                      IsVisible="{Binding !$parent[shell:MainWindow].ParticipantDirectory.IsExpanded, FallbackValue=False}"
+                      Command="{Binding $parent[shell:MainWindow].ParticipantDirectory.ExpandCommand}"
+                      ToolTip.Tip="{loc:Text ShellServerParticipants}">
+                <LucideIcon Kind="UsersRound" Size="18" />
+              </Button>
+              <ui:HelpIndicator x:Name="ChannelRestrictions" Width="26" Height="26"
+                                IsVisible="{Binding ChannelSettings.HasTextRestrictions}"
+                                AutomationProperties.Name="{loc:Text {Binding ChannelSettings.TextRestrictionDescription}}"
+                                AutomationProperties.HelpText="{loc:Text {Binding ChannelSettings.TextRestrictionDescription}}">
+                <LucideIcon Kind="Info" Size="17" />
+                <ToolTip.Tip>
+                  <ToolTip Padding="10,8">
+                    <ItemsControl ItemsSource="{Binding #ChannelRestrictions.((chat:TextChatViewModel)DataContext).ChannelSettings.TextRestrictions}"
+                                  MaxWidth="300">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="administration:ChannelRestrictionItem">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <LucideIcon Kind="{Binding Converter={x:Static appConverters:ChannelRestrictionIconConverter.Instance}}"
+                                        Size="16" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{loc:Text {Binding Description}}" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ToolTip>
+                </ToolTip.Tip>
+              </ui:HelpIndicator>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <ContentControl x:Name="PinsHost" Grid.Row="1" Classes="channelPinsPanel"
+                        animation:UiMotion.Effect="Up" animation:UiMotion.IsShown="{Binding IsPinsOpen}" />
+        <ContentControl Grid.Row="2" Content="{Binding ForumHeaderContent}"
+                        ContentTemplate="{StaticResource ForumHeaderTemplate}"
+                        IsVisible="{Binding IsForumTopic}" />
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding ErrorText}}" IsError="True"
+                         EventKey="{Binding ErrorText}"
+                         DismissCommand="{Binding DismissErrorCommand}" />
+        </ui:StatusStack>
+      </Grid>
+      <Grid Grid.Row="1" RowDefinitions="*,Auto">
+        <chat2:ChatTimeline x:Name="MessageItems" ItemsSource="{Binding Messages}"
+                            ItemContainerTheme="{StaticResource MessageContainerTheme}" Background="Transparent"
+                            BorderThickness="0" Padding="0,12" Focusable="False"
+                            KeyboardNavigation.TabNavigation="Continue" AutoScrollToSelectedItem="False"
+                            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <chat2:ChatTimeline.Styles>
+            <Style Selector="ListBoxItem /template/ ContentPresenter.chatMessagePresenter">
+              <Setter Property="Background" Value="{x:Null}" />
+            </Style>
+          </chat2:ChatTimeline.Styles>
+          <chat2:ChatTimeline.Template>
+            <ControlTemplate>
+              <chat2:ChatScrollViewer x:Name="PART_ScrollViewer" Background="Transparent"
+                                      Margin="{Binding $parent[chat1:TextChatView].FormattingOverlayInset}"
+                                      HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                      BringIntoViewOnFocusChange="False">
+                <ItemsPresenter x:Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}"
+                                Margin="{TemplateBinding Padding}" />
+              </chat2:ChatScrollViewer>
+            </ControlTemplate>
+          </chat2:ChatTimeline.Template>
+          <chat2:ChatTimeline.ItemsPanel>
+            <ItemsPanelTemplate>
+              <chat2:ChatVirtualizingStackPanel CacheLength="0.5" />
+            </ItemsPanelTemplate>
+          </chat2:ChatTimeline.ItemsPanel>
+          <chat2:ChatTimeline.ItemTemplate>
+            <DataTemplate x:DataType="local1:ChatMessageItem">
+              <StackPanel>
+                <Grid IsVisible="{Binding ShowDaySeparator}" IsHitTestVisible="False"
+                      ColumnDefinitions="*,Auto,*" ColumnSpacing="12" Margin="20,12,20,16">
+                  <Border Height="1" VerticalAlignment="Center" Background="{DynamicResource RokatBorderBrush}" />
+                  <TextBlock Grid.Column="1" Text="{loc:Text {Binding DaySeparatorText}}"
+                             FontSize="{DynamicResource RokatChatTinyFontSize}"
+                             Foreground="{DynamicResource RokatMutedBrush}" />
+                  <Border Grid.Column="2" Height="1" VerticalAlignment="Center"
+                          Background="{DynamicResource RokatBorderBrush}" />
+                </Grid>
+                <Grid IsVisible="{Binding ShowUnreadBoundary}" ColumnDefinitions="*,Auto,*"
+                      ColumnSpacing="8" Margin="20,3,20,6">
+                  <Border Height="1" VerticalAlignment="Center" Background="{DynamicResource RokatAccentBrush}" Opacity="0.45" />
+                  <TextBlock Grid.Column="1" Classes="unreadMarker" Text="{loc:Text ChatUnreadBoundary}"
+                             Focusable="True" IsTabStop="False"
+                             FontSize="{DynamicResource RokatChatTinyFontSize}" FontWeight="SemiBold"
+                             Foreground="{DynamicResource RokatAccentTextBrush}" />
+                  <Border Grid.Column="2" Height="1" VerticalAlignment="Center"
+                          Background="{DynamicResource RokatAccentBrush}" Opacity="0.45" />
+                </Grid>
+                <Border Classes="messageRow" Classes.located="{Binding IsLocated}">
+                  <Border.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="{loc:Text ReplyMessage}" Command="{Binding ReplyCommand}" Click="OnReplyFocus"
+                                IsVisible="{Binding CanReply}">
+                        <MenuItem.Icon>
+                          <LucideIcon Kind="Reply" Size="16" />
+                        </MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="{loc:Text AddReaction}" Click="OnShowReactionPicker"
+                                IsVisible="{Binding CanReact}">
+                        <MenuItem.Icon>
+                          <LucideIcon Kind="FaceSlightlySmiling" Size="16" />
+                        </MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="{loc:Text EditMessage}" Command="{Binding BeginEditCommand}"
+                                IsVisible="{Binding CanEdit}">
+                        <MenuItem.Icon>
+                          <LucideIcon Kind="Pencil" Size="16" />
+                        </MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="{loc:Text UiCopyLink}"
+                                Command="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).CopyMessageLinkCommand}"
+                                CommandParameter="{Binding}"
+                                IsVisible="{Binding CanCopyMessageLink}">
+                        <MenuItem.Icon>
+                          <LucideIcon Kind="Link" Size="16" />
+                        </MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="{loc:Text UiDelete}" Command="{Binding DeleteCommand}"
+                                IsVisible="{Binding CanDeleteOwnMessage}">
+                        <MenuItem.Icon>
+                          <LucideIcon Kind="Trash" Size="16" />
+                        </MenuItem.Icon>
+                      </MenuItem>
+                      <Separator IsVisible="{Binding HasMessageContextAdminActions}" />
+                      <MenuItem Header="{loc:Text {Binding PinActionText}}" Command="{Binding PinCommand}"
+                                Classes.adminAction="{Binding IsPinActionElevated}" IsVisible="{Binding CanManagePin}">
+                        <MenuItem.Icon>
+                          <LucideIcon Kind="Pin" Size="16" />
+                        </MenuItem.Icon>
+                      </MenuItem>
+                      <MenuItem Header="{loc:Text UiDelete}" Command="{Binding DeleteCommand}"
+                                Classes.adminAction="{Binding IsModeratorDeleteActionElevated}" IsVisible="{Binding CanDeleteAsModerator}">
+                        <MenuItem.Icon>
+                          <LucideIcon Kind="Trash" Size="16" />
+                        </MenuItem.Icon>
+                      </MenuItem>
+                    </ContextMenu>
+                  </Border.ContextMenu>
+                  <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Grid RowDefinitions="*,*" IsVisible="{Binding HasReplyPreview}">
+                      <Border Grid.Row="1" Classes="replyConnector" />
+                    </Grid>
+                    <ContentControl Grid.Column="1" Grid.ColumnSpan="2" Content="{Binding ReplyPreviewContent}"
+                                    IsVisible="{Binding HasReplyPreview}" HorizontalContentAlignment="Stretch">
+                      <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="local1:ChatMessageItem">
+                          <Button Classes="quiet" IsEnabled="{Binding CanNavigateToReply}"
+                                  Command="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).NavigateToReplyCommand}"
+                                  CommandParameter="{Binding}"
+                                  Margin="0,0,0,4" Padding="0,3,8,3" HorizontalAlignment="Stretch"
+                                  HorizontalContentAlignment="Stretch"
+                                  ToolTip.Tip="{loc:Text UiGoToMessage}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                              <chat2:AttachmentCard Attachment="{Binding ReplyThumbnail}"
+                                                    IsVisible="{Binding HasReplyThumbnail}" IsThumbnail="True"
+                                                    IsHitTestVisible="False"
+                                                    ReadImage="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ReadAttachmentImage}"
+                                                    PreviewLayouts="{Binding $parent[chat1:TextChatView].PreviewLayouts}"
+                                                    IsAccessAllowed="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).CanDownloadAttachments}" />
+                              <TextBlock Grid.Column="1" Classes="replyQuote" Text="{loc:Text {Binding ReplySummaryText}}"
+                                         VerticalAlignment="Center" />
+                            </Grid>
+                          </Button>
+                        </DataTemplate>
+                      </ContentControl.ContentTemplate>
+                    </ContentControl>
+                    <Border Grid.Column="0" Tag="ProfileTarget" Grid.Row="1" Width="38" Height="38" CornerRadius="19"
+                            ClipToBounds="True" Background="{Binding Avatar.Background}"
+                            VerticalAlignment="Top" Margin="0,3,0,0"
+                            ToolTip.Tip="{loc:Text {Binding AuthorDisplayName}}">
+                      <Grid>
+                        <profile:ProfileMediaView Content="{Binding Avatar.Content}"
+                                                FallbackImage="{Binding Avatar.Image}" Crop="{Binding Avatar.Crop}"
+                                                HoverOnly="True" IsLoading="{Binding Avatar.IsLoading}"
+                                                loading:LoadingState.Kind="Avatar" />
+                        <TextBlock Text="{loc:Text {Binding AvatarInitials}}" IsVisible="{Binding !Avatar.HasImageOrLoading}"
+                                   FontSize="{DynamicResource RokatChatSmallFontSize}"
+                                   Foreground="{Binding Avatar.FallbackForeground}" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                      <Grid>
+                        <WrapPanel Orientation="Horizontal">
+                          <TextBlock Tag="ProfileTarget" FontSize="{DynamicResource RokatChatAuthorFontSize}"
+                                     TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,4,0">
+                            <Run Text="{loc:Text {Binding AuthorDisplayName}}"
+                                 appearance:RoleNicknameColor.Value="{Binding Nickname.Color}" FontWeight="SemiBold" />
+                          </TextBlock>
+                          <ContentControl Content="{Binding BotOperation}" IsVisible="{Binding HasBotOperation}">
+                            <ContentControl.ContentTemplate>
+                              <DataTemplate x:DataType="local1:ChatMessageItem">
+                                <Grid Classes="botOperationStatus" Classes.failed="{Binding IsBotStatusError}"
+                                      Classes.pending="{Binding IsBotPending}" Width="36" Height="36"
+                                      ToolTip.Tip="{loc:Text {Binding BotStatusTooltip}}"
+                                      Focusable="True">
+                                  <Grid.ContextMenu>
+                                    <ContextMenu>
+                                      <MenuItem Header="{loc:Text BotDismissResult}"
+                                                Command="{Binding DismissBotCommand}">
+                                        <MenuItem.Icon>
+                                          <LucideIcon Kind="X" Size="16" />
+                                        </MenuItem.Icon>
+                                      </MenuItem>
+                                    </ContextMenu>
+                                  </Grid.ContextMenu>
+                                  <Border Classes="busySpinner" Classes.spinning="{Binding IsBotPending}"
+                                          Classes.motionAllowed="{DynamicResource RokatMotionEnabled}" Width="16"
+                                          Height="16"
+                                          IsVisible="{Binding !CanRetryBot}" HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RenderTransformOrigin="50%,50%">
+                                    <Border.RenderTransform>
+                                      <RotateTransform />
+                                    </Border.RenderTransform>
+                                    <LucideIcon Kind="{Binding BotTransientStatus,
+                                                        Converter={x:Static appConverters:BotMessageIconConverters.Status}}"
+                                                Size="16" />
+                                  </Border>
+                                  <Button Classes="iconButton quiet" IsVisible="{Binding CanRetryBot}"
+                                          Command="{Binding RetryBotCommand}"
+                                          ToolTip.Tip="{loc:Text {Binding BotStatusTooltip}}">
+                                    <LucideIcon Kind="CircleExclamationPoint" Size="16"
+                                                Foreground="{DynamicResource RokatErrorBrush}" />
+                                  </Button>
+                                </Grid>
+                              </DataTemplate>
+                            </ContentControl.ContentTemplate>
+                          </ContentControl>
+                          <TextBlock Text="{loc:Text {Binding BotAuthorLabel}}" FontSize="{DynamicResource RokatChatTinyFontSize}"
+                                     Foreground="{DynamicResource RokatAccentTextBrush}" FontWeight="SemiBold"
+                                     VerticalAlignment="Center" Margin="4,0,8,0" />
+                          <Grid x:Name="DeliveryStatus" VerticalAlignment="Center" Margin="0,0,4,0" MinWidth="24" MinHeight="24">
+                            <TextBlock Text="{loc:Text {Binding CreatedAtText}}" Classes.awaitingDelivery="{Binding IsOutgoing}"
+                                       VerticalAlignment="Center"
+                                       ToolTip.Tip="{loc:Text {Binding CreatedAtTooltip}}"
+                                       FontSize="{DynamicResource RokatChatTinyFontSize}"
+                                       Foreground="{DynamicResource RokatMutedBrush}" />
+                            <Grid IsVisible="{Binding IsOutgoing}" Width="24" HorizontalAlignment="Left">
+                              <LucideIcon Kind="Clock" Size="12" IsVisible="{Binding !HasSendError}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Foreground="{DynamicResource RokatMutedBrush}" />
+                            </Grid>
+                            <Button Classes="iconButton quiet" Width="24" Height="24" MinWidth="0" MinHeight="0"
+                                    Padding="0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    IsVisible="{Binding HasSendError}"
+                                    ToolTip.Tip="{loc:Text {Binding SendStatusText}}">
+                              <LucideIcon Kind="CircleExclamationPoint" Size="16"
+                                          Foreground="{DynamicResource RokatErrorBrush}" />
+                              <Button.Flyout>
+                                <MenuFlyout>
+                                  <MenuItem IsEnabled="False">
+                                    <MenuItem.Header>
+                                      <TextBlock MaxWidth="320" TextWrapping="Wrap" Text="{loc:Text {Binding SendErrorText}}" />
+                                    </MenuItem.Header>
+                                  </MenuItem>
+                                  <MenuItem Header="{loc:Text {Binding RetrySendText}}" Command="{Binding RetrySendCommand}" />
+                                  <MenuItem Header="{loc:Text Cancel}" Command="{Binding DiscardSendCommand}" />
+                                </MenuFlyout>
+                              </Button.Flyout>
+                            </Button>
+                          </Grid>
+                          <TextBlock Text="{loc:Text {Binding EditedLabel}}"
+                                     FontSize="{DynamicResource RokatChatTinyFontSize}"
+                                     Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                        </WrapPanel>
+                      </Grid>
+                      <TextBlock Text="{Binding BotCommandRoute}" IsVisible="{Binding IsBotRequest}"
+                                 FontSize="{DynamicResource RokatChatSmallFontSize}"
+                                 Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+                      <ContentControl Content="{Binding BotOperation}" IsVisible="{Binding HasBotOperation}">
+                        <ContentControl.ContentTemplate>
+                          <DataTemplate x:DataType="local1:ChatMessageItem">
+                            <StackPanel Spacing="4">
+                              <ui:StatusStack>
+                                <ui:StatusCard Text="{Binding BotNoticeText}" IsActive="{Binding HasBotNotice}"
+                                               IsError="{Binding IsBotNoticeError}" IsInformational="{Binding IsBotNoticeInformational}"
+                                               EventKey="{Binding BotNoticeEvent}" />
+                              </ui:StatusStack>
+                              <chat2:BotInputSessionView Session="{Binding BotInputSession}"
+                                                         IsVisible="{Binding HasBotInputSession}" />
+                              <TextBlock Text="{loc:Text {Binding BotProgressText}}"
+                                         IsVisible="{Binding HasBotProgress}"
+                                         Classes="settingsHelp" TextWrapping="Wrap" />
+                              <ProgressBar Value="{Binding BotProgressPercent}" Minimum="0" Maximum="100" Height="4"
+                                           IsVisible="{Binding HasBotProgressPercent}" />
+                              <TextBlock Text="{loc:Text {Binding BotTransientStatus}}"
+                                         IsVisible="{Binding IsBotPending}"
+                                         Classes="settingsHelp" TextWrapping="Wrap" />
+                              <Button Content="{loc:Text BotRequestCancellation}" Command="{Binding CancelBotCommand}"
+                                      IsVisible="{Binding CanCancelBot}" Classes="quiet" HorizontalAlignment="Left" />
+                              <ui:StatusStack>
+                                <ui:StatusCard Text="{loc:Text {Binding BotOperationError}}" IsError="True"
+                                               EventKey="{Binding BotOperationErrorEventKey}" />
+                              </ui:StatusStack>
+                            </StackPanel>
+                          </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                      </ContentControl>
+                      <StackPanel IsVisible="{Binding IsBotPrivateMessage}" Orientation="Horizontal" Spacing="6">
+                        <LucideIcon Kind="Lock" Size="16" Foreground="{DynamicResource RokatMutedBrush}" />
+                        <TextBlock Text="{loc:Text BotPrivateResponse}"
+                                   FontSize="{DynamicResource RokatChatSmallFontSize}"
+                                   Foreground="{DynamicResource RokatMutedBrush}" />
+                      </StackPanel>
+                      <chat2:SafeMarkdownView Markdown="{Binding PlainContent}" UseMarkdown="{Binding UseMarkdown}"
+                                              ProfileMentions="{Binding ProfileMentions}"
+                                              ServerEmojis="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ServerEmojis, FallbackValue={x:Null}}"
+                                              IsVisible="{Binding ShowTextContent}" />
+                      <ContentControl Content="{Binding RenderedBotContent}" IsVisible="{Binding ShowRenderedContent}"
+                                      HorizontalContentAlignment="Stretch">
+                        <ContentControl.ContentTemplate>
+                          <DataTemplate x:DataType="local1:ChatMessageItem">
+                            <chat2:BotMessageView Message="{Binding BotContent}" Attachments="{Binding Attachments}"
+                                                  ProfileMentions="{Binding ProfileMentions}"
+                                                  ChannelId="{Binding Message.ChannelId}"
+                                                  RenderAttachments="{Binding IsBotPrivateMessage}"
+                                                  PrivateMessage="{Binding IsBotPrivateMessage}"
+                                                  InstallationId="{Binding BotInstallationId}"
+                                                  SourceId="{Binding BotSourceId}"
+                                                  SourceVersion="{Binding BotSourceVersion}"
+                                                  Owner="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext)}" />
+                          </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                      </ContentControl>
+                      <Button Content="{loc:Text AutoModOpenJournal}" Command="{Binding OpenAutoModEventCommand}"
+                              IsVisible="{Binding HasAutoModLink}" Classes="quiet" HorizontalAlignment="Left" />
+                      <chat2:LinkPreviewList Message="{Binding Message}" IsVisible="{Binding ShowLinkPreviews}"
+                                             Source="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext)}"
+                                             IsAccessAllowed="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).CanDownloadAttachments}" />
+                      <ui:StatusStack>
+                        <ui:StatusCard Text="{loc:Text {Binding SendErrorText}}" IsError="True"
+                                       IsActive="{Binding HasSendError}" EventKey="{Binding SendErrorEventKey}" />
+                      </ui:StatusStack>
+                      <TextBlock Text="{loc:Text MessageDeleted}" IsVisible="{Binding IsDeleted}" Classes="quiet" />
+                      <TextBlock Text="{loc:Text AttachmentRemoved}" IsVisible="{Binding ShowRemovedAttachmentNotice}"
+                                 FontSize="{DynamicResource RokatChatSmallFontSize}"
+                                 Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+                      <ContentControl Content="{Binding PollCard}" IsVisible="{Binding IsPoll}"
+                                      HorizontalContentAlignment="Stretch">
+                        <ContentControl.ContentTemplate>
+                          <DataTemplate x:DataType="local1:PollCardItem">
+                            <chat1:PollCardView />
+                          </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                      </ContentControl>
+                      <ContentControl Content="{Binding VoiceMessageContent}" IsVisible="{Binding IsVoiceMessage}"
+                                      HorizontalContentAlignment="Left">
+                        <ContentControl.ContentTemplate>
+                          <DataTemplate x:DataType="local1:ChatMessageItem">
+                            <chat2:VoiceMessageCard Attachment="{Binding VoiceAttachment}"
+                                                    Label="{loc:Text {Binding VoiceLabel}}"
+                                                    DurationMilliseconds="{Binding Message.Voice.DurationMilliseconds, FallbackValue=0, TargetNullValue=0}"
+                                                    OpenAttachment="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ReadAttachmentVideo}"
+                                                    IsAccessAllowed="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).CanDownloadAttachments}"
+                                                    HorizontalAlignment="Left" />
+                          </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                      </ContentControl>
+                      <ItemsControl ItemsSource="{Binding DisplayAttachments}"
+                                    IsVisible="{Binding ShowOrdinaryAttachments}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <chat2:AttachmentAlbumPanel />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="contracts:FileAttachmentDto">
+                            <chat2:AttachmentCard Attachment="{Binding}"
+                                                  ReadImage="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ReadAttachmentImage}"
+                                                  IsCompact="{Binding $parent[ItemsControl].((local1:ChatMessageItem)DataContext).HasMultipleAttachments}"
+                                                  ReadVideo="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ReadAttachmentVideo}"
+                                                  ReadAudio="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ReadAttachmentAudio}"
+                                                  ReadContent="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ReadAttachmentContent}"
+                                                  PreviewLayouts="{Binding $parent[chat1:TextChatView].PreviewLayouts}"
+                                                  IsAccessAllowed="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).CanDownloadAttachments}"
+                                                  PreviewLabel="{loc:Text UiPreview}"
+                                                  DownloadLabel="{loc:Text UiDownload}"
+                                                  LoadingLabel="{loc:Text UiImageLoading}"
+                                                  UnavailableLabel="{loc:Text AttachmentUnavailable}"
+                                                  PreviewUnavailableLabel="{loc:Text UiPreviewUnavailable}"
+                                                  PreviewRequested="OnAttachmentPreviewRequested"
+                                                  DownloadRequested="OnAttachmentDownloadRequested" Margin="0,4" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <ContentControl Content="{Binding EditingContent}" IsVisible="{Binding IsEditing}"
+                                      HorizontalContentAlignment="Stretch">
+                        <ContentControl.DataTemplates>
+                          <DataTemplate DataType="local1:ChatMessageItem" x:DataType="local1:ChatMessageItem">
+                            <StackPanel Spacing="6" IsVisible="{Binding IsEditing}" Loaded="OnMessageEditorLoaded"
+                                        KeyDown="OnMessageEditorPanelKeyDown"
+                                        PropertyChanged="OnMessageEditorVisibilityChanged"
+                                        SizeChanged="OnMessageEditorSizeChanged">
+                              <ItemsControl ItemsSource="{Binding EditAttachments}" IsEnabled="{Binding !IsBusy}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="contracts:FileAttachmentDto">
+                                    <Border Background="{DynamicResource RokatInsetBrush}"
+                                            CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8,4"
+                                            Margin="0,0,0,4">
+                                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <TextBlock Text="{loc:Text {Binding FileName}}"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip.Tip="{loc:Text {Binding FileName}}"
+                                                   VerticalAlignment="Center" />
+                                        <Button Grid.Column="1" Classes="iconButton quiet" Click="OnEditAttachmentRemoved"
+                                                Command="{Binding $parent[ItemsControl].((local1:ChatMessageItem)DataContext).RemoveEditAttachmentCommand, FallbackValue={x:Null}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip.Tip="{loc:Text UiRemoveFile}">
+                                          <LucideIcon Kind="X" Size="13" />
+                                        </Button>
+                                      </Grid>
+                                    </Border>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                              <StackPanel Classes="settingsField" IsEnabled="{Binding !IsBusy}">
+                                <Grid x:Name="EditTools" Classes="messageEditTools" ColumnDefinitions="*,Auto">
+                                  <ScrollViewer Classes="messageEditFormattingScroll">
+                                    <chat2:MarkdownFormattingBar x:Name="EditFormatting" Editor="{Binding #EditTextInput}"
+                                                                 IsFormattingAllowed="{Binding CanUseMarkdown}" />
+                                  </ScrollViewer>
+                                  <Border Grid.Column="1" Classes="messageEditCountSlot"
+                                          Classes.withFormatting="{Binding #EditFormatting.IsVisible}" VerticalAlignment="Top">
+                                    <TextBlock Classes="characterCount" Tag="{Binding #EditTextInput}" />
+                                  </Border>
+                                </Grid>
+                                <Border animation:UiMotion.IsShown="{Binding #EditFormatting.IsPreview}"
+                                        animation:UiMotion.Effect="Up" Background="{DynamicResource RokatInsetBrush}"
+                                        CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8">
+                                  <StackPanel Spacing="6">
+                                    <TextBlock Text="{loc:Text UiPreview}"
+                                               FontSize="{DynamicResource RokatChatSmallFontSize}"
+                                               Foreground="{DynamicResource RokatMutedBrush}" />
+                                    <ScrollViewer MaxHeight="240" Classes="formScroll">
+                                      <chat2:SafeMarkdownView Markdown="{Binding EditText}"
+                                                              ServerEmojis="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ServerEmojis, FallbackValue={x:Null}}"
+                                                              UseMarkdown="{Binding CanUseMarkdown}"
+                                                              IsLivePreview="True" />
+                                    </ScrollViewer>
+                                  </StackPanel>
+                                </Border>
+                                <chat2:ServerEmojiTextBox x:Name="EditTextInput"
+                                         Catalog="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ServerEmojis, FallbackValue={x:Null}}"
+                                         Text="{Binding EditText, UpdateSourceTrigger=PropertyChanged}"
+                                         AcceptsReturn="True" TextWrapping="Wrap" ClearSelectionOnLostFocus="False"
+                                         MaxHeight="160" MaxLength="4000"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+                              </StackPanel>
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Button Classes="accent" Command="{Binding SaveEditCommand}"
+                                        IsEnabled="{Binding !#EditTextInput.IsResolvingEmoji}"
+                                        Content="{loc:Text UiSave}" />
+                                <Button Classes="quiet" Command="{Binding CancelEditCommand}"
+                                        Content="{loc:Text Cancel}" />
+                              </StackPanel>
+                              <TextBlock Text="{loc:Text {Binding $parent[chat1:TextChatView].EditKeyboardHint}}"
+                                         FontSize="{DynamicResource RokatChatTinyFontSize}"
+                                         Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ContentControl.DataTemplates>
+                      </ContentControl>
+                      <chat2:ChatReactionsView Reactions="{Binding Reactions}" IsVisible="{Binding HasReactions}"
+                                               IsEnabled="{Binding CanReact}" Margin="0,3,0,0"
+                                               Catalog="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).ServerEmojis}" />
+                    </StackPanel>
+                    <StackPanel Classes="messageActions" Grid.Row="1" Grid.Column="2" Orientation="Horizontal"
+                                VerticalAlignment="Top" Classes.withJump="{Binding #HistoryJump.IsVisible}">
+                      <Button Classes="iconButton quiet" Command="{Binding DismissBotCommand}"
+                              IsVisible="{Binding IsTransientBot}" ToolTip.Tip="{loc:Text BotDismissMessage}">
+                        <LucideIcon Kind="X" Size="16" />
+                      </Button>
+                      <Button Classes="iconButton quiet messageActions" IsVisible="{Binding HasMessageActions}"
+                              ToolTip.Tip="{loc:Text MessageActions}">
+                        <LucideIcon Kind="Ellipsis" Size="16" />
+                        <Button.Flyout>
+                          <MenuFlyout>
+                            <MenuItem Header="{loc:Text ReplyMessage}" Command="{Binding ReplyCommand}"
+                                      Click="OnReplyFocus"
+                                      IsVisible="{Binding CanReply}">
+                              <MenuItem.Icon>
+                                <LucideIcon Kind="Reply" Size="16" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text AddReaction}" Click="OnShowReactionPicker"
+                                      IsVisible="{Binding CanReact}">
+                              <MenuItem.Icon>
+                                <LucideIcon Kind="FaceSlightlySmiling" Size="16" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text EditMessage}" Command="{Binding BeginEditCommand}"
+                                      IsVisible="{Binding CanEdit}">
+                              <MenuItem.Icon>
+                                <LucideIcon Kind="Pencil" Size="16" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text UiCopyLink}"
+                                      Command="{Binding $parent[chat1:TextChatView].((chat:TextChatViewModel)DataContext).CopyMessageLinkCommand}"
+                                      CommandParameter="{Binding}"
+                                      IsVisible="{Binding CanCopyMessageLink}">
+                              <MenuItem.Icon>
+                                <LucideIcon Kind="Link" Size="16" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text UiDelete}" Command="{Binding DeleteCommand}"
+                                      IsVisible="{Binding CanDeleteOwnMessage}">
+                              <MenuItem.Icon>
+                                <LucideIcon Kind="Trash" Size="16" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                            <Separator IsVisible="{Binding HasMessageAdminActions}" />
+                            <MenuItem Header="{loc:Text {Binding PinActionText}}" Command="{Binding PinCommand}"
+                                      Classes.adminAction="{Binding IsPinActionElevated}" IsVisible="{Binding CanManagePin}">
+                              <MenuItem.Icon>
+                                <LucideIcon Kind="Pin" Size="16" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text UiDelete}" Command="{Binding DeleteCommand}"
+                                      Classes.adminAction="{Binding IsModeratorDeleteActionElevated}" IsVisible="{Binding CanDeleteAsModerator}">
+                              <MenuItem.Icon>
+                                <LucideIcon Kind="Trash" Size="16" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                            <MenuItem Header="{loc:Text AutoModFlagWord}" Command="{Binding AddAutoModWordCommand}"
+                                      Classes.adminAction="{Binding IsAutoModActionElevated}" IsVisible="{Binding CanAddAutoModWord}">
+                              <MenuItem.Icon>
+                                <LucideIcon Kind="Shield" Size="16" />
+                              </MenuItem.Icon>
+                            </MenuItem>
+                          </MenuFlyout>
+                        </Button.Flyout>
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </DataTemplate>
+          </chat2:ChatTimeline.ItemTemplate>
+        </chat2:ChatTimeline>
+        <loading:LoadingSkeleton Grid.Row="0" Kind="Messages" Rows="1" Height="76" VerticalAlignment="Top"
+                               IsVisible="{Binding IsHistoryLoading}" Margin="12"
+                               DelayContext="{Binding SelectedSummary?.Id, FallbackValue={x:Null}}" />
+        <Border Grid.Row="0" IsVisible="{Binding #MessageItems.IsInitialPositioning}"
+                Background="{DynamicResource RokatChatSurfaceBrush}">
+          <loading:LoadingSkeleton Kind="Messages" Rows="8" Margin="12"
+                                 DelayContext="{Binding SelectedSummary?.Id, FallbackValue={x:Null}}" />
+        </Border>
+        <Grid Grid.Row="0" IsVisible="{Binding SelectedSummary?.CanRead, TargetNullValue=False}" IsHitTestVisible="False">
+          <Grid IsVisible="{Binding !IsInitialHistoryLoading}">
+            <StackPanel Classes="emptyState chat" IsVisible="{Binding !Messages.Count}">
+              <LucideIcon Kind="MessageSquare" />
+              <TextBlock Text="{loc:Text UiNoMessages}" IsVisible="{Binding !IsForumTopic}" />
+              <TextBlock Text="{loc:Text ForumTopicEmptyHistory}" IsVisible="{Binding IsForumTopic}" />
+            </StackPanel>
+          </Grid>
+        </Grid>
+        <Grid RowDefinitions="*,Auto" Margin="{Binding $parent[chat1:TextChatView].FormattingOverlayInset}">
+          <ui:NotificationHost x:Name="EditorNotifications" AboveComposer="True" />
+          <Button Grid.Row="1" x:Name="HistoryJump" Classes="iconButton historyJump" Click="OnHistoryJumpClick"
+                  IsVisible="{Binding #MessageItems.IsReadingHistory}"
+                  AutomationProperties.Name="{loc:Text {Binding #MessageItems.HistoryJumpLabel}}"
+                  ToolTip.Tip="{loc:Text {Binding #MessageItems.HistoryJumpLabel}}">
+            <LucideIcon Kind="ArrowDown" Size="18" />
+          </Button>
+        </Grid>
+        <ScrollViewer Grid.Row="1" MaxHeight="320" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      IsVisible="{Binding HasFileActivity}" Margin="16,4,16,0">
+          <StackPanel>
+            <ItemsControl ItemsSource="{Binding AttachmentSends}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local1:ChatAttachmentOutgoingItem">
+                  <Border IsVisible="{Binding IsVisible}" Background="{DynamicResource RokatInsetBrush}"
+                          CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10,8" Margin="0,0,0,6">
+                    <StackPanel Spacing="5">
+                      <TextBlock Text="{loc:Text {Binding Content}}" TextWrapping="Wrap" MaxLines="3"
+                                 TextTrimming="CharacterEllipsis"
+                                 IsVisible="{Binding Content, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}}" />
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <LucideIcon Kind="Paperclip" Size="14" VerticalAlignment="Center"
+                                    Foreground="{DynamicResource RokatMutedBrush}" />
+                        <TextBlock Grid.Column="1" Text="{loc:Text {Binding FilesText}}"
+                                   TextTrimming="CharacterEllipsis" ToolTip.Tip="{loc:Text {Binding FilesText}}"
+                                   FontSize="{DynamicResource RokatChatSmallFontSize}" />
+                      </Grid>
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{loc:Text {Binding StateText}}" TextWrapping="Wrap" MaxLines="3"
+                                   ToolTip.Tip="{loc:Text {Binding StateText}}" VerticalAlignment="Center"
+                                   FontSize="{DynamicResource RokatChatSmallFontSize}"
+                                   Foreground="{DynamicResource RokatMutedBrush}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                          <Button Classes="iconButton quiet compactTransferAction" IsVisible="{Binding CanRetry}"
+                                  Command="{Binding RetryCommand}" ToolTip.Tip="{loc:Text UiRetrySending}">
+                            <LucideIcon Kind="RotateCw" Size="14" />
+                          </Button>
+                          <Button Classes="iconButton quiet compactTransferAction" IsVisible="{Binding CanCancel}"
+                                  Command="{Binding CancelCommand}" ToolTip.Tip="{loc:Text Cancel}">
+                            <LucideIcon Kind="X" Size="14" />
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                      <ProgressBar Height="{DynamicResource RokatMeterTrackHeight}" Minimum="0" Maximum="100"
+                                   Value="{Binding Progress}" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <files1:FileDownloadsView DataContext="{Binding Downloads}" />
+          </StackPanel>
+        </ScrollViewer>
+        <StackPanel Grid.Row="0" Classes="emptyState chat" animation:UiMotion.IsShown="{Binding !HasReadableChannels}"
+                    animation:UiMotion.Effect="Fade">
+          <LucideIcon Kind="Hash" />
+          <TextBlock Text="{loc:Text {Binding EmptyChannelText}}" />
+        </StackPanel>
+      </Grid>
+      <Border x:Name="ComposerFormattingOverlay" Grid.Row="1" ZIndex="10" Margin="16,0,16,4"
+              VerticalAlignment="Bottom" Background="{DynamicResource RokatPopupBrush}"
+              BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+              CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8"
+              IsVisible="{Binding #ComposerFormatting.IsVisible}">
+        <StackPanel Spacing="4">
+          <Border animation:UiMotion.IsShown="{Binding #ComposerFormatting.IsPreview}" animation:UiMotion.Effect="Fade"
+                  Background="{DynamicResource RokatInsetBrush}" Padding="8"
+                  CornerRadius="{DynamicResource ControlCornerRadius}">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{loc:Text UiPreview}" FontSize="{DynamicResource RokatChatSmallFontSize}"
+                         Foreground="{DynamicResource RokatMutedBrush}" />
+              <ScrollViewer MaxHeight="180" Classes="formScroll">
+                <chat2:SafeMarkdownView Markdown="{Binding Composer.Draft}" UseMarkdown="{Binding CanUseMarkdown}"
+                                        ServerEmojis="{Binding ServerEmojis}" IsLivePreview="True" />
+              </ScrollViewer>
+            </StackPanel>
+          </Border>
+          <chat2:MarkdownFormattingBar x:Name="ComposerFormatting" Editor="{Binding #MessageComposer.Editor}"
+                                       IsTransientOverlay="True" RelatedPopup="{Binding #MessageComposer.MentionPopupElement}"
+                                       IsFormattingAllowed="{Binding CanUseMarkdown}" IsEnabled="{Binding CanCompose}" />
+        </StackPanel>
+      </Border>
+      <StackPanel Grid.Row="2" IsVisible="{Binding SelectedSummary?.CanRead, TargetNullValue=True}" Spacing="6" Margin="16,8,16,12">
+        <ContentControl x:Name="BotCommandPanel"
+                        ContentTemplate="{StaticResource BotCommandComposerTemplate}"
+                        animation:UiMotion.IsShown="{Binding IsBotCommandOpen}" animation:UiMotion.Effect="Up" />
+        <chat1:MessageComposerView x:Name="MessageComposer" DataContext="{Binding Composer}" />
+      </StackPanel>
+      <files1:DownloadNoticesView DataContext="{Binding Downloads}" />
+      <ContentControl ZIndex="20" Classes="featureComposer" Classes.voice="{Binding !IsPollComposerOpen}"
+                      Classes.poll="{Binding IsPollComposerOpen}" Content="{Binding FeatureComposerContent}"
+                      ContentTemplate="{StaticResource FeatureComposerTemplate}" />
+    </Grid>
+    <Panel ZIndex="25" ClipToBounds="True" IsEnabled="{Binding !IsMessageDeleteConfirmationOpen}">
+      <ContentControl Classes="channelSearchPanel" Classes.hasResults="{Binding SearchPanel.HasResults, FallbackValue=False}"
+                      animation:UiMotion.Effect="Right" animation:UiMotion.IsShown="{Binding IsSearchOpen}"
+                      HorizontalAlignment="Right" VerticalAlignment="Top"
+                      MaxWidth="{Binding $parent[chat1:TextChatView].Bounds.Width}"
+                      MaxHeight="{Binding $parent[chat1:TextChatView].Bounds.Height}" />
+    </Panel>
+    <Grid IsVisible="{Binding IsMessageDeleteConfirmationOpen}" Background="{DynamicResource RokatOverlayBrush}"
+          ZIndex="40" KeyboardNavigation.TabNavigation="Cycle" KeyDown="OnMessageDeleteKeyDown">
+      <Border Background="{DynamicResource RokatPanelBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+              BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="16"
+              Margin="16" MaxWidth="440" VerticalAlignment="Center">
+        <ScrollViewer Classes="formScroll">
+          <StackPanel Spacing="12">
+            <TextBlock Classes="sectionTitle" Text="{loc:Text MessageDeleteQuestion}" TextWrapping="Wrap" />
+            <StackPanel Spacing="4">
+              <TextBlock Text="{Binding MessageToDelete?.AuthorDisplayName}" FontWeight="SemiBold"
+                         TextTrimming="CharacterEllipsis" />
+              <Border Name="MessageDeletePreview" MaxHeight="124" ClipToBounds="True"
+                      IsHitTestVisible="False" IsEnabled="False" KeyboardNavigation.TabNavigation="None">
+                <Border.OpacityMask>
+                  <MultiBinding Converter="{x:Static appConverters:ClippedMessagePreviewMaskConverter.Instance}">
+                    <Binding Path="#DeletePreviewScroll.Extent" />
+                    <Binding Path="#DeletePreviewScroll.Viewport" />
+                  </MultiBinding>
+                </Border.OpacityMask>
+                <ScrollViewer x:Name="DeletePreviewScroll" VerticalScrollBarVisibility="Hidden"
+                              HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                  <chat2:SafeMarkdownView Markdown="{Binding MessageToDelete?.PlainContent}"
+                                          UseMarkdown="{Binding MessageToDelete?.UseMarkdown, TargetNullValue=False}"
+                                          IsReadOnlyPreview="True" IsHitTestVisible="False" />
+                </ScrollViewer>
+              </Border>
+              <TextBlock Text="{loc:Text {Binding MessageToDelete?.DeleteAttachmentsPreview}}"
+                         IsVisible="{Binding MessageToDelete?.DeleteAttachmentsPreview, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}}"
+                         Classes="settingsHelp" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <TextBlock Text="{loc:Text MessageDeleteWarning}" Classes="settingsHelp" />
+            <WrapPanel ItemSpacing="8" LineSpacing="6" HorizontalAlignment="Right">
+              <Button x:Name="CancelMessageDeleteButton" Classes="quiet" Content="{loc:Text Cancel}"
+                      Command="{Binding CancelMessageDeleteCommand}" />
+              <Button Classes="danger" Content="{loc:Text UiDelete}" Command="{Binding ConfirmMessageDeleteCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+    <Grid x:Name="FileDropOverlay" IsVisible="False" IsHitTestVisible="False" ZIndex="30">
+      <Border Background="{DynamicResource RokatChatSurfaceBrush}" Opacity="0.4" />
+      <Grid Margin="16">
+        <Border Classes="rokatPanel" MaxWidth="360" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <LucideIcon Kind="FileUp" Size="24" Foreground="{DynamicResource RokatAccentTextBrush}"
+                        VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Spacing="4">
+              <TextBlock Text="{loc:Text ChatDropFilesTitle}" FontSize="{DynamicResource RokatChatFontSize}"
+                         FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text ChatDropFilesHint}" FontSize="{DynamicResource RokatChatSmallFontSize}"
+                         Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Panel>
+</UserControl>

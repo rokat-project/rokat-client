@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:files="clr-namespace:Rokat.Desktop.Controls.Files"
+             x:Class="Rokat.Desktop.Controls.Files.AudioCatalogInfo">
+  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+    <Grid x:Name="ArtArea" Width="56" Height="56" VerticalAlignment="Center">
+      <Border x:Name="ArtFrame" CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True" IsVisible="False"
+              Background="{DynamicResource RokatPanelBrush}">
+        <Image x:Name="Artwork" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      </Border>
+      <LucideIcon x:Name="FallbackIcon" Kind="AudioLines" Size="24" Foreground="{DynamicResource RokatMutedBrush}"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+    </Grid>
+    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+      <files:CatalogFileNameText x:Name="OriginalName" MaxLines="2" TextWrapping="Wrap"
+                                 LineHeight="{DynamicResource RokatCatalogTileLineHeight}"
+                                 FontSize="{DynamicResource RokatUiFontSize}" />
+      <TextBlock x:Name="TrackTitle" IsVisible="False" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                 FontSize="{DynamicResource RokatUiFontSize}" FontWeight="Medium" />
+      <TextBlock x:Name="TrackArtist" IsVisible="False" TextTrimming="CharacterEllipsis"
+                 FontSize="{DynamicResource RokatSecondaryFontSize}" Foreground="{DynamicResource RokatMutedBrush}" />
+    </StackPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             x:Class="Rokat.Desktop.Views.Chat.DirectFileDraftsView" x:DataType="chat:DirectMessagesViewModel">
+  <Border Background="{DynamicResource RokatInsetBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+          Padding="10,6">
+    <Panel>
+      <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding ShowGroupTransfer}">
+        <LucideIcon Kind="FileUp" Size="16" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+        <TextBlock Text="{loc:Text {Binding PendingDraftLabel}}" Classes="settingsHelp" VerticalAlignment="Center" />
+      </StackPanel>
+      <StackPanel Spacing="4" IsVisible="{Binding !ShowGroupTransfer}">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4" IsVisible="{Binding HasMultipleDrafts}">
+          <TextBlock Text="{loc:Text {Binding FileDraftSummary}}" FontWeight="SemiBold" VerticalAlignment="Center"
+                     TextWrapping="Wrap" />
+          <Button Grid.Column="1" Classes="quiet iconButton" Command="{Binding OfferFileFromPickerCommand}"
+                  ToolTip.Tip="{loc:Text DirectFilesAddMore}" AutomationProperties.Name="{loc:Text DirectFilesAddMore}">
+            <LucideIcon Kind="Plus" Size="16" />
+          </Button>
+          <Button Grid.Column="2" Classes="quiet iconButton" Command="{Binding RemoveAllFileDraftsCommand}"
+                  ToolTip.Tip="{loc:Text DirectFilesClearDraft}" AutomationProperties.Name="{loc:Text DirectFilesClearDraft}">
+            <LucideIcon Kind="Trash" Size="16" />
+          </Button>
+          <Button Grid.Column="3" Classes="accent" Content="{loc:Text {Binding OfferDraftsLabel}}"
+                  Command="{Binding OfferAllDraftsCommand}" IsEnabled="{Binding CanOfferDraft}" />
+        </Grid>
+        <ScrollViewer MaxHeight="138" Classes="formScroll" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding FileDrafts}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="chat:DirectFileDraft">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" MinHeight="36">
+                  <LucideIcon Kind="FileUp" Size="16" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" ToolTip.Tip="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding SizeLabel}" Classes="settingsHelp" IsVisible="{Binding !Unavailable}" />
+                    <TextBlock Text="{loc:Text DirectFilesMissing}" Classes="errorMessage" IsVisible="{Binding Unavailable}"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Command="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).OfferDraftCommand}"
+                          IsVisible="{Binding !Unavailable}"
+                          CommandParameter="{Binding}" AutomationProperties.Name="{loc:Text DirectFilesSendOne}"
+                          ToolTip.Tip="{loc:Text DirectFilesSendOne}"
+                          Classes.accent="{Binding !$parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).HasMultipleDrafts}"
+                          Classes.quiet="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).HasMultipleDrafts}"
+                          Classes.iconButton="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).HasMultipleDrafts}"
+                          IsEnabled="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).CanOfferDraft}">
+                    <Panel>
+                      <TextBlock Text="{loc:Text DirectMessagesOfferFile}"
+                                 IsVisible="{Binding !$parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).HasMultipleDrafts}" />
+                      <LucideIcon Kind="Send" Size="16"
+                                  IsVisible="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).HasMultipleDrafts}" />
+                    </Panel>
+                  </Button>
+                  <Button Grid.Column="2" Classes="quiet iconButton" CommandParameter="{Binding}" IsVisible="{Binding Unavailable}"
+                          Command="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).CheckFileDraftCommand}"
+                          ToolTip.Tip="{loc:Text UiRetry}" AutomationProperties.Name="{loc:Text UiRetry}">
+                    <LucideIcon Kind="RotateCw" Size="16" />
+                  </Button>
+                  <Button Grid.Column="3" Classes="iconButton quiet" CommandParameter="{Binding}"
+                          Command="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).RemoveFileDraftCommand}"
+                          ToolTip.Tip="{loc:Text UiRemoveFile}" AutomationProperties.Name="{loc:Text UiRemoveFile}">
+                    <LucideIcon Kind="X" Size="16" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+    </Panel>
+  </Border>
+</UserControl>

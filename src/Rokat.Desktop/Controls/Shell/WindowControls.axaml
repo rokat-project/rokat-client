@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             x:Class="Rokat.Desktop.Controls.Shell.WindowControls">
+  <UserControl.Styles>
+    <Style Selector="Button.captionButton">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Button.captionClose:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatDangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatDangerForegroundBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Orientation="Horizontal">
+    <Button x:Name="MinimizeButton" Classes="iconButton captionButton" Click="OnMinimize"
+            WindowDecorationProperties.ElementRole="MinimizeButton"
+            ToolTip.Tip="{loc:Text WindowMinimize}">
+      <LucideIcon Kind="Minus" Size="16" />
+    </Button>
+    <Button x:Name="MaximizeButton" Classes="iconButton captionButton" Click="OnMaximize"
+            WindowDecorationProperties.ElementRole="MaximizeButton"
+            ToolTip.Tip="{loc:Text WindowMaximize}">
+      <LucideIcon Kind="Square" Size="14" />
+    </Button>
+    <Button x:Name="RestoreButton" Classes="iconButton captionButton" Click="OnMaximize" IsVisible="False"
+            WindowDecorationProperties.ElementRole="MaximizeButton"
+            ToolTip.Tip="{loc:Text WindowRestore}">
+      <LucideIcon Kind="Copy" Size="14" />
+    </Button>
+    <Button Classes="iconButton captionButton captionClose" Click="OnClose"
+            WindowDecorationProperties.ElementRole="CloseButton"
+            ToolTip.Tip="{loc:Text UiClose}">
+      <LucideIcon Kind="X" Size="18" />
+    </Button>
+  </StackPanel>
+</UserControl>

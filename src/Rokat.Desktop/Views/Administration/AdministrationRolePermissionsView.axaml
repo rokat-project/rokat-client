@@ -1,0 +1,79 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:local="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             xmlns:data="using:Avalonia.Data.Converters"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationRolePermissionsView"
+             x:DataType="administration:AdministrationViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="ToggleSwitch.settingsSwitch:disabled TextBlock.settingsTitle">
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    </Style>
+    <Style Selector="Expander.rolePermissions /template/ ToggleButton">
+      <Setter Property="MinHeight" Value="46" />
+      <Setter Property="Padding" Value="14,8" />
+    </Style>
+    <Style Selector="Expander.rolePermissions:expanded /template/ ToggleButton:not(:pointerover) /template/ Border#HeaderInteractionSurface">
+      <Setter Property="Background" Value="{DynamicResource RokatChatSurfaceBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Classes="settingsPage">
+    <TextBlock Text="{loc:Text AdminRolePermissionsNoMatches}" Classes="settingsHelp"
+               IsVisible="{Binding !HasRolePermissionMatches}" TextWrapping="Wrap" />
+    <ItemsControl ItemsSource="{Binding RolePermissionGroups}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="local:AdministrationPermissionGroup">
+          <Expander Classes="settingsExpander rolePermissions" Padding="14,0" Margin="0,0,0,8"
+                    IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+                    IsVisible="{Binding HasVisiblePermissions}">
+            <Expander.Header>
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+                <LucideIcon Kind="{Binding NameKey, Converter={x:Static converters:AdministrationIconConverters.PermissionGroupToIcon}}" Size="16" Foreground="{DynamicResource RokatMutedBrush}"
+                            VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text {Binding Name}}" Classes="settingsTitle" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="2" Text="{loc:Text {Binding EnabledSummary}}" Classes="settingsHelp"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </Expander.Header>
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding FilteredPermissions}"
+                            IsEnabled="{Binding $parent[UserControl].((administration:AdministrationViewModel)DataContext).CanEditRole}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="local:AdministrationPermissionItem">
+                    <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1"
+                            Padding="0,12" ToolTip.Tip="{loc:Text {Binding RoleDescription}}">
+                      <ToggleSwitch IsChecked="{Binding Allowed, Mode=TwoWay}" IsEnabled="{Binding CanEdit}"
+                                    Classes="settingsSwitch">
+                        <StackPanel Classes="settingsDescription">
+                          <TextBlock Text="{loc:Text {Binding RoleName}}" Classes="settingsTitle"
+                                     TextWrapping="Wrap" />
+                          <TextBlock Text="{loc:Text {Binding RoleDescription}}" Classes="settingsHelp"
+                                     TextWrapping="Wrap"
+                                     IsVisible="{Binding IsBaseChannelAccess}" />
+                          <TextBlock Text="{loc:Text {Binding RoleDescription}}" Classes="settingsHelp"
+                                     TextWrapping="Wrap">
+                            <TextBlock.IsVisible>
+                              <MultiBinding Converter="{x:Static data:BoolConverters.And}">
+                                <Binding Path="!IsBaseChannelAccess" />
+                                <Binding Path="$parent[UserControl].((administration:AdministrationViewModel)DataContext).RolePermissionSearch"
+                                         Converter="{x:Static data:StringConverters.IsNotNullOrEmpty}" />
+                              </MultiBinding>
+                            </TextBlock.IsVisible>
+                          </TextBlock>
+                          <TextBlock Text="{loc:Text {Binding UnavailableReason}}" Classes="settingsHelp"
+                                     IsVisible="{Binding HasUnavailableReason}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </ToggleSwitch>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Expander>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

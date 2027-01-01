@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="System.Threading.RateLimiting"/>
+  </ItemGroup>
+  <PropertyGroup>
+    <RokatGameCatalogDirectory Condition="'$(RokatGameCatalogDirectory)' == ''">$(MSBuildProjectDirectory)</RokatGameCatalogDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(RokatGameCatalogDirectory)/catalog-manifest.json" LogicalName="Rokat.GameActivity.catalog-manifest.json"/>
+    <EmbeddedResource Include="$(RokatGameCatalogDirectory)/detectable.json.gz" LogicalName="Rokat.GameActivity.detectable.json.gz"/>
+    <EmbeddedResource Include="$(RokatGameCatalogDirectory)/game-icons.bin" LogicalName="Rokat.GameActivity.game-icons.bin"/>
+  </ItemGroup>
+</Project>

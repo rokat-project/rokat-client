@@ -1,0 +1,263 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:contracts="using:Rokat.Contracts.Channels"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:administration="clr-namespace:Rokat.Desktop.Views.Administration"
+             xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Administration.ServerEmojiCatalogView" x:Name="CatalogView"
+             x:DataType="chat:ServerEmojiCatalogViewModel" Container.Name="emojiCatalogBody" Container.Sizing="Width">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="ListBox.emojiCatalog ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="2,0" />
+    </Style>
+    <Style Selector="ListBox.emojiDrafts ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="2,0" />
+    </Style>
+    <Style Selector="ListBox.emojiCatalog ListBoxItem:nth-child(1) Border.adminTableRow">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.emojiImagePicker">
+      <Setter Property="ToolTip.Tip" Value="{loc:Text UiAddEmoji}" />
+      <Setter Property="AutomationProperties.Name" Value="{loc:Text UiAddEmoji}" />
+    </Style>
+    <Style Selector="Button.emojiImagePicker.emojiFileSelected">
+      <Setter Property="ToolTip.Tip" Value="{loc:Text ServerEmojiAddMore}" />
+      <Setter Property="AutomationProperties.Name" Value="{loc:Text ServerEmojiAddMore}" />
+    </Style>
+    <Style Selector="TextBox.emojiCatalogSearch">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Button.emojiSubmit">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="TextBox.emojiNameInput">
+      <Setter Property="MinWidth" Value="200" />
+    </Style>
+    <ContainerQuery Name="emojiCatalogBody" Query="max-width:640">
+      <Style Selector="TextBlock.emojiCatalogTitle">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="TextBox.emojiCatalogSearch">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+      </Style>
+      <Style Selector="TextBox.emojiNameInput">
+        <Setter Property="MinWidth" Value="0" />
+      </Style>
+      <Style Selector="Button.emojiSubmit">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="emojiCatalogBody" Query="max-width:440">
+      <Style Selector="Grid.emojiPickerLabel">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <StackPanel Classes="settingsPage" Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+    <Grid RowDefinitions="Auto,Auto" ColumnSpacing="12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="*" MaxWidth="260" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock x:Name="CatalogTitle" Text="{loc:Text AdminEmojiTitle}" Classes="sectionTitle emojiCatalogTitle"
+                 VerticalAlignment="Center" TextWrapping="Wrap" />
+      <TextBox Classes="emojiCatalogSearch" Text="{Binding SearchQuery}" VerticalAlignment="Center"
+               IsVisible="{Binding HasAvailable}" PlaceholderText="{loc:Text ServerEmojiSearch}" />
+      <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center"
+                  IsVisible="{Binding CanManage}">
+        <ui:HelpIndicator x:Name="EmojiRequirementsHelp" AutomationProperties.Name="{loc:Text ServerEmojiUploadLimits}"
+                          AutomationProperties.HelpText="{loc:Text ServerEmojiHelp}">
+          <LucideIcon Kind="CircleQuestionMark" Size="18" />
+          <ToolTip.Tip>
+            <TextBlock Text="{loc:Text ServerEmojiHelp}" TextWrapping="Wrap" MaxWidth="260" />
+          </ToolTip.Tip>
+        </ui:HelpIndicator>
+        <Button Classes="emojiImagePicker" Classes.emojiFileSelected="{Binding HasAnyUploadDraft}"
+                Command="{Binding ChooseImagesCommand}" CommandParameter="{Binding #CatalogView.ImagesPicker}"
+                IsEnabled="{Binding CanEditCatalog}">
+          <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <LucideIcon Kind="Plus" Size="16" VerticalAlignment="Center" />
+            <Grid Classes="emojiPickerLabel">
+              <TextBlock Text="{loc:Text UiAddEmoji}" IsVisible="{Binding !HasAnyUploadDraft}" />
+              <TextBlock Text="{loc:Text ServerEmojiAddMore}" IsVisible="{Binding HasAnyUploadDraft}" />
+            </Grid>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+    </Grid>
+    <Border Classes="settingsCard">
+      <StackPanel Classes="settingsField">
+        <StackPanel Classes="settingsField" MaxWidth="520" HorizontalAlignment="Left">
+          <StackPanel.IsVisible>
+            <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+              <Binding Path="CanManage" />
+              <Binding Path="HasSelection" />
+            </MultiBinding>
+          </StackPanel.IsVisible>
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" IsVisible="{Binding HasSelection}">
+            <profile:ProfileMediaView Width="44" Height="44" Content="{Binding SelectedPreview}"
+                HoverOnly="True" ServerEmoji="True" Stretch="Uniform" />
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding SelectedFileName}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"
+                         ToolTip.Tip="{Binding SelectedFileName}" />
+              <TextBlock Text="{loc:Text {Binding SelectedFileDescription}}" Classes="settingsHelp" />
+            </StackPanel>
+            <Button Grid.Column="2" Content="{loc:Text UiReplace}" Classes="quiet"
+                    Command="{Binding ChooseImageCommand}" CommandParameter="{Binding #CatalogView.ImagePicker}"
+                    IsEnabled="{Binding CanEditCatalog}" VerticalAlignment="Center" />
+          </Grid>
+          <StackPanel IsVisible="{Binding HasSelection}" Spacing="6">
+            <TextBlock Text="{loc:Text ServerEmojiName}" Classes="settingsTitle" />
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+              <TextBox Classes="emojiNameInput" Text="{Binding Name}" MaxLength="32"
+                       IsEnabled="{Binding CanEditCatalog}" />
+              <Button Classes="accent emojiSubmit" Command="{Binding UploadSelectedCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <LucideIcon Kind="Upload" Size="16" />
+                  <TextBlock Text="{loc:Text UiAddEmoji}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <TextBlock Text="{loc:Text ServerEmojiNameHelp}" Classes="settingsHelp" IsVisible="{Binding !HasNameError}" />
+            <TextBlock Text="{loc:Text {Binding NameValidationText}}" Classes="errorMessage" TextWrapping="Wrap"
+                       IsVisible="{Binding HasNameError}" />
+          </StackPanel>
+        </StackPanel>
+        <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelUploadSelectionCommand}"
+                HorizontalAlignment="Left" IsVisible="{Binding CanCancelUploadSelection}" />
+        <StackPanel IsVisible="{Binding ShowUploadBatch}" Spacing="8">
+          <TextBlock Text="{loc:Text ServerEmojiBatchTitle}" Classes="settingsTitle" />
+          <ListBox Classes="emojiDrafts" MaxHeight="360" ItemsSource="{Binding UploadDrafts}" Background="Transparent" BorderThickness="0"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="chat:ServerEmojiUploadDraft">
+                  <Border Classes="adminTableRow" Padding="8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <profile:ProfileMediaView Width="40" Height="40" Content="{Binding Preview}"
+                                                ServerEmoji="True" Stretch="Uniform" IsVisible="{Binding HasImage}" />
+                      <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="{Binding FileName}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FileName}" />
+                        <TextBox Text="{Binding Name, Mode=TwoWay}" MaxLength="32" AutomationProperties.Name="{loc:Text ServerEmojiName}"
+                                 IsVisible="{Binding HasImage}"
+                                 IsEnabled="{Binding $parent[administration:ServerEmojiCatalogView].((chat:ServerEmojiCatalogViewModel)DataContext).CanEditCatalog}" />
+                        <TextBlock Text="{loc:Text {Binding Error}}" Classes="errorMessage" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="iconButton quiet" ToolTip.Tip="{loc:Text UiRemoveFile}"
+                              AutomationProperties.Name="{loc:Text UiRemoveFile}"
+                              IsVisible="{Binding !Uploaded}"
+                              Command="{Binding $parent[administration:ServerEmojiCatalogView].((chat:ServerEmojiCatalogViewModel)DataContext).RemoveUploadDraftCommand}"
+                              CommandParameter="{Binding}" IsEnabled="{Binding $parent[administration:ServerEmojiCatalogView].((chat:ServerEmojiCatalogViewModel)DataContext).CanEditCatalog}">
+                        <LucideIcon Kind="X" Size="16" />
+                      </Button>
+                      <LucideIcon Grid.Column="2" Kind="Check" Size="18" Width="32" IsVisible="{Binding Uploaded}"
+                                  VerticalAlignment="Center" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Text="{loc:Text {Binding BatchProgress}}" Classes="settingsHelp" TextWrapping="Wrap" />
+          <WrapPanel Classes="settingsActions">
+            <Button Classes="accent" Content="{loc:Text {Binding BatchActionText}}" Command="{Binding UploadBatchCommand}" />
+            <Button Content="{loc:Text Cancel}" Command="{Binding CancelUploadBatchCommand}" IsEnabled="{Binding CanCancelBatch}" />
+          </WrapPanel>
+        </StackPanel>
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding OperationMessage}}" IsError="{Binding StatusIsError}" IsPending="{Binding Busy}"
+                         EventKey="{Binding Status}" DismissCommand="{Binding DismissStatusCommand}" />
+        </ui:StatusStack>
+        <Button Content="{loc:Text UiRetry}" Command="{Binding RefreshCommand}" HorizontalAlignment="Left"
+                IsVisible="{Binding ShowCatalogRefreshRetry}" IsEnabled="{Binding !Busy}" />
+        <loading:LoadingSkeleton Rows="3" IsVisible="{Binding IsInitialLoading}" />
+        <StackPanel Spacing="8" IsVisible="{Binding ShowCatalogLoadError}">
+          <TextBlock Classes="contentError" Text="{loc:Text {Binding CatalogLoadError}}" />
+          <Button Content="{loc:Text UiRetry}" HorizontalAlignment="Center"
+                  IsEnabled="{Binding !Busy}" Command="{Binding RefreshCommand}" />
+        </StackPanel>
+        <TextBlock Text="{loc:Text ServerEmojiEmpty}" Classes="settingsHelp" IsVisible="{Binding ShowEmptyCatalog}" />
+        <TextBlock Text="{loc:Text UiNoEmojiFound}" Classes="settingsHelp"
+                   IsVisible="{Binding HasNoSearchResults}" />
+        <Border Classes="adminConfirmation" IsVisible="{Binding IsRenaming}">
+          <StackPanel Classes="settingsField">
+            <TextBlock Text="{loc:Text ServerEmojiRename}" Classes="settingsTitle" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <chat1:ChatEmojiView Width="32" Height="32" Emoji="{Binding RenameReactionKey}" Catalog="{Binding}" />
+              <TextBlock Grid.Column="1" Text="{Binding RenameCurrentName, StringFormat=':{0}:'}" VerticalAlignment="Center"
+                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RenameCurrentName}" />
+            </Grid>
+            <TextBox x:Name="RenameInput" Text="{Binding RenameName, Mode=TwoWay}" MaxLength="32"
+                     IsEnabled="{Binding CanEditCatalog}" AutomationProperties.Name="{loc:Text ServerEmojiName}" />
+            <TextBlock Text="{loc:Text {Binding RenameValidation}}" Classes="settingsHelp" IsVisible="{Binding !HasRenameError}" />
+            <TextBlock Text="{loc:Text {Binding RenameValidation}}" Classes="errorMessage" IsVisible="{Binding HasRenameError}" TextWrapping="Wrap" />
+            <WrapPanel Classes="settingsActions">
+              <Button Classes="accent" Content="{loc:Text UiSave}" Command="{Binding SaveRenameCommand}" />
+              <Button Content="{loc:Text ServerEmojiRenameUseCurrent}" Command="{Binding AcceptRenameSnapshotCommand}"
+                      IsVisible="{Binding RenameNeedsReview}" IsEnabled="{Binding CanAcceptRenameSnapshot}" />
+              <Button Content="{loc:Text UiRetry}" Command="{Binding RefreshCommand}"
+                      IsVisible="{Binding RenameNeedsRefresh}" IsEnabled="{Binding !Busy}" />
+              <Button Content="{loc:Text Cancel}" Command="{Binding CancelRenameCommand}" IsEnabled="{Binding !Busy}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <ListBox Classes="emojiCatalog" ItemsSource="{Binding FilteredEmojis}" MaxHeight="520"
+                 Background="Transparent" BorderThickness="0" IsVisible="{Binding HasAvailable}"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 ScrollViewer.VerticalScrollBarVisibility="Hidden">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="contracts:ServerEmojiDto">
+              <Border Classes="adminTableRow">
+                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                  <chat1:ChatEmojiView Width="32" Height="32" VerticalAlignment="Center" Emoji="{Binding ReactionKey}"
+                      Catalog="{Binding $parent[administration:ServerEmojiCatalogView].((chat:ServerEmojiCatalogViewModel)DataContext)}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name, StringFormat=':{0}:'}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  <Button Grid.Column="2" Classes="iconButton quiet" ToolTip.Tip="{loc:Text ServerEmojiRename}"
+                          AutomationProperties.Name="{loc:Text ServerEmojiRename}"
+                          Command="{Binding $parent[administration:ServerEmojiCatalogView].((chat:ServerEmojiCatalogViewModel)DataContext).BeginRenameCommand}"
+                          CommandParameter="{Binding}"
+                          Click="OnRenameClick"
+                          IsVisible="{Binding $parent[administration:ServerEmojiCatalogView].((chat:ServerEmojiCatalogViewModel)DataContext).CanManage}"
+                          IsEnabled="{Binding $parent[administration:ServerEmojiCatalogView].((chat:ServerEmojiCatalogViewModel)DataContext).CanEditCatalog}">
+                    <LucideIcon Kind="Pencil" Size="17" />
+                  </Button>
+                  <Button Grid.Column="3" Classes="iconButton quiet"
+                          AutomationProperties.Name="{loc:Text UiDelete}"
+                          Command="{Binding $parent[administration:ServerEmojiCatalogView].((chat:ServerEmojiCatalogViewModel)DataContext).PrepareDeleteCommand}"
+                          CommandParameter="{Binding}"
+                          IsEnabled="{Binding $parent[administration:ServerEmojiCatalogView].((chat:ServerEmojiCatalogViewModel)DataContext).CanEditCatalog}"
+                          ToolTip.Tip="{loc:Text UiDelete}">
+                    <LucideIcon Kind="Trash" Size="17" Foreground="{DynamicResource RokatDangerBrush}" />
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Border Classes="adminConfirmation" IsVisible="{Binding HasPendingDeletion}">
+          <StackPanel Classes="settingsField">
+            <TextBlock Text="{loc:Text ServerEmojiDeleteHelp}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding PendingDeletionName}" FontWeight="SemiBold" />
+            <WrapPanel Classes="settingsActions" IsEnabled="{Binding CanEditCatalog}">
+              <Button Content="{loc:Text UiDelete}" Command="{Binding ConfirmDeleteCommand}" Classes="danger" />
+              <Button Content="{loc:Text Cancel}" Command="{Binding CancelDeleteCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

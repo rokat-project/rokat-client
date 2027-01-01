@@ -1,0 +1,27 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="using:Rokat.Desktop.Localization"
+                    xmlns:profile="using:Rokat.Desktop.ViewModels.Profile"
+                    xmlns:views="using:Rokat.Desktop.Views.Profile">
+  <DataTemplate x:Key="ProfilePreviewTemplate" x:DataType="profile:ProfileEditorViewModel">
+    <StackPanel Spacing="12" Margin="0,0,0,16">
+      <TextBlock Text="{loc:Text ProfileLivePreview}" Classes="sectionTitle" />
+      <views:ProfileCardView DataContext="{Binding Preview}" />
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <LucideIcon Kind="Info" Size="16" Classes="settingsIcon" VerticalAlignment="Top" />
+        <TextBlock Grid.Column="1" Classes="settingsHelp" Text="{loc:Text SettingsProfilePreviewHint}" />
+      </Grid>
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="CompactProfilePreviewTemplate" x:DataType="profile:ProfileEditorViewModel">
+    <Button HorizontalAlignment="Left" Content="{loc:Text ProfileLivePreview}">
+      <Button.Flyout>
+        <Flyout>
+          <ScrollViewer MaxHeight="350" Width="306" Classes="formScroll">
+            <views:ProfileCardView DataContext="{Binding Preview}" />
+          </ScrollViewer>
+        </Flyout>
+      </Button.Flyout>
+    </Button>
+  </DataTemplate>
+</ResourceDictionary>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="34" viewBox="0 0 120 34" role="img" aria-labelledby="title">
+  <title id="title">Download Rokat for Windows</title>
+  <rect width="120" height="34" rx="7" fill="#B5ACFF"/>
+  <g fill="#191730">
+    <path d="M12 10h6.5v6.5H12zm7.5 0H26v6.5h-6.5zM12 17.5h6.5V24H12zm7.5 0H26V24h-6.5z"/>
+    <text x="34" y="22" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="600">Windows</text>
+  </g>
+  <path d="M102 10.5v9m-4-4 4 4 4-4M96.5 23h11" fill="none" stroke="#191730" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

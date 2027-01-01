@@ -1,0 +1,1086 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="using:Avalonia.Data.Converters"
+        xmlns:appearance="clr-namespace:Rokat.Desktop.Infrastructure.Appearance"
+        xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:measurements="clr-namespace:Rokat.Desktop.Controls.Measurements"
+        xmlns:ui="using:Rokat.Desktop.Controls"
+        x:CompileBindings="False">
+  <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent2.axaml" />
+  <StyleInclude Source="avares://Rokat.Desktop/Themes/RokatDisclosure.axaml" />
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="RokatContentLinkBrush" Color="#005FA3" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="RokatContentLinkBrush" Color="#8DBBFF" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Default">
+          <SolidColorBrush x:Key="RokatContentLinkBrush" Color="#8DBBFF" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <CornerRadius x:Key="ControlCornerRadius">4</CornerRadius>
+      <StaticResource x:Key="OverlayCornerRadius" ResourceKey="ControlCornerRadius" />
+      <Thickness x:Key="RokatControlPadding">12,8</Thickness>
+      <Thickness x:Key="RokatControlBorderThickness">1</Thickness>
+      <x:Double x:Key="RokatControlMinHeight">36</x:Double>
+      <FontFamily x:Key="RokatUiFontFamily">avares://Rokat.Desktop/Assets/Fonts/Geist#Geist</FontFamily>
+      <x:Double x:Key="RokatUiFontSize">15</x:Double>
+      <x:Double x:Key="RokatSecondaryFontSize">13</x:Double>
+      <x:Double x:Key="RokatCatalogTileLineHeight">18</x:Double>
+      <x:Double x:Key="RokatCatalogTileNameHeight">36</x:Double>
+      <x:Double x:Key="RokatVoiceStatusIconSize">16</x:Double>
+      <x:Double x:Key="RokatUiSpacing">8</x:Double>
+      <x:Double x:Key="RokatUiLargeSpacing">22</x:Double>
+      <Thickness x:Key="RokatSettingsSubtabRowMargin">32,24,32,22</Thickness>
+      <Thickness x:Key="RokatSettingsSubtabRowNarrowMargin">24,24,24,22</Thickness>
+      <x:Double x:Key="RokatSectionTitleSize">18</x:Double>
+      <x:Double x:Key="RokatPageTitleSize">24</x:Double>
+      <x:Double x:Key="RokatStartupTitleSize">48</x:Double>
+      <x:Double x:Key="RokatMeterTrackHeight">8</x:Double>
+      <x:Double x:Key="RokatMeterSegmentGap">3</x:Double>
+      <x:Double x:Key="RokatMeterSegmentWidth">12</x:Double>
+      <Thickness x:Key="RokatSettingsCardPadding">14</Thickness>
+      <x:Double x:Key="RokatSettingsSectionSpacing">14</x:Double>
+      <x:Double x:Key="RokatSettingsItemSpacing">24</x:Double>
+      <x:Double x:Key="RokatSettingsFieldSpacing">12</x:Double>
+      <x:Double x:Key="RokatSettingsGroupMaxWidth">960</x:Double>
+      <x:Double x:Key="RokatProfileSettingsMaxWidth">1298</x:Double>
+      <x:Double x:Key="RokatSettingsNarrowNavigationWidth">204</x:Double>
+      <x:Double x:Key="RokatChatFontSize">16</x:Double>
+      <x:Double x:Key="RokatChatLineHeight">24</x:Double>
+      <x:Double x:Key="RokatChatTitleFontSize">18</x:Double>
+      <x:Double x:Key="RokatChatAuthorFontSize">16</x:Double>
+      <x:Double x:Key="RokatChatReplyFontSize">14</x:Double>
+      <x:Double x:Key="RokatChatSmallFontSize">13</x:Double>
+      <x:Double x:Key="RokatChatTinyFontSize">12</x:Double>
+      <SolidColorBrush x:Key="RokatImageOverlayBrush" Color="#99000000" />
+      <SolidColorBrush x:Key="RokatImageOverlayForegroundBrush" Color="White" />
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Rokat.Desktop/Themes/Measurements.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <ControlTheme x:Key="ThemeTileItem" TargetType="ListBoxItem">
+        <Setter Property="Width" Value="165" />
+        <Setter Property="MinHeight" Value="118" />
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="Padding" Value="6" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border x:Name="ThemeTile" Padding="{TemplateBinding Padding}"
+                    Background="{DynamicResource RokatPanelBrush}"
+                    BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="2"
+                    CornerRadius="{DynamicResource ControlCornerRadius}">
+              <Grid>
+                <ContentPresenter Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                <Border Background="{DynamicResource RokatAccentBrush}"
+                        CornerRadius="{DynamicResource ControlCornerRadius}" Width="20" Height="20"
+                        HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="{TemplateBinding IsSelected}"
+                        IsHitTestVisible="False">
+                  <LucideIcon Kind="Check" Size="13" Foreground="{DynamicResource RokatAccentForegroundBrush}"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+      <!-- SelectionSegments defines the shared text-choice geometry and state. -->
+      <ControlTheme x:Key="SettingsTextChoiceItem" TargetType="ListBoxItem" />
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <Style Selector=":is(TemplatedControl)">
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+
+  <Style Selector="ListBox.themePicker">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="SelectionMode" Value="Single" />
+    <Setter Property="ItemContainerTheme" Value="{StaticResource ThemeTileItem}" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <WrapPanel Orientation="Horizontal" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox.themePicker ListBoxItem:pointerover /template/ Border#ThemeTile">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style Selector="ListBox.themePicker ListBoxItem:selected /template/ Border#ThemeTile">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="ListBox.themePicker ListBoxItem:focus-visible /template/ Border#ThemeTile">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style Selector="ListBox.settingsChoices">
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="SelectionMode" Value="Single,AlwaysSelected" />
+    <Setter Property="ItemContainerTheme" Value="{StaticResource SettingsTextChoiceItem}" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <WrapPanel ItemSpacing="{DynamicResource RokatUiSpacing}" LineSpacing="4" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleSwitch.settingsSwitch">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Setter Property="KnobTransitions">
+      <Transitions>
+        <DoubleTransition Property="Canvas.Left" Duration="{DynamicResource RokatMotionFast}" />
+      </Transitions>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ColumnDefinitions="Auto,*,Auto" Background="Transparent">
+          <ContentPresenter x:Name="SwitchContent" Grid.Column="1" Margin="0,0,16,0"
+                            Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            VerticalAlignment="Center" />
+          <Border x:Name="SwitchTrack" Grid.Column="2" Width="48" Height="24"
+                  CornerRadius="{DynamicResource ControlCornerRadius}"
+                  Background="{DynamicResource RokatSwitchTrackBrush}"
+                  BorderBrush="{DynamicResource RokatInputBorderBrush}"
+                  BorderThickness="1" VerticalAlignment="Center">
+            <Canvas x:Name="PART_SwitchKnob" Width="24" Height="18" Margin="3" HorizontalAlignment="Left"
+                    VerticalAlignment="Center">
+              <Grid x:Name="PART_MovingKnobs" Width="18" Height="18">
+                <Border x:Name="SwitchKnob" Width="18" Height="18" CornerRadius="{DynamicResource ControlCornerRadius}"
+                        Background="{DynamicResource RokatSwitchKnobBrush}" />
+              </Grid>
+            </Canvas>
+          </Border>
+          <Border x:Name="SwitchFocusOutline" Grid.Column="2" Width="48" Height="24"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" BorderBrush="Transparent" BorderThickness="2"
+                  VerticalAlignment="Center" IsHitTestVisible="False" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleSwitch.settingsSwitch:checked /template/ Border#SwitchTrack">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="ToggleSwitch.settingsSwitch:checked /template/ Border#SwitchKnob">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentForegroundBrush}" />
+  </Style>
+  <Style Selector="ToggleSwitch.settingsSwitch:focus-visible /template/ Border#SwitchFocusOutline">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style Selector="ToggleSwitch.settingsSwitch:pointerover:not(:disabled) /template/ Border#SwitchTrack">
+    <Setter Property="Opacity" Value="0.85" />
+  </Style>
+
+  <Style Selector="Window">
+    <Setter Property="Icon" Value="avares://Rokat.Desktop/Assets/Brand/rokat.ico" />
+    <Setter Property="appearance:UiScale.IsEnabled" Value="True" />
+    <Setter Property="Background" Value="{DynamicResource RokatWindowBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource RokatUiFontSize}" />
+    <Setter Property="FontFamily" Value="{StaticResource RokatUiFontFamily}" />
+  </Style>
+  <Style Selector="Popup">
+    <Setter Property="InheritsTransform" Value="True" />
+  </Style>
+  <Style Selector="Window.rokatChrome">
+    <Setter Property="WindowDecorations" Value="BorderOnly" />
+    <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
+    <Setter Property="ExtendClientAreaTitleBarHeightHint" Value="0" />
+  </Style>
+  <Style Selector=":is(Control).modalCovered">
+    <Setter Property="Opacity" Value="0.75" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="IsEnabled" Value="False" />
+  </Style>
+  <Style Selector=":is(Control).modalCovered:not(.backdropCovered)">
+    <Setter Property="Effect">
+      <BlurEffect Radius="3" />
+    </Setter>
+  </Style>
+  <Style Selector="Border.modalBackdrop">
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="BackdropEffect">
+      <BlurEffect Radius="3" />
+    </Setter>
+  </Style>
+  <Style Selector="MenuItem.danger">
+    <Setter Property="Foreground" Value="{DynamicResource RokatDangerBrush}" />
+  </Style>
+  <Style Selector="LucideIcon">
+    <Setter Property="RenderTransform" Value="{DynamicResource RokatIconTransform}" />
+    <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+  </Style>
+  <Style Selector="TextBlock.quiet">
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.errorMessage, TextBlock.liveStatus">
+    <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.contentError">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="MaxWidth" Value="420" />
+    <Setter Property="TextAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style Selector="StackPanel.emptyState">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="MaxWidth" Value="320" />
+    <Setter Property="Margin" Value="24" />
+    <Setter Property="Spacing" Value="12" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="StackPanel.emptyState &gt; LucideIcon">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Size" Value="36" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style Selector="StackPanel.emptyState &gt; TextBlock">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSectionTitleSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+  <Style Selector="StackPanel.emptyState.chat &gt; TextBlock">
+    <Setter Property="FontSize" Value="{DynamicResource RokatChatTitleFontSize}" />
+  </Style>
+  <Style Selector="TextBlock.sectionTitle">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSectionTitleSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.sectionCaption">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.pageTitle">
+    <Setter Property="FontSize" Value="{DynamicResource RokatPageTitleSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Border.rokatPanel">
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="Background" Value="{DynamicResource RokatPanelBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="Padding" Value="16" />
+  </Style>
+  <Style Selector="Border.sectionHeading">
+    <Setter Property="Padding" Value="32,0" />
+    <Setter Property="MinHeight" Value="76" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+  </Style>
+  <ContainerQuery Name="sectionPage" Query="max-width:1000">
+    <Style Selector="Border.sectionHeading">
+      <Setter Property="Padding" Value="24,0" />
+    </Style>
+  </ContainerQuery>
+  <Style Selector="Border.rokatPanel.chatPanel">
+    <Setter Property="Background" Value="{DynamicResource RokatChatSurfaceBrush}" />
+  </Style>
+  <Style Selector="Border.voiceCard">
+    <Setter Property="Background" Value="{DynamicResource RokatInsetBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="Border.unreadBadge">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="MinHeight" Value="20" />
+  </Style>
+  <Style Selector="Button, ToggleButton">
+    <Setter Property="Background" Value="{DynamicResource RokatInsetBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatInputBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="Padding" Value="{DynamicResource RokatControlPadding}" />
+    <Setter Property="MinHeight" Value="{DynamicResource RokatControlMinHeight}" />
+  </Style>
+  <Style Selector="Button.iconButton, ToggleButton.iconButton">
+    <Setter Property="MinWidth" Value="36" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="7" />
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.profileHeaderAction">
+    <Setter Property="Width" Value="{DynamicResource RokatControlMinHeight}" />
+    <Setter Property="Height" Value="{DynamicResource RokatControlMinHeight}" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.viewerAction">
+    <Setter Property="Background" Value="{DynamicResource RokatMediaOverlayBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMediaTextBrush}" />
+  </Style>
+  <Style Selector="Button.compactTransferAction">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.navigationItem">
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.reactionAction">
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.reactionAction.mine:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="Border.reorderRow">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Padding" Value="0,2" />
+  </Style>
+  <Style Selector="Border.reorderRow.dropBefore">
+    <Setter Property="BorderThickness" Value="0,2,0,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    <Setter Property="Padding" Value="0,0,0,2" />
+  </Style>
+  <Style Selector="Border.reorderRow.dropAfter">
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    <Setter Property="Padding" Value="0,2,0,0" />
+  </Style>
+  <Style Selector="Border.reorderHandle">
+    <Setter Property="MinWidth" Value="36" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Cursor" Value="SizeAll" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="Border.reorderHandle:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="Border.reorderHandle:disabled LucideIcon">
+    <Setter Property="Foreground" Value="{DynamicResource RokatDisabledBrush}" />
+  </Style>
+  <Style
+    Selector="Button.iconButton:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.iconButton:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.iconButton:checked:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.voiceMuteToggle">
+    <Setter Property="ContentTemplate">
+      <DataTemplate>
+        <LucideIcon Kind="Mic" Size="18" />
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleButton.voiceMuteToggle:checked">
+    <Setter Property="ContentTemplate">
+      <DataTemplate>
+        <LucideIcon Kind="MicOff" Size="18" />
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleButton.voiceDeafenToggle">
+    <Setter Property="ContentTemplate">
+      <DataTemplate>
+        <LucideIcon Kind="Volume2" Size="18" />
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleButton.voiceDeafenToggle:checked">
+    <Setter Property="ContentTemplate">
+      <DataTemplate>
+        <LucideIcon Kind="VolumeX" Size="18" />
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Button.quiet">
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.quiet:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.quiet.current">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+  </Style>
+  <Style Selector="Border.settingsHeader">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="Border.settingsNavigation">
+    <Setter Property="Background" Value="{DynamicResource RokatInsetBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+  </Style>
+  <Style Selector="Button.settingsTab">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.settingsTab:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.settingsTab.current:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Slider.settingsSlider">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Slider:horizontal">
+    <Setter Property="Theme" Value="{StaticResource RokatSegmentedSlider}" />
+  </Style>
+  <Style Selector="StackPanel.settingsField">
+    <Setter Property="Spacing" Value="{DynamicResource RokatSettingsFieldSpacing}" />
+  </Style>
+  <Style Selector="StackPanel.settingsField.settingsSliderField">
+    <Setter Property="Spacing" Value="4" />
+  </Style>
+  <Style Selector="StackPanel.settingsInlineEditor">
+    <Setter Property="Spacing" Value="8" />
+    <Setter Property="MaxWidth" Value="520" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Margin" Value="30,0,0,0" />
+  </Style>
+  <Style Selector="Grid.settingsFieldHeader">
+    <Setter Property="ColumnSpacing" Value="{DynamicResource RokatSettingsFieldSpacing}" />
+    <Setter Property="MinHeight" Value="18" />
+  </Style>
+  <Style Selector="Border.settingsDisclosure">
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="Margin" Value="-9" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector=":is(Control).settingsDisclosureContent">
+    <Setter Property="Margin" Value="30,0" />
+  </Style>
+  <Style Selector="settings|SettingsReveal">
+    <Setter Property="Gap" Value="{DynamicResource RokatSettingsFieldSpacing}" />
+  </Style>
+  <Style Selector="Grid.settingsLabel">
+    <Setter Property="ColumnSpacing" Value="12" />
+  </Style>
+  <Style Selector="LucideIcon.settingsIcon">
+    <Setter Property="Size" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="StackPanel.settingsDescription">
+    <Setter Property="Spacing" Value="4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.settingsTitle">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.settingsValue">
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextAlignment" Value="Right" />
+  </Style>
+  <Style Selector="WrapPanel.settingsActions">
+    <Setter Property="Margin" Value="0,0,-8,-8" />
+  </Style>
+  <Style Selector="WrapPanel.settingsActions &gt; :is(Control)">
+    <Setter Property="Margin" Value="0,0,8,8" />
+  </Style>
+  <Style Selector="StackPanel.settingsBlocks Slider.settingsSlider">
+    <Setter Property="Margin" Value="-8,-3" />
+  </Style>
+  <Style Selector="StackPanel.settingsBlocks TextBlock.settingsHelp">
+    <Setter Property="LineSpacing" Value="2" />
+  </Style>
+  <Style Selector="StackPanel.settingsRows">
+    <Setter Property="Spacing" Value="16" />
+  </Style>
+  <Style Selector="StackPanel.settingsDescription.settingsCopy">
+    <Setter Property="MaxWidth" Value="570" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="TextBlock.settingsNoticeTitle">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Border.settingsRule">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Opacity" Value="0.55" />
+    <Setter Property="Background" Value="{DynamicResource RokatBorderBrush}" />
+  </Style>
+  <Style Selector="Border.settingsGroup, Border.settingsCard">
+    <Setter Property="Background" Value="{DynamicResource RokatInsetBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="Padding" Value="{DynamicResource RokatSettingsCardPadding}" />
+  </Style>
+  <Style Selector="Border.settingsCard.settingsNotice">
+    <Setter Property="Background" Value="{DynamicResource RokatChatSurfaceBrush}" />
+  </Style>
+  <Style Selector="Border.settingsGroup, GroupBox.settingsGroup">
+    <!-- Stretch shrinks to the viewport and centers the whole card when MaxWidth is reached. -->
+    <Setter Property="MaxWidth" Value="{StaticResource RokatSettingsGroupMaxWidth}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="GroupBox.settingsGroup">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="HeaderTemplate">
+      <DataTemplate x:DataType="x:Object" x:CompileBindings="True">
+        <TextBlock Text="{Binding}" Classes="sectionTitle" />
+      </DataTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Classes="settingsField">
+          <ContentPresenter x:Name="PART_HeaderPresenter" Content="{TemplateBinding Header}"
+                            ContentTemplate="{TemplateBinding HeaderTemplate}" RecognizesAccessKey="True"
+                            HorizontalContentAlignment="Stretch" />
+          <Border Classes="settingsCard">
+            <ContentPresenter x:Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                              RecognizesAccessKey="True" />
+          </Border>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="TextBlock.settingsHelp, TextBlock.audioHelp, TextBlock.audioSubtitle">
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="StackPanel.settingsPage">
+    <Setter Property="MaxWidth" Value="{StaticResource RokatSettingsGroupMaxWidth}" />
+    <Setter Property="Spacing" Value="{DynamicResource RokatUiLargeSpacing}" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="StackPanel.settingsBlocks">
+    <Setter Property="Spacing" Value="26" />
+  </Style>
+  <Style Selector="StackPanel.settingsGroups">
+    <Setter Property="Spacing" Value="{DynamicResource RokatSettingsSectionSpacing}" />
+  </Style>
+  <Style
+    Selector="Border.settingsGroup &gt; StackPanel:not(.settingsField), GroupBox.settingsGroup &gt; StackPanel:not(.settingsField), StackPanel.settingsSection">
+    <Setter Property="Spacing" Value="{DynamicResource RokatSettingsItemSpacing}" />
+  </Style>
+  <Style Selector="Border.settingsDisclosure &gt; StackPanel">
+    <Setter Property="Spacing" Value="0" />
+  </Style>
+  <Style
+    Selector="DatePicker:not(:disabled) /template/ Grid#PART_ButtonContentGrid &gt; TextBlock, DatePicker:disabled /template/ Grid#PART_ButtonContentGrid &gt; TextBlock">
+    <Setter Property="Padding" Value="0,4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+  <Style Selector="DatePicker:not(:disabled) /template/ Button#PART_FlyoutButton /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatInputBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatInputBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style
+    Selector="Button:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatInputBorderBrush}" />
+  </Style>
+  <Style
+    Selector="Button:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="ToggleButton:checked:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="Button.accent">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="Button.danger">
+    <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.danger:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource RokatDangerForegroundBrush}" />
+    <Setter Property="Background" Value="{DynamicResource RokatErrorBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.accent">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="ToggleButton.accent /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="Button.accent:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.accent:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="Button.accent:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentPressedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.accent:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatAccentPressedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style
+    Selector="Button:focus-visible /template/ ContentPresenter#PART_ContentPresenter, ToggleButton:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Style Selector="TextBox, ComboBox, NumericUpDown, AutoCompleteBox">
+    <Setter Property="Background" Value="{DynamicResource RokatInputBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatInputBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="MinHeight" Value="{DynamicResource RokatControlMinHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource RokatControlPadding}" />
+  </Style>
+  <Style Selector="ScrollViewer.formScroll">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Hidden" />
+  </Style>
+  <Style Selector="DatePickerPresenter">
+    <Setter Property="FontSize" Value="{DynamicResource RokatUiFontSize}" />
+  </Style>
+  <Style Selector="DatePickerPresenter:not(:disabled) /template/ Border#Background">
+    <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatInputBorderBrush}" />
+  </Style>
+  <Style Selector="DatePickerPresenter:not(:disabled) /template/ Border#HighlightRect">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentTextBrush}" />
+    <Setter Property="BorderThickness" Value="0,1" />
+  </Style>
+  <Style Selector="DatePickerPresenter /template/ Button#PART_AcceptButton">
+    <Setter Property="AutomationProperties.Name" Value="{loc:Text UiChoose}" />
+    <Setter Property="ContentTemplate">
+      <DataTemplate>
+        <TextBlock Text="{loc:Text UiChoose}" FontWeight="SemiBold" />
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="DatePickerPresenter /template/ Button#PART_DismissButton">
+    <Setter Property="AutomationProperties.Name" Value="{loc:Text Cancel}" />
+    <Setter Property="ContentTemplate">
+      <DataTemplate>
+        <TextBlock Text="{loc:Text Cancel}" />
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="TextBox[AcceptsReturn=True]">
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Hidden" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="CaretBrush" Value="{DynamicResource RokatAccentBrush}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource RokatTextSelectionBrush}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource RokatTextSelectionForegroundBrush}" />
+    <Setter Property="ContextFlyout">
+      <MenuFlyout x:CompileBindings="True" x:DataType="TextBox">
+        <MenuItem Header="{DynamicResource StringTextFlyoutCutText}" Command="{Binding $parent[TextBox].Cut}"
+                  IsEnabled="{Binding $parent[TextBox].CanCut}" InputGesture="{x:Static TextBox.CutGesture}">
+          <MenuItem.Icon>
+            <LucideIcon Kind="Scissors" Size="16" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{DynamicResource StringTextFlyoutCopyText}" Command="{Binding $parent[TextBox].Copy}"
+                  IsEnabled="{Binding $parent[TextBox].CanCopy}" InputGesture="{x:Static TextBox.CopyGesture}">
+          <MenuItem.Icon>
+            <LucideIcon Kind="Copy" Size="16" />
+          </MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{DynamicResource StringTextFlyoutPasteText}" Command="{Binding $parent[TextBox].Paste}"
+                  IsEnabled="{Binding $parent[TextBox].CanPaste}" InputGesture="{x:Static TextBox.PasteGesture}">
+          <MenuItem.Icon>
+            <LucideIcon Kind="ClipboardPaste" Size="16" />
+          </MenuItem.Icon>
+        </MenuItem>
+      </MenuFlyout>
+    </Setter>
+  </Style>
+  <!-- Inline edits retain one formatting row; the counter is outside its scrolling viewport. -->
+  <Style Selector="Grid.messageEditTools">
+    <Setter Property="ColumnSpacing" Value="8" />
+  </Style>
+  <Style Selector="ScrollViewer.messageEditFormattingScroll">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="AllowAutoHide" Value="False" />
+    <Setter Property="BringIntoViewOnFocusChange" Value="True" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+  <Style Selector="Border.messageEditCountSlot.withFormatting">
+    <Setter Property="MinHeight" Value="38" />
+  </Style>
+  <Style Selector="TextBlock.characterCount">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="IsVisible">
+      <MultiBinding Converter="{x:Static converters:BoolConverters.And}"
+                    x:CompileBindings="True" x:DataType="TextBlock">
+        <Binding Path="((TextBox)Tag).IsKeyboardFocusWithin" RelativeSource="{RelativeSource Self}"
+                 FallbackValue="False" />
+        <Binding Path="((TextBox)Tag).Text" RelativeSource="{RelativeSource Self}"
+                 Converter="{x:Static converters:StringConverters.IsNotNullOrEmpty}" />
+      </MultiBinding>
+    </Setter>
+    <Setter Property="Text">
+      <MultiBinding StringFormat="{}{0} / {1}" x:CompileBindings="True" x:DataType="TextBlock">
+        <Binding Path="((TextBox)Tag).Text.Length" RelativeSource="{RelativeSource Self}"
+                 FallbackValue="0" TargetNullValue="0" />
+        <Binding Path="((TextBox)Tag).MaxLength" RelativeSource="{RelativeSource Self}" />
+      </MultiBinding>
+    </Setter>
+  </Style>
+  <!-- State selectors override Fluent's literal template opacity and foreground. -->
+  <Style
+    Selector="TextBox:not(:disabled) /template/ TextBlock#PART_Placeholder, TextBox:disabled /template/ TextBlock#PART_Placeholder, TextBox:not(:disabled) /template/ TextBlock#PART_FloatingPlaceholder, TextBox:disabled /template/ TextBlock#PART_FloatingPlaceholder">
+    <Setter Property="Foreground" Value="{DynamicResource RokatPlaceholderBrush}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="TextBox:pointerover, ComboBox:pointerover, NumericUpDown:pointerover, AutoCompleteBox:pointerover">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style
+    Selector="TextBox:focus-within, ComboBox:focus-within, NumericUpDown:focus-within, AutoCompleteBox:focus-within">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="TextBox:error, NumericUpDown:error, AutoCompleteBox:error">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style Selector="TextBox:disabled, ComboBox:disabled, NumericUpDown:disabled, AutoCompleteBox:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style Selector="TextBox:disabled /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="{TemplateBinding Background}" />
+    <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+  </Style>
+  <Style Selector="CheckBox, RadioButton, ToggleSwitch">
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style Selector="ComboBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+    <Setter Property="Background" Value="{TemplateBinding Background}" />
+    <Setter Property="BorderBrush" Value="{TemplateBinding BorderBrush}" />
+  </Style>
+  <Style Selector="ComboBoxItem:selected:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+  </Style>
+  <Style Selector="ScrollViewer.notificationViewport /template/ ScrollContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{x:Null}" />
+  </Style>
+  <Style Selector="Border.notificationSurface">
+    <Setter Property="Background" Value="{DynamicResource RokatPopupBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <Style Selector="TextBlock.notificationInitial, TextBlock.notificationAuthor">
+    <Setter Property="FontSize" Value="{DynamicResource RokatChatAuthorFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.notificationInitial">
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.notificationContext, TextBlock.notificationAuthor">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="MaxLines" Value="1" />
+  </Style>
+  <Style Selector="TextBlock.notificationContext">
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource RokatChatSmallFontSize}" />
+  </Style>
+  <Style Selector="TextBlock.notificationAuthor, TextBlock.notificationText">
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.notificationText">
+    <Setter Property="FontSize" Value="{DynamicResource RokatChatFontSize}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Border.notificationCountdown">
+    <Setter Property="Height" Value="3" />
+    <Setter Property="RenderTransformOrigin" Value="0%,50%" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+  </Style>
+  <Style Selector="Border.notificationCountdown.error">
+    <Setter Property="Background" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style Selector="Border.notificationCountdown.success">
+    <Setter Property="Background" Value="{DynamicResource RokatSuccessBrush}" />
+  </Style>
+  <Style Selector="LucideIcon.notificationTransfer">
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+  <Style Selector="LucideIcon.notificationTransfer.success">
+    <Setter Property="Foreground" Value="{DynamicResource RokatSuccessBrush}" />
+  </Style>
+  <Style Selector="Button.notificationDismiss">
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="36" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="Button.notificationDismiss:pointerover">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+  </Style>
+  <Style Selector="ui|HelpIndicator">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="AutomationProperties.AccessibilityView" Value="Content" />
+    <Setter Property="ToolTip.ShowDelay" Value="200" />
+    <Setter Property="ToolTip.Placement" Value="BottomEdgeAlignedRight" />
+  </Style>
+  <Style Selector="ui|HelpIndicator:focus-visible">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="ui|HelpIndicator &gt; LucideIcon">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style Selector="ToolTip">
+    <Setter Property="Background" Value="{DynamicResource RokatPopupBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatInputBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <!-- Keep Fluent's menu-specific scroll presenter and its popup measurement contract. -->
+  <Style Selector="MenuItem:pointerover">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+  </Style>
+  <Style Selector="MenuItem:pressed, MenuItem:selected">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+  </Style>
+  <Style
+    Selector="Button.adminAction, ToggleButton.adminAction, MenuItem.adminAction, CheckBox.adminAction, RadioButton.adminAction">
+    <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style
+    Selector="Button.adminAction:pointerover, Button.adminAction:pressed, Button.adminAction:disabled, ToggleButton.adminAction:pointerover, ToggleButton.adminAction:checked, ToggleButton.adminAction:disabled, MenuItem.adminAction:pointerover, MenuItem.adminAction:selected, MenuItem.adminAction:disabled, CheckBox.adminAction:checked, CheckBox.adminAction:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style
+    Selector="Button.adminAction /template/ ContentPresenter#PART_ContentPresenter, Button.adminAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.adminAction:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.adminAction:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.adminAction /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.adminAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.adminAction:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.adminAction:disabled /template/ ContentPresenter#PART_ContentPresenter, MenuItem.adminAction /template/ ContentPresenter#PART_HeaderPresenter, MenuItem.adminAction:pointerover /template/ ContentPresenter#PART_HeaderPresenter, MenuItem.adminAction:selected /template/ ContentPresenter#PART_HeaderPresenter, MenuItem.adminAction:disabled /template/ ContentPresenter#PART_HeaderPresenter, CheckBox.adminAction /template/ ContentPresenter#PART_ContentPresenter, CheckBox.adminAction:checked /template/ ContentPresenter#PART_ContentPresenter, CheckBox.adminAction:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style
+    Selector="MenuItem.adminAction /template/ ContentControl#PART_IconPresenter, MenuItem.adminAction:pointerover /template/ ContentControl#PART_IconPresenter, MenuItem.adminAction:selected /template/ ContentControl#PART_IconPresenter, MenuItem.adminAction:disabled /template/ ContentControl#PART_IconPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style Selector="MenuItem.adminAction">
+    <Setter Property="HeaderTemplate">
+      <DataTemplate x:DataType="x:Object" x:CompileBindings="True">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <ContentPresenter Content="{Binding}" RecognizesAccessKey="True" VerticalAlignment="Center" />
+          <LucideIcon Kind="Shield" Size="13" VerticalAlignment="Center" />
+        </StackPanel>
+      </DataTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="Border.channelArchiveBadge">
+    <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="Padding" Value="5,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.channelArchiveBadgeText">
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ProgressBar">
+    <Setter Property="MinHeight" Value="{DynamicResource RokatMeterTrackHeight}" />
+    <Setter Property="Background" Value="{DynamicResource RokatTrackBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style Selector="ProgressBar:not(:indeterminate)">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid ClipToBounds="True">
+          <!-- Keep the native range part; the rail paints the full width to align active and inactive segments. -->
+          <Border x:Name="PART_Indicator" Height="0" HorizontalAlignment="Left" IsHitTestVisible="False" />
+          <measurements:SegmentedTrack Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                             Value="{TemplateBinding Value}"
+                             ActiveBrush="{TemplateBinding Foreground}" InactiveBrush="{TemplateBinding Background}"
+                             SegmentWidth="{DynamicResource RokatMeterSegmentWidth}"
+                             SegmentGap="{DynamicResource RokatMeterSegmentGap}" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector=":is(SelectableTextBlock)">
+    <Setter Property="SelectionBrush" Value="{DynamicResource RokatTextSelectionBrush}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource RokatTextSelectionForegroundBrush}" />
+  </Style>
+  <Style Selector="SelectableTextBlock">
+    <Setter Property="ContextFlyout">
+      <MenuFlyout Placement="Bottom" x:CompileBindings="True" x:DataType="SelectableTextBlock">
+        <MenuItem Header="{DynamicResource StringTextFlyoutCopyText}"
+                  Command="{Binding $parent[SelectableTextBlock].Copy}"
+                  IsEnabled="{Binding $parent[SelectableTextBlock].CanCopy}"
+                  InputGesture="{x:Static TextBox.CopyGesture}">
+          <MenuItem.Icon>
+            <LucideIcon Kind="Copy" Size="16" />
+          </MenuItem.Icon>
+        </MenuItem>
+      </MenuFlyout>
+    </Setter>
+  </Style>
+  <Style Selector="ListBox">
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="ListBox.botOptions ListBoxItem">
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="10,8" />
+  </Style>
+  <Style Selector="ListBox.botOptions LucideIcon.botChoiceUnselected">
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style Selector="ListBox.botOptions LucideIcon.botChoiceSelected">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+  <Style Selector="ListBox.botOptions ListBoxItem:selected LucideIcon.botChoiceUnselected">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector="ListBox.botOptions ListBoxItem:selected LucideIcon.botChoiceSelected">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="ListBox.botOptions ListBoxItem:disabled LucideIcon">
+    <Setter Property="Foreground" Value="{DynamicResource RokatDisabledBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="MinHeight" Value="36" />
+  </Style>
+  <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" />
+  </Style>
+  <Style Selector="ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{TemplateBinding Foreground}" />
+  </Style>
+  <Style Selector="DatePickerPresenter /template/ DateTimePickerPanel ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="GridSplitter">
+    <Setter Property="Background" Value="{DynamicResource RokatWindowBrush}" />
+  </Style>
+  <Style Selector="GridSplitter:pointerover">
+    <Setter Property="Background" Value="{DynamicResource RokatBorderBrush}" />
+  </Style>
+  <StyleInclude Source="avares://Rokat.Desktop/Themes/RokatControlStates.axaml" />
+  <StyleInclude Source="avares://Rokat.Desktop/Themes/SelectionSegments.axaml" />
+</Styles>

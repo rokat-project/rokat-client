@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:brand="clr-namespace:Rokat.Desktop.Controls.Brand"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:shell="using:Rokat.Desktop.Views.Shell"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             x:Class="Rokat.Desktop.Views.Onboarding.StartupView">
+  <UserControl.Styles>
+    <Style Selector="brand|StartupOrbit">
+      <Setter Property="Height" Value="{DynamicResource StartupOrbitHeight}" />
+    </Style>
+    <Style Selector="TextBlock.onboardingHelp">
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="StackPanel.onboardingPage">
+      <Setter Property="Spacing" Value="{DynamicResource RokatSettingsItemSpacing}" />
+    </Style>
+    <Style Selector="Button.startupClose:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatDangerBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatDangerForegroundBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*" Background="{DynamicResource RokatWindowBrush}">
+    <Border Grid.Row="0" BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,0,0,1"
+            Background="{DynamicResource RokatWindowBrush}" WindowDecorationProperties.ElementRole="TitleBar">
+      <Grid ColumnDefinitions="*,Auto" Height="46">
+        <brand:BrandLogo Width="86" Height="21" Margin="17,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Classes="iconButton startupClose" Width="48" Height="46" Padding="0" CornerRadius="0"
+                WindowDecorationProperties.ElementRole="CloseButton"
+                Click="OnClose" ToolTip.Tip="{loc:Text UiClose}">
+          <LucideIcon Kind="X" Size="16"/>
+        </Button>
+      </Grid>
+    </Border>
+    <ContentControl x:Name="ContentHost" Grid.Row="1" />
+    <shell:UpdateRecoveryNotice x:Name="RollbackNotice" x:FieldModifier="internal" Grid.Row="1" Height="0" />
+    <ScrollViewer x:Name="RecoveryError" Grid.Row="1" IsVisible="False" Classes="formScroll">
+      <Grid MinHeight="{Binding #RecoveryError.Viewport.Height}">
+        <StackPanel Margin="24,12,24,32" VerticalAlignment="Center" Spacing="{DynamicResource RokatSettingsItemSpacing}">
+          <brand:StartupOrbit Scene="Archive" />
+          <TextBlock Text="{loc:Text OnboardingRecoveryInterrupted}" Classes="pageTitle"
+                     TextAlignment="Center" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text OnboardingRecoveryInterruptedHelp}" Classes="onboardingHelp"
+                     TextAlignment="Center" MaxWidth="500" />
+          <WrapPanel HorizontalAlignment="Center" ItemSpacing="8" LineSpacing="8">
+            <Button Classes="quiet" Content="{loc:Text ProfileOpenDirectory}" Click="OnOpenProfileDirectory" />
+            <Button x:Name="RetryButton" Classes="accent" Content="{loc:Text UiRetry}"
+                    Click="OnRetryRecovery" />
+          </WrapPanel>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
+    <ui:NotificationHost Grid.Row="1" />
+  </Grid>
+</UserControl>

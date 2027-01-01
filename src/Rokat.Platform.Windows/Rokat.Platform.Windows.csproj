@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rokat.Client.Core/Rokat.Client.Core.csproj"/>
+    <ProjectReference Include="../Rokat.Media/Rokat.Media.csproj"/>
+    <ProjectReference Include="../Rokat.GameActivity/Rokat.GameActivity.csproj"/>
+    <PackageReference Include="Vortice.Direct3D11"/>
+    <PackageReference Include="NAudio.Wasapi"/>
+    <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all"/>
+  </ItemGroup>
+</Project>

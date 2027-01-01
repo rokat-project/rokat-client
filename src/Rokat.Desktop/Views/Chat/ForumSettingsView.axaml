@@ -1,0 +1,193 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:Rokat.Desktop.Localization" xmlns:conv="using:Rokat.Desktop.Converters"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Chat"
+             x:Class="Rokat.Desktop.Views.Chat.ForumSettingsView" x:DataType="chat:TextChatViewModel">
+        <UserControl.Styles>
+          <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+        </UserControl.Styles>
+        <Grid IsVisible="{Binding IsForumSettingsOpen}" RowDefinitions="Auto,*,Auto" RowSpacing="14" MaxWidth="720">
+        <StackPanel Spacing="8">
+          <Button Classes="quiet" Command="{Binding CancelForumSettingsCommand}" Click="OnSettingsCancel"
+                  HorizontalAlignment="Left">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="ArrowLeft" Size="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text ForumBack}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <TextBlock Text="{loc:Text ForumSettings}" Classes="pageTitle" TextWrapping="Wrap" />
+        </StackPanel>
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden" Padding="0,0,8,0">
+          <StackPanel Classes="settingsGroups">
+            <StackPanel Classes="settingsField">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <LucideIcon Kind="BookOpen" Size="18" Classes="settingsIcon" />
+                <TextBlock Grid.Column="1" Text="{loc:Text ForumGuidelines}" Classes="sectionTitle"
+                           TextWrapping="Wrap" />
+              </Grid>
+              <Border Classes="settingsGroup">
+                <StackPanel Classes="settingsField" IsEnabled="{Binding CanEditForumSettingsForm}">
+                  <Border Classes="forumEditorFrame" Background="{DynamicResource RokatInputBrush}"
+                          CornerRadius="{DynamicResource ControlCornerRadius}" BorderThickness="1" Padding="8,6">
+                    <StackPanel Spacing="4">
+                      <chat1:MarkdownFormattingBar x:Name="ForumGuidelinesFormatting"
+                                                   Editor="{Binding #ForumGuidelinesInput}"
+                                                   IsAlwaysVisible="True"
+                                                   IsFormattingAllowed="{Binding CanEditForumSettings}" />
+                      <Border animation:UiMotion.IsShown="{Binding #ForumGuidelinesFormatting.IsPreview}"
+                              animation:UiMotion.Effect="Up"
+                              Background="{DynamicResource RokatInsetBrush}"
+                              CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8">
+                        <StackPanel Spacing="6">
+                          <TextBlock Text="{loc:Text UiPreview}" FontSize="{DynamicResource RokatChatSmallFontSize}"
+                                     Foreground="{DynamicResource RokatMutedBrush}" />
+                          <ScrollViewer MaxHeight="240" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+                            <chat1:SafeMarkdownView Markdown="{Binding ForumGuidelinesDraft}" UseMarkdown="True"
+                                                    ServerEmojis="{Binding ServerEmojis}" IsLivePreview="True" />
+                          </ScrollViewer>
+                        </StackPanel>
+                      </Border>
+                      <TextBox x:Name="ForumGuidelinesInput" Text="{Binding ForumGuidelinesDraft}" Classes="chatComposer"
+                               AcceptsReturn="True" TextWrapping="Wrap" MaxLength="8192" MinHeight="120" MaxHeight="320" />
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Classes="settingsField">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <LucideIcon Kind="Tag" Size="18" Classes="settingsIcon" />
+                <TextBlock Grid.Column="1" Text="{loc:Text ForumAvailableTags}" Classes="sectionTitle"
+                           TextWrapping="Wrap" />
+              </Grid>
+              <Border Classes="settingsGroup">
+                <StackPanel Classes="settingsField" IsEnabled="{Binding CanEditForumSettingsForm}">
+                  <TextBlock Text="{loc:Text ForumAvailableTagsHint}" Classes="settingsHelp" />
+                  <TextBox Text="{Binding ForumAvailableTagsDraft}" AcceptsReturn="True" TextWrapping="Wrap"
+                           MinHeight="96" MaxHeight="240" MaxLength="1600" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Classes="settingsField">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <LucideIcon Kind="ArrowDownWideNarrow" Size="18" Classes="settingsIcon" />
+                <TextBlock Grid.Column="1" Text="{loc:Text ForumSort}" Classes="sectionTitle" TextWrapping="Wrap" />
+              </Grid>
+              <Border Classes="settingsGroup" IsEnabled="{Binding CanEditForumSettingsForm}">
+                <StackPanel Classes="settingsField">
+                  <ComboBox SelectedIndex="{Binding ForumDefaultSortIndex}" HorizontalAlignment="Stretch">
+                    <ComboBoxItem Content="{loc:Text UiLastActivity}" />
+                    <ComboBoxItem Content="{loc:Text ForumSortCreated}" />
+                    <ComboBoxItem Content="{loc:Text ForumSortReplies}" />
+                    <ComboBoxItem Content="{loc:Text ForumSortViews}" />
+                  </ComboBox>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Classes="settingsField">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <LucideIcon Kind="FaceSlightlySmiling" Size="18" Classes="settingsIcon" />
+                <TextBlock Grid.Column="1" Text="{loc:Text ForumDefaultReaction}" Classes="sectionTitle"
+                           TextWrapping="Wrap" />
+              </Grid>
+              <Border Classes="settingsGroup" IsEnabled="{Binding CanEditForumSettingsForm}">
+                <StackPanel Classes="settingsField">
+                  <WrapPanel Classes="settingsActions">
+                    <Button Click="OnChooseDefaultReaction">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <LucideIcon Kind="Plus" Size="16" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Text AddReaction}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <chat1:ChatEmojiView Emoji="{Binding ForumDefaultReaction}" Catalog="{Binding ServerEmojis}"
+                                         Width="28" Height="28" VerticalAlignment="Center" />
+                    <Button Command="{Binding ClearForumDefaultReactionCommand}" Classes="iconButton quiet" ToolTip.Tip="{loc:Text UiDelete}"
+                            IsVisible="{Binding ForumDefaultReaction, Converter={x:Static conv:TextValuePresenceConverter.Instance}}">
+                      <LucideIcon Kind="X" Size="16" />
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Classes="settingsField">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <LucideIcon Kind="Archive" Size="18" Classes="settingsIcon" />
+                <TextBlock Grid.Column="1" Text="{loc:Text ForumAutoArchive}" Classes="sectionTitle"
+                           TextWrapping="Wrap" />
+              </Grid>
+              <Border Classes="settingsGroup" IsEnabled="{Binding CanEditForumSettingsForm}">
+                <StackPanel Classes="settingsField">
+                  <ComboBox ItemsSource="{Binding ForumArchiveChoices}"
+                            SelectedItem="{Binding ForumDefaultArchiveChoice}"
+                            HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="local1:ForumArchiveOption">
+                        <TextBlock Text="{loc:Text {Binding Label}}" TextWrapping="Wrap" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Classes="settingsField">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <LucideIcon Kind="Trash" Size="18" Foreground="{DynamicResource RokatDangerBrush}"
+                            VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text ForumDeleteChannel}" Classes="sectionTitle"
+                           TextWrapping="Wrap" />
+              </Grid>
+              <Border Classes="settingsGroup">
+                <StackPanel Classes="settingsField">
+                  <Button x:Name="ForumDeleteRequestButton" Classes="danger"
+                          Command="{Binding RequestForumDeleteCommand}"
+                          Click="OnRequestChannelDelete" HorizontalAlignment="Left"
+                          IsEnabled="{Binding CanEditForumSettingsForm}"
+                          IsVisible="{Binding !IsForumChannelDeleteConfirmationOpen}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <LucideIcon Kind="Trash" Size="16" VerticalAlignment="Center" />
+                      <TextBlock Text="{loc:Text ForumDeleteChannel}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <StackPanel IsVisible="{Binding IsForumChannelDeleteConfirmationOpen}" Spacing="12">
+                    <TextBlock Text="{loc:Text ForumDeleteChannelConfirmation}" TextWrapping="Wrap" />
+                    <WrapPanel Classes="settingsActions">
+                      <Button Classes="danger" Command="{Binding DeleteForumCommand}"
+                              IsEnabled="{Binding CanEditForumSettingsForm}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <LucideIcon Kind="Trash" Size="16" VerticalAlignment="Center" />
+                          <TextBlock Text="{loc:Text ForumDeleteChannel}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button x:Name="ForumDeleteCancelButton" Command="{Binding CancelForumDeleteCommand}"
+                              Click="OnCancelChannelDelete" Content="{loc:Text Cancel}" Classes="quiet" />
+                    </WrapPanel>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,1,0,0"
+                Padding="0,12,0,0">
+          <WrapPanel Classes="settingsActions">
+            <Button Classes="accent" Command="{Binding SaveForumSettingsCommand}"
+                    IsEnabled="{Binding CanEditForumSettingsForm}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="Check" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Text UiSave}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Command="{Binding ReloadForumSettingsCommand}" MaxWidth="300"
+                    IsEnabled="{Binding CanEditForumSettingsForm}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <LucideIcon Kind="RefreshCw" Size="16" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text ForumReloadSettings}" TextWrapping="Wrap" />
+              </Grid>
+            </Button>
+            <Button Content="{loc:Text Cancel}" Classes="quiet" Command="{Binding CancelForumSettingsCommand}"
+                    Click="OnSettingsCancel" />
+          </WrapPanel>
+        </Border>
+      </Grid>
+</UserControl>

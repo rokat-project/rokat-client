@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:profile="clr-namespace:Rokat.Desktop.ViewModels.Profile"
+             xmlns:profile1="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             x:Class="Rokat.Desktop.Views.Profile.ProfileMediaFields" x:DataType="profile:ProfileEditorViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.avatarEdit">
+      <Setter Property="Opacity" Value="0" /><Setter Property="Padding" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatImageOverlayForegroundBrush}" />
+      <Setter Property="Background" Value="{DynamicResource RokatImageOverlayBrush}" />
+      <Setter Property="Width" Value="48" /><Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="24" /><Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" /><Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style
+      Selector="Grid.avatarEditor:pointerover Button.avatarEdit:not(:disabled), Button.avatarEdit:focus-visible:not(:disabled)">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.bannerEdit">
+      <Setter Property="Opacity" Value="0" /><Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="84" /><Setter Property="Height" Value="36" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatImageOverlayForegroundBrush}" />
+      <Setter Property="Background" Value="{DynamicResource RokatImageOverlayBrush}" />
+      <Setter Property="BorderThickness" Value="0" /><Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style
+      Selector="Grid.bannerEditor:pointerover Button.bannerEdit:not(:disabled), Button.bannerEdit:focus-visible:not(:disabled)">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style
+      Selector="Button.avatarEdit:not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.bannerEdit:not(:disabled):pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatImageOverlayBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatImageOverlayForegroundBrush}" />
+    </Style>
+    <Style
+      Selector="Button.avatarEdit:not(:disabled):pressed /template/ ContentPresenter#PART_ContentPresenter, Button.bannerEdit:not(:disabled):pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatViewerBackdropBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatImageOverlayForegroundBrush}" />
+    </Style>
+    <Style Selector="StackPanel.profileAppearanceActions">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <ContainerQuery Name="profileForm" Query="max-width:460">
+      <Style Selector="StackPanel.profileAppearanceActions">
+        <Setter Property="Grid.Column" Value="1" /><Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="StackPanel.profileAppearanceLabel">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.profileAppearanceRow &gt; Grid">
+        <Setter Property="Grid.RowSpan" Value="2" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <StackPanel Spacing="12">
+    <Grid Classes="profileAppearanceRow" ColumnDefinitions="84,*,Auto" RowDefinitions="Auto,Auto"
+          ColumnSpacing="{DynamicResource RokatSettingsFieldSpacing}"
+          RowSpacing="{DynamicResource RokatUiSpacing}">
+      <Grid Classes="avatarEditor" Width="48" Height="48" HorizontalAlignment="Center"
+            VerticalAlignment="Center">
+        <Border CornerRadius="24" ClipToBounds="True">
+          <Grid>
+            <Grid.Clip>
+              <EllipseGeometry Rect="0,0,48,48" />
+            </Grid.Clip>
+            <Border IsVisible="{Binding #AvatarMedia.ShowFallback}"
+                    Background="{Binding Preview.AccentColor, Converter={x:Static appConverters:ProfileAccentBrushConverter.Background}}">
+              <TextBlock Text="{Binding Preview.Initials}"
+                         Foreground="{Binding Preview.AccentColor, Converter={x:Static appConverters:ProfileAccentBrushConverter.Foreground}}" FontSize="18"
+                         FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <profile1:ProfileMediaView x:Name="AvatarMedia" Content="{Binding Avatar}" Crop="{Binding Preview.AvatarCrop}" />
+          </Grid>
+        </Border>
+        <Button Classes="avatarEdit" Command="{Binding OpenAvatarEditorCommand}"
+                ToolTip.Tip="{loc:Text ProfileEditAvatar}">
+          <LucideIcon Kind="Pencil" Size="22" />
+        </Button>
+      </Grid>
+      <StackPanel Grid.Column="1" Classes="profileAppearanceLabel settingsDescription">
+        <TextBlock Text="{loc:Text ProfileAvatar}" Classes="settingsTitle" />
+        <TextBlock Text="{loc:Text ProfileAvatarShortLimit}" Classes="settingsHelp" />
+      </StackPanel>
+      <StackPanel Classes="profileAppearanceActions" Orientation="Horizontal"
+                  Spacing="{DynamicResource RokatUiSpacing}" VerticalAlignment="Center">
+        <Button Classes="iconButton quiet" Command="{Binding ChooseAvatarCommand}"
+                ToolTip.Tip="{loc:Text ChooseAvatar}">
+          <LucideIcon Kind="Pencil" Size="18" />
+        </Button>
+        <Button Classes="iconButton quiet" Command="{Binding RemoveAvatarCommand}"
+                IsEnabled="{Binding HasAvatar}" ToolTip.Tip="{loc:Text RemoveAvatar}">
+          <LucideIcon Kind="Trash" Size="18" />
+        </Button>
+      </StackPanel>
+    </Grid>
+    <Border Height="1" Background="{DynamicResource RokatBorderBrush}" Opacity="0.5" />
+    <Grid Classes="profileAppearanceRow" ColumnDefinitions="84,*,Auto" RowDefinitions="Auto,Auto"
+          ColumnSpacing="{DynamicResource RokatSettingsFieldSpacing}"
+          RowSpacing="{DynamicResource RokatUiSpacing}">
+      <Grid Classes="bannerEditor" Width="84" Height="36" VerticalAlignment="Center">
+        <Border CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+          <Grid>
+            <Border Background="{Binding Preview.AccentColor, Converter={x:Static appConverters:ProfileAccentBrushConverter.Background}}"
+                    IsVisible="{Binding #BannerMedia.ShowFallback}" />
+            <profile1:ProfileMediaView x:Name="BannerMedia" Content="{Binding Banner}" Crop="{Binding Preview.BannerCrop}" />
+          </Grid>
+        </Border>
+        <Button Classes="bannerEdit" Command="{Binding OpenBannerEditorCommand}"
+                ToolTip.Tip="{loc:Text ProfileBannerPosition}">
+          <LucideIcon Kind="Crop" Size="20" />
+        </Button>
+      </Grid>
+      <StackPanel Grid.Column="1" Classes="profileAppearanceLabel settingsDescription">
+        <TextBlock Text="{loc:Text UiBanner}" Classes="settingsTitle" />
+        <TextBlock Text="{loc:Text ProfileBannerShortLimit}" Classes="settingsHelp" />
+      </StackPanel>
+      <StackPanel Classes="profileAppearanceActions" Orientation="Horizontal"
+                  Spacing="{DynamicResource RokatUiSpacing}" VerticalAlignment="Center">
+        <Button Classes="iconButton quiet" Command="{Binding ChooseBannerCommand}"
+                ToolTip.Tip="{loc:Text UiChooseBanner}">
+          <LucideIcon Kind="Pencil" Size="18" />
+        </Button>
+        <Button Classes="iconButton quiet" Command="{Binding RemoveBannerCommand}"
+                IsEnabled="{Binding HasBanner}" ToolTip.Tip="{loc:Text UiRemoveBanner}">
+          <LucideIcon Kind="Trash" Size="18" />
+        </Button>
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</UserControl>

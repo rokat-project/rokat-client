@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:shell="using:Rokat.Desktop.Views.Shell"
+        x:Class="Rokat.Desktop.Views.Shell.UpdateRestartWindow" x:DataType="shell:UpdateRestartWindow"
+        Title="{loc:Text UpdatesRestart}" Width="440" SizeToContent="Height"
+        CanResize="False" CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
+        WindowDecorations="None" WindowStartupLocation="CenterOwner" Background="{DynamicResource RokatWindowBrush}">
+  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+          CornerRadius="{DynamicResource ControlCornerRadius}" Padding="22">
+    <StackPanel Spacing="16">
+      <TextBlock Classes="sectionTitle" Text="{loc:Text {Binding Question}}" TextWrapping="Wrap" />
+      <TextBlock Text="{loc:Text UpdatesRestartExplanation}" TextWrapping="Wrap" />
+      <WrapPanel Classes="settingsActions" HorizontalAlignment="Right">
+        <Button x:Name="Later" Classes="quiet" Content="{loc:Text UiLater}" IsCancel="True" Click="OnLater" />
+        <Button x:Name="Restart" Classes="accent" Content="{loc:Text UpdatesRestart}" Click="OnRestart" />
+      </WrapPanel>
+    </StackPanel>
+  </Border>
+</Window>

@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:video="clr-namespace:Rokat.Desktop.ViewModels.Video"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Views.Video"
+             x:Class="Rokat.Desktop.Views.Video.VideoView"
+             x:DataType="video:VideoViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.streamChoice">
+      <Setter Property="MinHeight" Value="32" />
+      <Setter Property="Padding" Value="10,6" />
+    </Style>
+    <Style Selector="Button.streamChoice.selected">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid>
+    <Grid x:Name="ViewerPanel" animation:UiMotion.IsShown="{Binding IsViewerExpanded, FallbackValue=False}"
+          animation:UiMotion.Effect="Fade"
+          RowDefinitions="Auto,*" RowSpacing="8">
+      <ScrollViewer x:Name="StreamChoices" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                    animation:UiMotion.IsShown="{Binding HasMultipleStreams}" animation:UiMotion.Effect="Fade">
+        <ItemsControl ItemsSource="{Binding RemoteStreams}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="4" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="video:RemoteStreamTileViewModel">
+              <Button Classes="quiet streamChoice" Classes.selected="{Binding IsSelected}"
+                      Command="{Binding $parent[vm1:VideoView].((video:VideoViewModel)DataContext).OpenStreamCommand}"
+                      CommandParameter="{Binding}" ToolTip.Tip="{loc:Text {Binding SourceLabel}}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Border Width="64" Height="36" CornerRadius="4" ClipToBounds="True"
+                          Background="{DynamicResource RokatOverlayBrush}">
+                    <Image Source="{Binding Image}" Stretch="UniformToFill" />
+                  </Border>
+                  <LucideIcon Kind="MonitorPlay" Size="16" IsVisible="{Binding IsScreen}" />
+                  <LucideIcon Kind="Video" Size="16" IsVisible="{Binding IsCamera}" />
+                  <TextBlock Text="{loc:Text {Binding DisplayName}}" MaxWidth="160" TextTrimming="CharacterEllipsis"
+                             FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+                  <LucideIcon Kind="Check" Size="14" IsVisible="{Binding IsSelected}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <ContentControl x:Name="ViewerHost" Grid.Row="1" HorizontalContentAlignment="Stretch"
+                      VerticalContentAlignment="Stretch" />
+    </Grid>
+
+    <Grid x:Name="PublisherOverlay" IsVisible="False" Focusable="True" animation:UiMotion.Effect="Fade">
+      <Border Background="{DynamicResource RokatOverlayBrush}" PointerPressed="OnPublisherBackdropPressed" />
+      <Border x:Name="PublisherPanel" Classes="rokatPanel" MaxWidth="1280" Margin="20" animation:UiMotion.Effect="Pop"
+              HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Padding="16">
+        <ContentControl x:Name="PublisherHost" HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch" />
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,260 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Views.Shell"
+             xmlns:profile="clr-namespace:Rokat.Desktop.ViewModels.Profile"
+             xmlns:profile1="clr-namespace:Rokat.Desktop.Models.Profile"
+             xmlns:profileViews="using:Rokat.Desktop.Views.Profile"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:icons="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:overlay="clr-namespace:Rokat.Desktop.ViewModels.Overlay"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:overlay1="clr-namespace:Rokat.Desktop.Views.Overlay"
+             x:Class="Rokat.Desktop.Views.Shell.GameActivitySettingsView" x:DataType="shell:MainWindowViewModel"
+             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.overlaySliders">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <ContainerQuery Name="settingsBody" Query="max-width:770">
+      <Style Selector="Grid.overlayLayout">
+        <Setter Property="RowSpacing" Value="{DynamicResource RokatUiLargeSpacing}" />
+      </Style>
+      <Style Selector="Grid.overlayLayout &gt; StackPanel">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="StackPanel.overlaySliders">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <DockPanel Classes="settingsSubtabRow">
+      <ListBox x:Name="GameSections" Classes="settingsSubtabs" SelectedIndex="0">
+        <ListBoxItem x:Name="OverlayTab" Content="{loc:Text SettingsOverlay}" />
+        <ListBoxItem x:Name="GamesTab" Content="{loc:Text SettingsMyGames}" />
+      </ListBox>
+    </DockPanel>
+    <ScrollViewer Grid.Row="1" Classes="settingsContent settingsBelowSubtabs" HorizontalScrollBarVisibility="Disabled"
+                  Container.Name="settingsBody" Container.Sizing="Width">
+      <Grid>
+      <StackPanel Classes="settingsPage settingsBlocks">
+        <StackPanel Classes="settingsBlocks" IsVisible="{Binding #OverlayTab.IsSelected}"
+                    DataContext="{Binding $parent[vm1:GameActivitySettingsView].((shell:MainWindowViewModel)DataContext).GameOverlaySettings, FallbackValue={x:Null}}"
+                    x:DataType="overlay:GameOverlaySettingsViewModel">
+          <Border Classes="settingsCard">
+            <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding Enabled, Mode=TwoWay}">
+              <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Gamepad2" Classes="settingsIcon" />
+                <StackPanel Grid.Column="1" Classes="settingsDescription">
+                  <TextBlock Text="{loc:Text GameOverlayEnable}" Classes="settingsTitle" />
+                  <TextBlock Text="{loc:Text GameOverlayDescription}" Classes="settingsHelp" />
+                </StackPanel>
+              </Grid>
+            </ToggleSwitch>
+          </Border>
+          <StackPanel Classes="settingsField">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Classes="sectionTitle" Text="{loc:Text GameOverlayPosition}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="quiet" Command="{Binding ResetPositionCommand}"
+                      Foreground="{DynamicResource RokatMutedBrush}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <LucideIcon Kind="RotateCcw" Size="16" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Text GameOverlayResetPosition}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Border Classes="settingsCard">
+              <Grid Classes="overlayLayout" RowDefinitions="Auto,Auto" ColumnDefinitions="1.45*,*"
+                    ColumnSpacing="24">
+                <StackPanel Classes="settingsField">
+                  <overlay1:GameOverlayPreview VerticalAlignment="Top" />
+                  <TextBlock Text="{loc:Text GameOverlayDragHint}" Classes="settingsHelp" />
+                </StackPanel>
+                <StackPanel Classes="overlaySliders" Spacing="18">
+                  <StackPanel Classes="settingsField settingsSliderField">
+                    <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{loc:Text GameOverlayScale}" Classes="settingsTitle" />
+                      <TextBlock Grid.Column="1" Text="{Binding ScalePercent, StringFormat={}{0}%}"
+                                 Classes="settingsValue" />
+                    </Grid>
+                    <Slider Classes="settingsSlider" Minimum="50" Maximum="200" TickFrequency="5"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding ScalePercent, Mode=TwoWay}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="settingsHelp" Text="50%" />
+                      <TextBlock Grid.Column="1" Classes="settingsHelp" Text="200%" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Classes="settingsField settingsSliderField">
+                    <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{loc:Text GameOverlayTransparency}" Classes="settingsTitle" />
+                      <TextBlock Grid.Column="1" Text="{Binding TransparencyPercent, StringFormat={}{0}%}"
+                                 Classes="settingsValue" />
+                    </Grid>
+                    <Slider Classes="settingsSlider" Minimum="0" Maximum="100" TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding TransparencyPercent, Mode=TwoWay}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="settingsHelp" Text="0%" />
+                      <TextBlock Grid.Column="1" Classes="settingsHelp" Text="100%" />
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Classes="settingsField settingsSliderField">
+                    <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{loc:Text GameOverlayBackgroundTransparency}" Classes="settingsTitle" />
+                      <TextBlock Grid.Column="1" Text="{Binding BackgroundTransparencyPercent, StringFormat={}{0}%}"
+                                 Classes="settingsValue" />
+                    </Grid>
+                    <Slider Classes="settingsSlider" Minimum="0" Maximum="100" TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding BackgroundTransparencyPercent, Mode=TwoWay}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="settingsHelp" Text="0%" />
+                      <TextBlock Grid.Column="1" Classes="settingsHelp" Text="100%" />
+                    </Grid>
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Classes="settingsBlocks" IsVisible="{Binding #GamesTab.IsSelected}"
+                    DataContext="{Binding $parent[vm1:GameActivitySettingsView].((shell:MainWindowViewModel)DataContext).GameActivitySettings, FallbackValue={x:Null}}"
+                    x:DataType="profile:GameActivitySettingsViewModel">
+          <StackPanel Classes="settingsField">
+            <TextBlock Text="{loc:Text ProfileRegisteredGames}" Classes="sectionTitle" />
+            <Border Classes="settingsCard">
+              <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding HideGameActivity, Mode=TwoWay}">
+                <StackPanel Classes="settingsDescription settingsCopy">
+                  <TextBlock Text="{loc:Text ProfileHideGameActivity}" Classes="settingsTitle" />
+                </StackPanel>
+              </ToggleSwitch>
+            </Border>
+          </StackPanel>
+          <StackPanel Classes="settingsField">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Text="{loc:Text SettingsMyGames}" Classes="sectionTitle" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <Button Grid.Column="1" Command="{Binding BeginAddGameCommand}"
+                      IsVisible="{Binding !IsAddingGame}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <LucideIcon Kind="Plus" Size="15" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Text ProfileRegisterGame}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <Border Classes="settingsCard">
+              <StackPanel Classes="settingsField">
+                <TextBlock Text="{loc:Text ProfileGamesAutoHint}" Classes="settingsHelp" />
+                <ItemsControl ItemsSource="{Binding ManualGames}" IsVisible="{Binding HasManualGames}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="profile1:ManualGameEditorItem">
+                      <StackPanel Classes="settingsField" Margin="0,0,0,8">
+                        <Border Classes="settingsRule" />
+                        <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="10">
+                          <LucideIcon Kind="Gamepad2" Size="20" VerticalAlignment="Center"
+                                      Foreground="{DynamicResource RokatMutedBrush}" />
+                          <StackPanel Grid.Column="1" Spacing="4">
+                            <StackPanel Classes="settingsField">
+                              <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{loc:Text ProfileGameName}" Classes="settingsTitle" />
+                                <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #NameInput}" />
+                              </Grid>
+                              <TextBox x:Name="NameInput" Text="{Binding Name, Mode=TwoWay}" MaxLength="128" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding ExecutableName}" Classes="settingsHelp"
+                                       TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                          <Button Grid.Column="2" Classes="iconButton quiet"
+                                  Command="{Binding $parent[vm1:SettingsView].((shell:MainWindowViewModel)DataContext).GameActivitySettings?.RemoveManualGameCommand}"
+                                  CommandParameter="{Binding}" VerticalAlignment="Center"
+                                  ToolTip.Tip="{loc:Text ProfileRemoveGame}">
+                            <LucideIcon Kind="Trash" Size="18" />
+                          </Button>
+                        </Grid>
+                        <StackPanel Spacing="7">
+                          <StackPanel Classes="settingsField">
+                            <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                              <TextBlock Text="{loc:Text ProfileGameLaunchUri}" Classes="settingsTitle" />
+                              <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #LaunchUriInput}" />
+                            </Grid>
+                            <TextBox x:Name="LaunchUriInput" Text="{Binding LaunchUri, Mode=TwoWay}" MaxLength="1024"
+                                     PlaceholderText="steam://rungameid/…" />
+                          </StackPanel>
+                          <TextBlock Text="{loc:Text ProfileGameLaunchHint}" Classes="settingsHelp" />
+                        </StackPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <StackPanel Classes="settingsField" IsVisible="{Binding IsAddingGame}">
+                  <Border Classes="settingsRule" />
+                  <profileViews:GameProcessPickerView />
+                  <StackPanel Classes="settingsField" IsEnabled="{Binding !IsRefreshingGames}">
+                    <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{loc:Text ProfileGameName}" Classes="settingsHelp" />
+                      <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ManualGameNameInput}" />
+                    </Grid>
+                    <TextBox x:Name="ManualGameNameInput" Text="{Binding ManualGameName, Mode=TwoWay}"
+                             MaxLength="128" PlaceholderText="{loc:Text ProfileGameName}" />
+                  </StackPanel>
+                  <WrapPanel Classes="settingsActions" HorizontalAlignment="Right">
+                    <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelAddGameCommand}" />
+                    <Button Classes="accent" Content="{loc:Text ProfileRegisterGame}"
+                            Command="{Binding AddManualGameCommand}" />
+                  </WrapPanel>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <GroupBox Classes="settingsGroup" Header="{loc:Text GameOverlayRunningGames}"
+                    DataContext="{Binding $parent[vm1:GameActivitySettingsView].((shell:MainWindowViewModel)DataContext).GameOverlaySettings, FallbackValue={x:Null}}"
+                    x:DataType="overlay:GameOverlaySettingsViewModel" IsVisible="{Binding !HasNoRunningGames}">
+            <StackPanel>
+              <ItemsControl ItemsSource="{Binding RunningGames}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="overlay:OverlayGameItem">
+                    <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding IsEnabled, Mode=TwoWay}">
+                      <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                        <icons:GameIconView GameId="{Binding ApplicationId}" IconSize="18" Width="18" Height="18"
+                                            VerticalAlignment="Center" FallbackBrush="{DynamicResource RokatMutedBrush}" />
+                        <StackPanel Grid.Column="1" Classes="settingsDescription">
+                          <TextBlock Text="{Binding Name}" Classes="settingsTitle" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{loc:Text GameOverlayCompatibilityWarning}" Classes="settingsHelp"
+                                     TextWrapping="Wrap" IsVisible="{Binding ShowCompatibilityWarning}" />
+                        </StackPanel>
+                      </Grid>
+                    </ToggleSwitch>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{loc:Text GameOverlayGameRules}" Classes="settingsHelp" />
+            </StackPanel>
+          </GroupBox>
+        </StackPanel>
+      </StackPanel>
+      </Grid>
+    </ScrollViewer>
+    <ProgressBar Grid.Row="1" Margin="24,0" VerticalAlignment="Bottom" IsIndeterminate="True"
+                 IsVisible="{Binding GameActivitySettings.IsBusy, FallbackValue=False}"
+                 IsHitTestVisible="False" Height="3" MinHeight="0" />
+    <StackPanel Grid.Row="2" Margin="24,0">
+      <ui:StatusStack>
+        <ui:StatusCard DataContext="{Binding GameOverlaySettings}" x:DataType="overlay:GameOverlaySettingsViewModel"
+                       Text="{loc:Text {Binding SaveError}}" IsError="True"
+                       EventKey="{Binding SaveError}" DismissCommand="{Binding DismissSaveErrorCommand}" />
+      </ui:StatusStack>
+      <StackPanel DataContext="{Binding GameActivitySettings}" x:DataType="profile:GameActivitySettingsViewModel">
+        <TextBlock Classes="errorMessage" Text="{loc:Text {Binding Error}}"
+                   IsVisible="{Binding ErrorIsValidation}" />
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding Error}}" IsError="True"
+                         IsActive="{Binding !ErrorIsValidation}" EventKey="{Binding Error}"
+                         DismissCommand="{Binding DismissErrorCommand}" />
+        </ui:StatusStack>
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+</UserControl>

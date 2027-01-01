@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Chat"
+             x:Class="Rokat.Desktop.Views.Chat.MessageSearchView" x:DataType="chat:MessageSearchViewModel"
+             VerticalAlignment="Top">
+  <Border Classes="rokatPanel" Background="{DynamicResource RokatPanelBrush}"
+          BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1" Padding="16">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Text="{loc:Text ChatSearchTitle}" FontWeight="SemiBold" VerticalAlignment="Center"
+                   TextWrapping="Wrap" />
+        <Button Grid.Column="1" Classes="iconButton quiet" Command="{Binding CloseCommand}"
+                ToolTip.Tip="{loc:Text UiClose}">
+          <LucideIcon Kind="X" Size="18" />
+        </Button>
+      </Grid>
+      <TextBox x:Name="SearchInput" Grid.Row="1" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+               MaxLength="200" PlaceholderText="{loc:Text ChatSearchPlaceholder}" />
+      <ProgressBar Grid.Row="1" VerticalAlignment="Bottom" Margin="4,0,4,0" IsHitTestVisible="False"
+                   IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
+      <StackPanel Grid.Row="2" Spacing="6">
+        <CheckBox Content="{loc:Text ForumSearchWithin}" IsChecked="{Binding SearchCurrentForumOnly}"
+                  IsVisible="{Binding CanFilterByForum}" />
+        <TextBlock Text="{loc:Text {Binding StatusText}}" TextWrapping="Wrap" IsVisible="{Binding !ShowSearchFailure}"
+                   Foreground="{DynamicResource RokatMutedBrush}" />
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding ResultError}}" EventKey="{Binding ResultError}" IsError="True">
+            <ui:StatusCard.Actions>
+              <Button Content="{loc:Text UiRetry}" Command="{Binding LoadMoreCommand}"
+                      IsVisible="{Binding IsFailed}" HorizontalAlignment="Left" />
+            </ui:StatusCard.Actions>
+          </ui:StatusCard>
+        </ui:StatusStack>
+      </StackPanel>
+      <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" MaxHeight="440" VerticalAlignment="Top"
+                    IsVisible="{Binding HasResults}">
+        <StackPanel Spacing="12">
+          <ItemsControl ItemsSource="{Binding SearchResults}" loading:LoadingState.IsLoading="{Binding IsBusy}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local1:MessageSearchItem">
+                <Button Classes="quiet" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch" Padding="8,10" Margin="0,0,0,6">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Channel}" Foreground="{DynamicResource RokatAccentTextBrush}"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Channel}" />
+                    <TextBlock Text="{Binding Author}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Preview}" TextWrapping="Wrap" MaxLines="5"
+                               TextTrimming="CharacterEllipsis" />
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                      <TextBlock Text="{loc:Text {Binding CreatedAt}}"
+                                 FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                 Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap"
+                                 VerticalAlignment="Center" />
+                      <LucideIcon Grid.Column="1" Kind="Archive" Size="14" IsVisible="{Binding IsArchived}" Margin="8,0,0,0"
+                                  ToolTip.Tip="{loc:Text ChatSearchArchived}" />
+                      <LucideIcon Grid.Column="2" Kind="Paperclip" Size="14" IsVisible="{Binding HasAttachments}" Margin="8,0,0,0"
+                                  ToolTip.Tip="{loc:Text ChatSearchAttachments}" />
+                    </Grid>
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="quiet" Content="{loc:Text UiShowMore}" Command="{Binding LoadMoreCommand}"
+                  IsVisible="{Binding HasMore}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+        </StackPanel>
+      </ScrollViewer>
+      <StackPanel Grid.Row="3" Spacing="12" VerticalAlignment="Top" IsVisible="{Binding ShowSearchFailure}">
+        <TextBlock Classes="contentError" Text="{loc:Text {Binding StatusText}}" />
+        <Button Content="{loc:Text UiRetry}" Command="{Binding RetryCommand}" HorizontalAlignment="Center" />
+      </StackPanel>
+      <ui:NotificationHost Grid.Row="3" />
+    </Grid>
+  </Border>
+</UserControl>

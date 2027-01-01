@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationLogsView" x:DataType="administration:AdministrationLogsViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+  </UserControl.Styles>
+  <Border Classes="adminInset" Container.Name="settingsBody" Container.Sizing="Width">
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14" MaxWidth="{StaticResource RokatSettingsGroupMaxWidth}">
+      <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <TextBlock Classes="adminRowTitle sectionTitle" Text="{loc:Text UiServerLogs}" VerticalAlignment="Center" />
+        <Button Classes="adminRowAction" IsEnabled="{Binding CanExportArchive}" Command="{Binding ExportArchiveCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <LucideIcon Kind="Download" Size="16" VerticalAlignment="Center" />
+            <TextBlock Text="{loc:Text AdminDiagnosticsArchiveExport}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <StackPanel Grid.Row="1" Spacing="12">
+        <WrapPanel ItemSpacing="8" LineSpacing="6">
+          <Button Classes="accent" Command="{Binding ToggleServerLogsCommand}" ToolTip.Tip="{loc:Text AdminLogsHelp}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="Play" Size="16" VerticalAlignment="Center" IsVisible="{Binding !IsLogStreaming}" />
+              <LucideIcon Kind="Pause" Size="16" VerticalAlignment="Center" IsVisible="{Binding IsLogStreaming}" />
+              <TextBlock Text="{loc:Text {Binding LogsToggleLabel}}" />
+            </StackPanel>
+          </Button>
+          <Button Classes="quiet" Command="{Binding ClearServerLogsCommand}" IsEnabled="{Binding HasServerLogs}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="Trash" Size="16" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text AdminLogsClear}" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding ArchiveStatus}}" IsPending="{Binding IsExportingArchive}"
+                         IsError="{Binding ArchiveStatusIsError}" EventKey="{Binding ArchiveStatus}"
+                         DismissCommand="{Binding DismissArchiveStatusCommand}" />
+        </ui:StatusStack>
+        <Border Classes="settingsCard settingsNotice" IsVisible="{Binding !HasServerLogs}">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <LucideIcon Kind="Terminal" Size="16" Foreground="{DynamicResource RokatAccentTextBrush}" Margin="0,2,0,0" />
+            <StackPanel Grid.Column="1" Classes="settingsDescription">
+              <TextBlock Classes="settingsNoticeTitle" Text="{loc:Text {Binding LogsStatus}}" />
+              <TextBlock Text="{loc:Text {Binding EmptyLogsHint}}" IsVisible="{Binding ShowEmptyLogs}" Classes="settingsHelp" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </StackPanel>
+      <Border Grid.Row="2" Classes="settingsCard" IsVisible="{Binding HasServerLogs}">
+        <Grid RowDefinitions="Auto,*" RowSpacing="12">
+          <TextBlock Text="{loc:Text {Binding LogsStatus}}" Classes="settingsHelp" />
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding ServerLogs}"
+                          loading:LoadingState.IsLoading="{Binding IsBusy}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <VirtualizingStackPanel CacheLength="0.5" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local1:AdministrationLogItem">
+                  <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10" Margin="0,4">
+                    <TextBlock Text="{loc:Text {Binding Timestamp}}" Classes="quiet" />
+                    <TextBlock Grid.Column="1" Text="{loc:Text {Binding Level}}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="2" Text="{Binding Message}" TextWrapping="Wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</UserControl>

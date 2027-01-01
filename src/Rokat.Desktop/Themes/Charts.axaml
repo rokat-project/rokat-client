@@ -1,0 +1,31 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:charts="clr-namespace:Rokat.Desktop.Controls.Charts"
+        xmlns:audio="clr-namespace:Rokat.Desktop.Controls.Audio">
+  <Style Selector="charts|MetricChart">
+    <Setter Property="AccentBrush" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="SecondaryBrush" Value="{DynamicResource RokatAccentTextBrush}" />
+    <Setter Property="WarningBrush" Value="{DynamicResource RokatWarningBrush}" />
+    <Setter Property="MutedBrush" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="GridBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="SurfaceBrush" Value="{DynamicResource RokatPopupBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource RokatUiFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource RokatUiFontSize}" />
+  </Style>
+  <Style Selector="audio|MicrophoneLevelMeter">
+    <Setter Property="Height" Value="12" />
+    <Setter Property="MinWidth" Value="64" />
+    <Setter Property="TrackHeight" Value="{DynamicResource RokatMeterTrackHeight}" />
+    <Setter Property="SegmentWidth" Value="{DynamicResource RokatMeterSegmentWidth}" />
+    <Setter Property="SegmentGap" Value="{DynamicResource RokatMeterSegmentGap}" />
+    <Setter Property="ActiveBrush" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="InactiveBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="WarningBrush" Value="{DynamicResource RokatWarningBrush}" />
+    <Setter Property="ClipBrush" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style Selector="TextBlock.measurementValue">
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+</Styles>

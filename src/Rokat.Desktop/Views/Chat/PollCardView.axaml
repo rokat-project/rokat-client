@@ -1,0 +1,156 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:contracts="using:Rokat.Contracts.Channels"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="clr-namespace:Rokat.Desktop.Models.Chat"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             x:Class="Rokat.Desktop.Views.Chat.PollCardView" x:DataType="chat:PollCardItem">
+  <UserControl.Styles>
+    <Style Selector="Button.pollOption">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Background" Value="{DynamicResource RokatInsetBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    </Style>
+    <Style Selector="Button.pollOption:pointerover:not(:disabled)">
+      <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    </Style>
+    <Style Selector="Button.pollOption.selected">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentBrush}" />
+    </Style>
+    <Style Selector="Button.pollOption:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource RokatDisabledBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Border Background="{DynamicResource RokatPanelBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+          BorderThickness="1"
+          CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14" MaxWidth="440" HorizontalAlignment="Left"
+          MinWidth="240" Margin="0,5">
+    <StackPanel Spacing="10">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <LucideIcon Kind="List" Size="16" Foreground="{DynamicResource RokatAccentBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{loc:Text PollLabel}" Classes="sectionCaption" VerticalAlignment="Center" />
+        <ui:HelpIndicator Grid.Column="2" AutomationProperties.Name="{loc:Text PollRules}">
+          <LucideIcon Kind="Info" Size="16" />
+          <ToolTip.Tip>
+            <ToolTip Padding="14">
+              <StackPanel Spacing="10" MaxWidth="300">
+                <TextBlock Text="{loc:Text PollRules}" Classes="sectionCaption" />
+                <TextBlock Text="{loc:Text {Binding KindText}}" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Text {Binding SelectionText}}" TextWrapping="Wrap" />
+                <Border Height="1" Background="{DynamicResource RokatBorderBrush}" />
+                <TextBlock Text="{loc:Text {Binding ChangeRuleText}}" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Text {Binding WithdrawalRuleText}}" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Text {Binding ResultsRuleText}}" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Text PollMultipleResultsHint}" IsVisible="{Binding IsMultiple}" Classes="quiet"
+                           TextWrapping="Wrap" />
+                <Border Height="1" Background="{DynamicResource RokatBorderBrush}" />
+                <TextBlock Text="{loc:Text {Binding StatusText}}" Classes="quiet" TextWrapping="Wrap" />
+              </StackPanel>
+            </ToolTip>
+          </ToolTip.Tip>
+        </ui:HelpIndicator>
+      </Grid>
+      <TextBlock Text="{Binding Question}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <ItemsControl ItemsSource="{Binding Options}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="chat:PollOptionItem">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,0,0,6">
+              <Button Classes="pollOption" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}"
+                      CommandParameter="{Binding}"
+                      IsEnabled="{Binding CanSelect}">
+                <StackPanel Spacing="6">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <CheckBox IsVisible="{Binding IsMultiple}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                              IsHitTestVisible="False" Focusable="False" VerticalAlignment="Center" />
+                    <RadioButton Grid.Column="0" IsVisible="{Binding IsSingle}" IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                 GroupName="{Binding GroupName}" IsHitTestVisible="False" Focusable="False"
+                                 VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  </Grid>
+                  <Grid IsVisible="{Binding CanViewResults}" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Percentage}" Height="3" MinHeight="0"
+                                 VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{loc:Text {Binding ResultText}}"
+                               FontSize="{DynamicResource RokatChatTinyFontSize}" Classes="quiet" />
+                  </Grid>
+                </StackPanel>
+              </Button>
+              <Button Grid.Column="1" Classes="iconButton quiet" IsVisible="{Binding CanShowVoters}"
+                      Command="{Binding VotersCommand}" CommandParameter="{Binding}"
+                      ToolTip.Tip="{loc:Text PollShowVoters}"
+                      VerticalAlignment="Center">
+                <LucideIcon Kind="Users" Size="15" />
+              </Button>
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" MinHeight="36">
+        <StackPanel Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="{loc:Text {Binding CountText}}" FontSize="{DynamicResource RokatChatSmallFontSize}"
+                     Classes="quiet" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text {Binding CompactStatusText}}" FontSize="{DynamicResource RokatChatTinyFontSize}"
+                     Classes="quiet" TextWrapping="Wrap" ToolTip.Tip="{loc:Text {Binding StatusText}}" />
+        </StackPanel>
+        <Grid Grid.Column="1" ColumnDefinitions="36,36,36" ColumnSpacing="4" VerticalAlignment="Center">
+          <Button Classes="iconButton accent" Command="{Binding VoteCommand}" IsVisible="{Binding IsMultiple}"
+                  ToolTip.Tip="{loc:Text PollVote}">
+            <LucideIcon Kind="Check" Size="17" />
+          </Button>
+          <Button Grid.Column="1" Classes="iconButton quiet" Command="{Binding WithdrawCommand}"
+                  IsVisible="{Binding ShowWithdraw}"
+                  ToolTip.Tip="{loc:Text PollWithdraw}">
+            <LucideIcon Kind="RotateCcw" Size="16" />
+          </Button>
+          <Button Grid.Column="2" Classes="iconButton quiet" Command="{Binding CloseCommand}"
+                  IsVisible="{Binding ShowClose}"
+                  ToolTip.Tip="{loc:Text PollClose}">
+            <LucideIcon Kind="Square" Size="15" />
+          </Button>
+        </Grid>
+      </Grid>
+      <Border IsVisible="{Binding IsCloseConfirmationOpen}" Background="{DynamicResource RokatInsetBrush}"
+              CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{loc:Text PollCloseConfirmation}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+            <Button Classes="iconButton quiet" Command="{Binding CancelCloseCommand}" ToolTip.Tip="{loc:Text Cancel}">
+              <LucideIcon Kind="X" Size="16" />
+            </Button>
+            <Button Classes="iconButton accent" Command="{Binding ConfirmCloseCommand}"
+                    ToolTip.Tip="{loc:Text PollClose}">
+              <LucideIcon Kind="Check" Size="16" />
+            </Button>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <ui:StatusStack>
+        <ui:StatusCard Text="{loc:Text {Binding ErrorText}}" IsError="True"
+                       EventKey="{Binding ErrorText}" />
+      </ui:StatusStack>
+      <StackPanel IsVisible="{Binding IsVotersOpen}" Spacing="6">
+        <Border Height="1" Background="{DynamicResource RokatBorderBrush}" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{loc:Text PollVoters}" Classes="sectionCaption" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="iconButton quiet" Command="{Binding HideVotersCommand}"
+                  ToolTip.Tip="{loc:Text UiClose}">
+            <LucideIcon Kind="X" Size="16" />
+          </Button>
+        </Grid>
+        <ScrollViewer MaxHeight="180">
+          <ItemsControl ItemsSource="{Binding Voters}" loading:LoadingState.IsLoading="{Binding IsVotersLoading}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="contracts:PollVoterDto">
+                <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" Margin="0,3" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <Button Classes="quiet" IsVisible="{Binding HasMoreVoters}" Content="{loc:Text UiShowMore}"
+                Command="{Binding MoreVotersCommand}" />
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

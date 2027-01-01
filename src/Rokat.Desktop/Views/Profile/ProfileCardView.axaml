@@ -1,0 +1,183 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:contracts="using:Rokat.Contracts.Security"
+             xmlns:profile="clr-namespace:Rokat.Desktop.ViewModels.Profile"
+             xmlns:profileView="clr-namespace:Rokat.Desktop.Views.Profile"
+             xmlns:profile1="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:appearance="clr-namespace:Rokat.Desktop.Infrastructure.Appearance"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             x:Class="Rokat.Desktop.Views.Profile.ProfileCardView" x:DataType="profile:ProfileCardViewModel"
+             MinWidth="260" MaxWidth="360" VerticalAlignment="Top">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Rokat.Desktop/Views/Profile/PresenceOptionTemplate.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <Panel>
+    <Border CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource RokatPanelBrush}"
+            Padding="1" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,*">
+        <Border x:Name="ProfileBanner" Height="106" ClipToBounds="True">
+          <Grid>
+            <Border Background="{Binding AccentColor, Converter={x:Static appConverters:ProfileAccentBrushConverter.Background}}"
+                    IsVisible="{Binding #BannerMedia.ShowFallback}" />
+            <profile1:ProfileMediaView x:Name="BannerMedia" Content="{Binding BannerContent}"
+                                      Crop="{Binding BannerCrop}"
+                                      IsVisible="{Binding ShowBanner}" IsLoading="{Binding IsBannerLoading}" />
+          </Grid>
+        </Border>
+        <StackPanel Grid.Row="1" Margin="16,0,16,16" Spacing="{DynamicResource RokatSettingsSectionSpacing}">
+          <Grid Margin="0,-48,0,0" ColumnDefinitions="*,Auto">
+            <Grid Width="94" Height="94" HorizontalAlignment="Left">
+              <!-- Keep the overlapping banner out of transparent avatar pixels. -->
+              <Border CornerRadius="47" BorderThickness="6" BorderBrush="{DynamicResource RokatPanelBrush}"
+                      Background="{DynamicResource RokatPanelBrush}" ClipToBounds="True">
+                <Grid Width="82" Height="82">
+                  <Grid.Clip>
+                    <EllipseGeometry Rect="0,0,82,82" />
+                  </Grid.Clip>
+                  <Border IsVisible="{Binding #AvatarMedia.ShowFallback}" Background="{Binding Avatar.FallbackBackground}">
+                    <TextBlock Text="{Binding Initials}" Foreground="{Binding Avatar.FallbackForeground}"
+                               FontSize="26" FontWeight="SemiBold" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                  </Border>
+                  <profile1:ProfileMediaView x:Name="AvatarMedia" Content="{Binding AvatarContent}" FallbackImage="{Binding Avatar.Image}"
+                                       Crop="{Binding AvatarCrop}"
+                                       IsVisible="{Binding ShowAvatar}" IsLoading="{Binding IsAvatarLoading}"
+                                       loading:LoadingState.Kind="Avatar" />
+                </Grid>
+              </Border>
+              <Border Width="23" Height="23" CornerRadius="12" BorderThickness="5"
+                      BorderBrush="{DynamicResource RokatPanelBrush}"
+                      Background="{Binding Presence, Converter={x:Static appConverters:PresenceBrushConverter.Instance}}"
+                      HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                      ToolTip.Tip="{loc:Text {Binding PresenceText}}"
+                      IsVisible="{Binding !IsPreview}" />
+            </Grid>
+            <Button Grid.Column="1" Classes="iconButton quiet" IsVisible="{Binding CanEdit}"
+                    Command="{Binding EditCommand}"
+                    VerticalAlignment="Bottom" Margin="0,0,0,4" ToolTip.Tip="{loc:Text ProfileEditCard}">
+              <LucideIcon Kind="Pencil" Size="17" />
+            </Button>
+          </Grid>
+          <StackPanel Spacing="{DynamicResource RokatUiSpacing}">
+            <TextBlock Text="{Binding DisplayName}" appearance:RoleNicknameColor.Value="{Binding NicknameColor}"
+                       Classes="pageTitle" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Text BotBadge}" IsVisible="{Binding IsBot}" Foreground="{DynamicResource RokatAccentTextBrush}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" FontWeight="SemiBold" />
+            <StackPanel IsVisible="{Binding CanChangePresence}" Spacing="5">
+              <ComboBox ItemsSource="{Binding PresenceSelector?.Options}"
+                        SelectedItem="{Binding PresenceSelector?.SelectedOption, Mode=TwoWay}"
+                        IsEnabled="{Binding !PresenceSelector?.IsBusy, TargetNullValue=True}" HorizontalAlignment="Stretch"
+                        ItemTemplate="{StaticResource PresenceOptionTemplate}" />
+              <ui:StatusStack>
+                <ui:StatusCard Text="{loc:Text {Binding PresenceSelector?.Error}}" IsError="True"
+                               EventKey="{Binding PresenceSelector?.Error}"
+                               IsActive="{Binding PresenceSelector?.HasError, TargetNullValue=False}" />
+              </ui:StatusStack>
+            </StackPanel>
+            <TextBlock Text="{Binding CustomStatus}" TextWrapping="Wrap" IsVisible="{Binding HasCustomStatus}"
+                       FontStyle="Italic" />
+            <TextBlock Text="{Binding AboutMe}" TextWrapping="Wrap" IsVisible="{Binding HasAboutMe}" />
+          </StackPanel>
+
+          <Border CornerRadius="{DynamicResource ControlCornerRadius}"
+                  Padding="{DynamicResource RokatSettingsCardPadding}"
+                  Background="{DynamicResource RokatSurfaceBrush}" IsVisible="{Binding HasGame}">
+            <StackPanel Classes="settingsField">
+              <TextBlock Text="{loc:Text ProfilePlaying}" Classes="settingsHelp" FontWeight="SemiBold" />
+              <Grid ColumnDefinitions="36,*" ColumnSpacing="10">
+                <Border Width="36" Height="36" CornerRadius="{DynamicResource ControlCornerRadius}"
+                        Background="{Binding AccentColor, Converter={x:Static appConverters:ProfileAccentBrushConverter.Background}}">
+                  <profile1:GameIconView GameId="{Binding GameId}" IconSize="21" Width="21" Height="21"
+                      HorizontalAlignment="Center" VerticalAlignment="Center"
+                      FallbackBrush="{Binding AccentColor, Converter={x:Static appConverters:ProfileAccentBrushConverter.Foreground}}" />
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding GameName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding HasGameElapsed}">
+                    <LucideIcon Kind="Gamepad2" Size="13" Foreground="{DynamicResource RokatSuccessBrush}"
+                                VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding GameElapsed}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                               Foreground="{DynamicResource RokatSuccessBrush}" />
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
+              <TextBlock Text="{Binding GameDetails}" TextWrapping="Wrap"
+                         FontSize="{DynamicResource RokatSecondaryFontSize}" IsVisible="{Binding HasGameDetails}" />
+              <TextBlock Text="{Binding GameState}" TextWrapping="Wrap"
+                         FontSize="{DynamicResource RokatSecondaryFontSize}" Classes="quiet"
+                         IsVisible="{Binding HasGameState}" />
+              <Button Content="{loc:Text ProfilePlay}" Command="{Binding LaunchGameCommand}"
+                      IsVisible="{Binding CanLaunchGame}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            </StackPanel>
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding Links}" IsVisible="{Binding HasLinks}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="contracts:ProfileLinkDto">
+                <Button Classes="quiet"
+                        Command="{Binding $parent[profileView:ProfileCardView].((profile:ProfileCardViewModel)DataContext).OpenLinkCommand}"
+                        CommandParameter="{Binding}" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Left" ToolTip.Tip="{Binding Url}">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                    <LucideIcon Kind="ExternalLink" Size="14" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <ItemsControl ItemsSource="{Binding Roles}" IsVisible="{Binding HasRoles}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="contracts:MemberRoleDto">
+                <Border CornerRadius="{DynamicResource ControlCornerRadius}"
+                        BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1" Padding="8,4"
+                        Margin="0,0,8,8">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                    <Border Width="9" Height="9" CornerRadius="5" Background="{DynamicResource RokatMutedBrush}"
+                            VerticalAlignment="Center">
+                      <Ellipse Fill="{Binding Color}" />
+                    </Border>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}"
+                               FontSize="{DynamicResource RokatSecondaryFontSize}" TextWrapping="Wrap" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
+            <StackPanel Spacing="9">
+              <StackPanel Spacing="3" ToolTip.Tip="{Binding JoinedAtTooltip}">
+                <TextBlock Text="{loc:Text ProfileJoinedAt}" FontWeight="SemiBold" Classes="settingsHelp" />
+                <TextBlock Text="{loc:Text {Binding JoinedAtText}}"
+                           FontSize="{DynamicResource RokatSecondaryFontSize}" />
+              </StackPanel>
+              <StackPanel Spacing="3" ToolTip.Tip="{Binding LastSeenTooltip}">
+                <TextBlock Text="{loc:Text UiLastActivity}" FontWeight="SemiBold" Classes="settingsHelp" />
+                <TextBlock Text="{loc:Text {Binding LastSeenText}}"
+                           FontSize="{DynamicResource RokatSecondaryFontSize}" TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border CornerRadius="{DynamicResource ControlCornerRadius}" BorderBrush="{DynamicResource RokatBorderBrush}"
+            BorderThickness="1" IsHitTestVisible="False" />
+    <ui:NotificationHost />
+  </Panel>
+</UserControl>

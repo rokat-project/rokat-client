@@ -1,0 +1,250 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Views.Chat"
+             xmlns:local2="clr-namespace:Rokat.Desktop.Models.Chat"
+             x:Class="Rokat.Desktop.Views.Chat.ForumTopicHeaderView" x:DataType="chat:TextChatViewModel">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Rokat.Desktop/Views/Chat/ForumTagTemplates.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.forumReopen.adminAction">
+      <Setter Property="ContentTemplate">
+        <DataTemplate>
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+            <LucideIcon Kind="Shield" Size="14" VerticalAlignment="Center" />
+          </StackPanel>
+        </DataTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.forumTag">
+      <Setter Property="Background" Value="{DynamicResource RokatInsetBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="Padding" Value="6,2" />
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+      <Setter Property="Margin" Value="0,0,5,4" />
+      <Setter Property="MaxWidth" Value="180" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.forumTag TextBlock">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Button.forumTag.selected">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Spacing="{DynamicResource RokatSettingsFieldSpacing}" Margin="16,8">
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+      <Button Command="{Binding BackToForumCommand}" Classes="quiet" HorizontalAlignment="Left">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <LucideIcon Kind="ArrowLeft" Size="18" VerticalAlignment="Center" />
+          <TextBlock Text="{loc:Text ForumBack}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="1" Command="{Binding AddForumSuggestedReactionCommand}"
+              IsVisible="{Binding HasForumSuggestedReaction}"
+              IsEnabled="{Binding CanAddForumSuggestedReaction}" Classes="quiet"
+              ToolTip.Tip="{loc:Text AddReaction}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <LucideIcon Kind="Plus" Size="16" VerticalAlignment="Center" />
+          <chat1:ChatEmojiView Emoji="{Binding ForumSuggestedReaction}" Catalog="{Binding ServerEmojis}"
+                               MinWidth="24" MaxWidth="160" MinHeight="24" IsHitTestVisible="False" />
+        </StackPanel>
+      </Button>
+      <Button x:Name="ForumTopicActionsButton" Grid.Column="2" Classes="iconButton quiet"
+              IsEnabled="{Binding !IsForumBusy}"
+              ToolTip.Tip="{loc:Text ForumTopicActions}">
+        <LucideIcon Kind="Ellipsis" Size="20" />
+        <Button.Flyout>
+          <MenuFlyout>
+            <MenuItem Header="{loc:Text ForumEditPost}" Command="{Binding ToggleForumPostEditorCommand}"
+                      Click="OnEditTopic" IsVisible="{Binding CanEditOwnForumPost}" IsEnabled="{Binding !IsForumBusy}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="Pencil" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{loc:Text UiArchive}" Command="{Binding ArchiveForumPostCommand}"
+                      IsVisible="{Binding CanArchiveOwnForumTopic}" IsEnabled="{Binding !IsForumBusy}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="Archive" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{loc:Text {Binding ForumReopenLabel}}" Command="{Binding ReopenForumPostCommand}"
+                      IsVisible="{Binding CanReopenOwnForumTopic}" IsEnabled="{Binding !IsForumBusy}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="RotateCcw" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{loc:Text UiCopyLink}" Command="{Binding CopyForumTopicLinkCommand}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="Link" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <Separator IsVisible="{Binding HasForumModerationActions}" />
+            <MenuItem Header="{loc:Text ForumEditPost}" Command="{Binding ToggleForumPostEditorCommand}"
+                      Click="OnEditTopic" Classes.adminAction="{Binding IsForumManageActionElevated}"
+                      IsVisible="{Binding CanEditForumPostAsModerator}" IsEnabled="{Binding !IsForumBusy}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="Pencil" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{loc:Text UiArchive}" Command="{Binding ArchiveForumPostCommand}"
+                      Classes.adminAction="{Binding IsForumManageActionElevated}" IsVisible="{Binding CanArchiveForumTopicAsModerator}"
+                      IsEnabled="{Binding !IsForumBusy}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="Archive" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{loc:Text {Binding ForumReopenLabel}}" Command="{Binding ReopenForumPostCommand}"
+                      Classes.adminAction="{Binding IsForumManageActionElevated}" IsVisible="{Binding CanReopenForumTopicAsModerator}"
+                      IsEnabled="{Binding !IsForumBusy}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="RotateCcw" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{loc:Text ForumClose}" Command="{Binding CloseForumPostCommand}"
+                      Classes.adminAction="{Binding IsForumManageActionElevated}" IsVisible="{Binding CanCloseForumTopic}" IsEnabled="{Binding !IsForumBusy}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="Lock" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{loc:Text {Binding ForumPinActionText}}" Command="{Binding PinForumPostCommand}"
+                      Classes.adminAction="{Binding IsForumManageActionElevated}" IsVisible="{Binding CanPinForumPost}" IsEnabled="{Binding !IsForumBusy}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="Pin" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{loc:Text ForumDelete}" Command="{Binding RequestForumPostDeleteCommand}"
+                      Click="OnRequestDelete" Classes.adminAction="{Binding IsForumManageActionElevated}"
+                      IsVisible="{Binding CanDeleteForumPost}" IsEnabled="{Binding !IsForumBusy}">
+              <MenuItem.Icon>
+                <LucideIcon Kind="Trash" Size="16" />
+              </MenuItem.Icon>
+            </MenuItem>
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
+    </Grid>
+    <Grid ColumnDefinitions="Auto,*,Auto" IsVisible="{Binding HasForumTopicStatus}">
+      <LucideIcon Kind="Archive" Size="16" Margin="0,0,8,0" VerticalAlignment="Center"
+                  Foreground="{DynamicResource RokatMutedBrush}" IsVisible="{Binding IsForumTopicArchived}" />
+      <TextBlock Grid.Column="1" Text="{loc:Text {Binding ForumTopicStatus}}" Foreground="{DynamicResource RokatMutedBrush}"
+                 TextWrapping="Wrap" VerticalAlignment="Center" />
+      <Button Grid.Column="2" Command="{Binding ReopenForumPostCommand}" Margin="8,0,0,0"
+              Classes="forumReopen" Classes.adminAction="{Binding IsForumReopenActionElevated}"
+              IsVisible="{Binding ShowRestoreForumTopic}" IsEnabled="{Binding !IsForumBusy}"
+              Content="{loc:Text {Binding ForumReopenLabel}}" />
+    </Grid>
+    <local1:ForumTagChoices ItemsSource="{Binding SelectedForumTags}"
+                            IsVisible="{Binding HasSelectedForumTags}"
+                            ItemCommand="{Binding SelectForumTagCommand}"
+                            ItemsPanel="{StaticResource ForumTagWrapPanelTemplate}"
+                            ItemTemplate="{StaticResource ForumAvailableTagTemplate}" />
+    <Border IsVisible="{Binding IsForumPostEditorOpen}" Classes="settingsGroup">
+      <StackPanel Classes="settingsSection">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+          <LucideIcon Kind="Pencil" Size="18" VerticalAlignment="Center"
+                      Foreground="{DynamicResource RokatMutedBrush}" />
+          <TextBlock Grid.Column="1" Text="{loc:Text ForumEditPost}" Classes="sectionTitle" TextWrapping="Wrap" />
+        </Grid>
+        <ScrollViewer MaxHeight="260" Classes="formScroll">
+          <StackPanel Classes="settingsSection" IsEnabled="{Binding CanEditForumPostForm}">
+            <StackPanel Classes="settingsField">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Classes="settingsFieldHeader">
+                <TextBlock Text="{loc:Text ForumPostTitle}" Classes="settingsTitle" TextWrapping="Wrap" />
+                <TextBlock Grid.Column="1" Text="{loc:Text {Binding ForumPostTitleCounter}}"
+                           FontSize="{DynamicResource RokatSecondaryFontSize}"
+                           Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+              </Grid>
+              <TextBox x:Name="ForumPostTitleInput" Text="{Binding ForumPostTitle}" MaxLength="200" />
+              <TextBlock Text="{loc:Text ForumTitleInvalid}" Classes="errorMessage"
+                         IsVisible="{Binding HasForumPostTitleError}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Classes="settingsField">
+              <TextBlock Text="{loc:Text ForumTags}" Classes="settingsTitle" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text ForumTagLimit}" Classes="settingsHelp" />
+              <local1:ForumTagChoices ItemsSource="{Binding ForumPostEditTags}"
+                                      ItemCommand="{Binding RemoveForumPostTagCommand}"
+                                      ItemsPanel="{StaticResource ForumTagWrapPanelTemplate}"
+                                      ItemTemplate="{StaticResource ForumSelectedTagTemplate}" />
+              <local1:ForumTagChoices ItemsSource="{Binding ForumAvailableTagChoices}"
+                                      IsVisible="{Binding HasForumAvailableTagChoices}"
+                                      ItemCommand="{Binding AddForumPostTagCommand}"
+                                      ItemsPanel="{StaticResource ForumTagWrapPanelTemplate}"
+                                      ItemTemplate="{StaticResource ForumAvailableTagTemplate}" />
+              <TextBlock Text="{loc:Text ForumCustomTag}" Classes="sectionCaption" />
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox x:Name="ForumPostCustomTagInput" Text="{Binding ForumPostCustomTagDraft}" MaxLength="64">
+                </TextBox>
+                <Button Grid.Column="1" Command="{Binding AddForumPostTagCommand}" Content="{loc:Text ForumAddTag}" />
+              </Grid>
+              <TextBlock x:Name="ForumPostTagErrorText" Text="{loc:Text {Binding ForumPostTagError}}" Classes="errorMessage"
+                         IsVisible="{Binding HasForumPostTagError}" />
+            </StackPanel>
+            <StackPanel Classes="settingsField">
+              <TextBlock Text="{loc:Text ForumThumbnail}" Classes="settingsTitle" TextWrapping="Wrap" />
+              <ComboBox ItemsSource="{Binding ForumThumbnails}" SelectedItem="{Binding ForumThumbnail}"
+                        HorizontalAlignment="Stretch">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="local2:ForumThumbnailChoice">
+                    <TextBlock Text="{loc:Text {Binding Name}}" TextWrapping="Wrap" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+        <WrapPanel Classes="settingsActions">
+          <Button Command="{Binding SaveForumPostCommand}" Classes="accent" IsEnabled="{Binding CanSaveForumPost}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="Check" Size="18" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text UiSave}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Command="{Binding ReloadForumPostEditorCommand}" MaxWidth="300" IsEnabled="{Binding !IsForumBusy}"
+                  ToolTip.Tip="{loc:Text ForumReloadSettings}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <LucideIcon Kind="RefreshCw" Size="18" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{loc:Text ForumReloadTopic}" TextWrapping="Wrap"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </Button>
+          <Button Command="{Binding CancelForumPostEditorCommand}" Click="OnCancelEditor" Classes="quiet">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="X" Size="18" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text Cancel}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border IsVisible="{Binding IsForumDeleteConfirmationOpen}" Classes="settingsGroup">
+      <StackPanel Classes="settingsField">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+          <LucideIcon Kind="Trash" Size="18" VerticalAlignment="Top" Margin="0,2,0,0"
+                      Foreground="{DynamicResource RokatDangerBrush}" />
+          <TextBlock Grid.Column="1" Text="{loc:Text ForumDeleteConfirmation}" TextWrapping="Wrap" />
+        </Grid>
+        <WrapPanel Classes="settingsActions">
+          <Button Classes="danger" Command="{Binding DeleteForumPostCommand}" IsEnabled="{Binding !IsForumBusy}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <LucideIcon Kind="Trash" Size="18" VerticalAlignment="Center" />
+              <TextBlock Text="{loc:Text ForumDelete}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="ForumPostDeleteCancelButton" Classes="quiet" Command="{Binding CancelForumPostDeleteCommand}"
+                  Click="OnCancelEditor" Content="{loc:Text Cancel}" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

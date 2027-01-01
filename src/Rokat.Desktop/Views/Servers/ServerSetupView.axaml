@@ -1,0 +1,361 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:contracts="using:Rokat.Contracts.Operations"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:brand="clr-namespace:Rokat.Desktop.Controls.Brand"
+             xmlns:artwork="using:Rokat.Desktop.Controls.Servers"
+             xmlns:profile="using:Rokat.Desktop.Controls.Profile"
+             xmlns:servers="clr-namespace:Rokat.Desktop.ViewModels.Servers"
+             x:Class="Rokat.Desktop.Views.Servers.ServerSetupView"
+             x:DataType="servers:ServerSetupViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.serverSetupHelp">
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.serverSetupAccessOption">
+      <Setter Property="Background" Value="{DynamicResource RokatPanelBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="Border.serverSetupAccessOption.selected">
+      <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    </Style>
+    <Style Selector="RadioButton.serverSetupAccessChoice">
+      <Setter Property="Margin" Value="{DynamicResource RokatSettingsCardPadding}" />
+      <Setter Property="Padding" Value="10,0,0,0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.serverSetupImageIcon">
+      <Setter Property="Width" Value="36" />
+      <Setter Property="Height" Value="36" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Border.serverSetupProgressSegment">
+      <Setter Property="Height" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="{DynamicResource RokatBorderBrush}" />
+    </Style>
+    <Style Selector="Border.serverSetupProgressSegment.current">
+      <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+    </Style>
+    <Style Selector="TextBlock.serverSetupProgressLabel.current">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid>
+    <ScrollViewer x:Name="SetupScroll" IsVisible="{Binding IsLoaded}" Classes="formScroll">
+      <Grid MaxWidth="900" Margin="24,12"
+            RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="12"
+            HorizontalAlignment="Stretch" SizeChanged="OnPageContentSizeChanged">
+        <Grid ColumnDefinitions="2*,*" ColumnSpacing="12" VerticalAlignment="Center">
+          <StackPanel Spacing="5" VerticalAlignment="Center">
+            <TextBlock Text="{loc:Text {Binding StepProgress}}" Classes="serverSetupHelp" />
+            <TextBlock x:Name="StepHeading" Text="{loc:Text {Binding StepTitle}}" Classes="pageTitle"
+                       TextWrapping="Wrap" Focusable="True" IsTabStop="False" />
+            <TextBlock Text="{loc:Text {Binding StepDescription}}" Classes="serverSetupHelp" TextWrapping="Wrap" />
+          </StackPanel>
+          <brand:StartupOrbit Grid.Column="1" Scene="{Binding StepOrbitScene}"
+                              MaxWidth="296" Height="134"
+                              HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*" ColumnSpacing="16">
+          <StackPanel Spacing="7">
+            <Border Classes="serverSetupProgressSegment" Classes.current="{Binding IsAppearanceStep}" />
+            <TextBlock Text="{loc:Text UiAppearance}" Classes="serverSetupHelp serverSetupProgressLabel"
+                       Classes.current="{Binding IsAppearanceStep}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="7">
+            <Border Classes="serverSetupProgressSegment" Classes.current="{Binding IsChannelsStep}" />
+            <TextBlock Text="{loc:Text ServerSetupChannelsAndRoles}" Classes="serverSetupHelp serverSetupProgressLabel"
+                       Classes.current="{Binding IsChannelsStep}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="7">
+            <Border Classes="serverSetupProgressSegment" Classes.current="{Binding IsAccessStep}" />
+            <TextBlock Text="{loc:Text ServerSetupAccessStep}" Classes="serverSetupHelp serverSetupProgressLabel"
+                       Classes.current="{Binding IsAccessStep}" />
+          </StackPanel>
+        </Grid>
+
+        <Grid x:Name="StepContent" Grid.Row="2">
+          <Border x:Name="AppearanceStep" Classes="settingsCard" MaxWidth="520"
+                  IsVisible="{Binding IsAppearanceStep}" IsEnabled="{Binding IsEditingEnabled}">
+            <StackPanel Classes="settingsField">
+              <StackPanel x:Name="OverviewFields" Spacing="7">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:Text UiServerName}" Classes="settingsTitle"
+                             TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ServerNameInput}" IsVisible="True" />
+                </Grid>
+                <TextBox x:Name="ServerNameInput" Text="{Binding Name, Mode=TwoWay}"
+                         MaxLength="{x:Static contracts:ServerAppearanceLimits.NameLength}"
+                         PlaceholderText="{loc:Text ServerSetupNamePlaceholder}" />
+                <TextBlock Text="{Binding NameError}" Classes="errorMessage" TextWrapping="Wrap"
+                           IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </StackPanel>
+
+              <StackPanel Spacing="7">
+                <TextBlock Text="{loc:Text ServerSetupPreview}" Classes="settingsTitle" />
+                <Border x:Name="AppearancePreview" Classes="rokatPanel" Padding="0">
+                  <StackPanel Spacing="8">
+                    <Panel>
+                      <Border Background="{DynamicResource RokatSurfaceBrush}" IsVisible="{Binding !HasArtwork}"
+                              CornerRadius="{DynamicResource ControlCornerRadius}" />
+                      <artwork:ServerChannelArtwork x:Name="PreviewArtwork">
+                        <artwork:ServerChannelArtwork.Cover>
+                          <profile:ProfileMediaView Content="{Binding BannerContent}" Crop="{Binding BannerCrop}" />
+                        </artwork:ServerChannelArtwork.Cover>
+                        <artwork:ServerChannelArtwork.Icon>
+                          <Grid>
+                            <Border Background="Black" IsVisible="{Binding ShowIconAsPublishedCrop}" />
+                            <profile:ProfileMediaView Content="{Binding IconContent}" Crop="{Binding IconCrop}"
+                                                      IsVisible="{Binding ShowIconInPreview}"
+                                                      Classes.uncropped="{Binding !ShowIconAsPublishedCrop}">
+                              <profile:ProfileMediaView.Styles>
+                                <Style Selector="profile|ProfileMediaView.uncropped">
+                                  <Setter Property="Stretch" Value="Uniform" />
+                                </Style>
+                              </profile:ProfileMediaView.Styles>
+                            </profile:ProfileMediaView>
+                            <LucideIcon x:Name="PreviewPlaceholderIcon" Kind="Server" Size="40"
+                                        Foreground="{DynamicResource RokatTextBrush}" HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" IsVisible="{Binding !ShowIconInPreview}" />
+                          </Grid>
+                        </artwork:ServerChannelArtwork.Icon>
+                      </artwork:ServerChannelArtwork>
+                    </Panel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="8,4">
+                      <TextBlock Text="{Binding Name}" Classes="sectionTitle" TextTrimming="CharacterEllipsis"
+                                 ToolTip.Tip="{Binding Name}" IsVisible="{Binding HasServerName}" />
+                      <TextBlock Grid.Column="0" Text="{loc:Text ServerSetupUnnamedPreview}" Classes="sectionTitle"
+                                 IsVisible="{Binding !HasServerName}" />
+                      <LucideIcon Grid.Column="1" Kind="ChevronDown" Size="16" VerticalAlignment="Center" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+                <WrapPanel ItemSpacing="16" LineSpacing="4">
+                  <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8" MinWidth="190">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text UiBanner}" Classes="settingsTitle" />
+                      <TextBlock Text="{loc:Text ServerSetupBannerHelp}" Classes="serverSetupHelp" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <Button x:Name="ChooseSetupBanner" Classes="quiet serverSetupImageIcon" Command="{Binding ChooseBannerCommand}"
+                              ToolTip.Tip="{loc:Text UiChooseBanner}">
+                        <LucideIcon Kind="Upload" Size="16" />
+                      </Button>
+                      <Button Classes="quiet serverSetupImageIcon" Command="{Binding EditBannerCropCommand}"
+                              ToolTip.Tip="{loc:Text ServerSetupCropBanner}">
+                        <LucideIcon Kind="Crop" Size="16" />
+                      </Button>
+                      <Button Classes="iconButton" Command="{Binding RemoveBannerCommand}"
+                              IsVisible="{Binding BannerPath, Converter={x:Static ObjectConverters.IsNotNull}}"
+                              ToolTip.Tip="{loc:Text UiRemoveBanner}">
+                        <LucideIcon Kind="Trash" Size="16" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8" MinWidth="190">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text UiIcon}" Classes="settingsTitle" />
+                      <TextBlock Text="{loc:Text ServerSetupIconHelp}" Classes="serverSetupHelp" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                      <Button x:Name="ChooseSetupIcon" Classes="quiet serverSetupImageIcon" Command="{Binding ChooseIconCommand}"
+                              ToolTip.Tip="{loc:Text ServerSetupChooseIcon}">
+                        <LucideIcon Kind="Upload" Size="16" />
+                      </Button>
+                      <Button Classes="quiet serverSetupImageIcon" Command="{Binding EditIconCropCommand}"
+                              ToolTip.Tip="{loc:Text ServerSetupCropIcon}">
+                        <LucideIcon Kind="Crop" Size="16" />
+                      </Button>
+                      <Button Classes="iconButton" Command="{Binding RemoveIconCommand}"
+                              IsVisible="{Binding IconPath, Converter={x:Static ObjectConverters.IsNotNull}}"
+                              ToolTip.Tip="{loc:Text UiRemoveIcon}">
+                        <LucideIcon Kind="Trash" Size="16" />
+                      </Button>
+                    </StackPanel>
+                  </Grid>
+                </WrapPanel>
+              </StackPanel>
+              <TextBlock Text="{Binding AppearanceError}" Classes="errorMessage" TextWrapping="Wrap"
+                         IsVisible="{Binding AppearanceError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </Border>
+          <StackPanel IsVisible="{Binding IsChannelsStep}"
+                      IsEnabled="{Binding IsEditingEnabled}">
+            <Grid x:Name="SettingsColumns" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                  ColumnSpacing="28" RowSpacing="18">
+              <GroupBox x:Name="OptionalChannels" Grid.Row="0" Grid.Column="0" Classes="settingsGroup"
+                        Header="{loc:Text UiChannels}">
+                <StackPanel Classes="settingsField">
+                  <ItemsControl x:Name="ChannelsList" ItemsSource="{Binding Channels}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="servers:ServerSetupChannelViewModel">
+                        <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="8" Margin="0,0,0,6">
+                          <LucideIcon Kind="{Binding Icon}" Size="17" Foreground="{DynamicResource RokatAccentTextBrush}"
+                                      VerticalAlignment="Center" />
+                          <TextBox Grid.Column="1" Text="{Binding Name, Mode=TwoWay}" MaxLength="80"
+                                   PlaceholderText="{loc:Text UiChannelName}" />
+                          <Button Grid.Column="2" Classes="iconButton"
+                                  Command="{Binding $parent[UserControl].((servers:ServerSetupViewModel)DataContext).RemoveChannelCommand}"
+                                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Text ServerSetupRemoveChannel}">
+                            <LucideIcon Kind="X" Size="16" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <WrapPanel ItemSpacing="6" LineSpacing="6">
+                    <Button x:Name="AddTextChannelButton" Classes="quiet" Command="{Binding AddTextChannelCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <LucideIcon Kind="Plus" Size="16" /><TextBlock Text="{loc:Text ServerSetupAddTextChannel}" />
+                      </StackPanel>
+                    </Button>
+                    <Button x:Name="AddVoiceChannelButton" Classes="quiet" Command="{Binding AddVoiceChannelCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <LucideIcon Kind="Plus" Size="16" /><TextBlock Text="{loc:Text ServerSetupAddVoiceChannel}" />
+                      </StackPanel>
+                    </Button>
+                  </WrapPanel>
+                  <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="8" Margin="0,10,0,0">
+                    <LucideIcon Kind="Moon" Size="18" Foreground="{DynamicResource RokatAccentTextBrush}"
+                                VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text ServerSetupAfk}" Classes="settingsTitle" />
+                      <TextBlock Text="{loc:Text ServerSetupAfkDescription}" Classes="serverSetupHelp" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="2" Classes="settingsSwitch" IsChecked="{Binding AfkEnabled, Mode=TwoWay}"
+                                  VerticalAlignment="Center" />
+                  </Grid>
+                  <TextBlock Text="{Binding ChannelError}" Classes="errorMessage" TextWrapping="Wrap"
+                             IsVisible="{Binding ChannelError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+              </GroupBox>
+
+              <GroupBox x:Name="OptionalRoles" Grid.Row="0" Grid.Column="1" Classes="settingsGroup"
+                        Header="{loc:Text ServerSetupOptionalRolesTitle}">
+                <StackPanel Classes="settingsField">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text ServerSetupAdministrator}" Classes="settingsTitle" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:Text ServerSetupAdministratorDescription}" Classes="serverSetupHelp" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" Classes="settingsSwitch"
+                                  IsChecked="{Binding CreateAdministratorRole, Mode=TwoWay}"
+                                  VerticalAlignment="Center" />
+                  </Grid>
+                  <Border Classes="settingsRule" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="3" VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text UiModerator}" Classes="settingsTitle" TextWrapping="Wrap" />
+                      <TextBlock Text="{loc:Text ServerSetupModeratorDescription}" Classes="serverSetupHelp" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ToggleSwitch Grid.Column="1" Classes="settingsSwitch"
+                                  IsChecked="{Binding CreateModeratorRole, Mode=TwoWay}"
+                                  VerticalAlignment="Center" />
+                  </Grid>
+                </StackPanel>
+              </GroupBox>
+            </Grid>
+          </StackPanel>
+
+          <StackPanel x:Name="AccessStep" IsVisible="{Binding IsAccessStep}" Spacing="12"
+                      IsEnabled="{Binding IsEditingEnabled}">
+            <Border Classes="serverSetupAccessOption" Classes.selected="{Binding IsNoPassword}">
+              <RadioButton GroupName="serverAccess" Classes="serverSetupAccessChoice"
+                           IsChecked="{Binding IsNoPassword, Mode=OneWay}" Command="{Binding SelectNoPasswordCommand}">
+                <TextBlock Text="{loc:Text ServerSetupNoPassword}" Classes="settingsTitle" TextWrapping="Wrap" />
+              </RadioButton>
+            </Border>
+            <Border Classes="serverSetupAccessOption" Classes.selected="{Binding RequirePassword}">
+              <StackPanel>
+                <RadioButton GroupName="serverAccess" Classes="serverSetupAccessChoice"
+                             IsChecked="{Binding RequirePassword, Mode=TwoWay}" Command="{Binding SelectPasswordCommand}">
+                  <TextBlock Text="{loc:Text ServerSetupUsePassword}" Classes="settingsTitle" TextWrapping="Wrap" />
+                </RadioButton>
+                <StackPanel Margin="44,0,14,14" Spacing="6" IsVisible="{Binding RequirePassword}">
+                  <TextBlock Text="{loc:Text ServerSetupPasswordPlaceholder}"
+                             Classes="settingsTitle" TextWrapping="Wrap" />
+                  <TextBox x:Name="ServerPasswordInput" Text="{Binding Password, Mode=TwoWay}" PasswordChar="●" MaxLength="256" />
+                  <TextBlock Text="{loc:Text ServerSetupPasswordSaved}" Classes="serverSetupHelp"
+                             IsVisible="{Binding HasSavedPassword}" />
+                  <TextBlock Text="{Binding PasswordError}" Classes="errorMessage" TextWrapping="Wrap"
+                             IsVisible="{Binding PasswordError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock x:Name="ProtectedServerWarning" Text="{loc:Text NetworkAdminPasswordWarning}"
+                             Classes="serverSetupHelp" TextWrapping="Wrap" />
+                  <TextBlock x:Name="ProtectedProfileHelp" Text="{loc:Text NetworkAdminProfilesOnPassword}"
+                             Classes="serverSetupHelp" TextWrapping="Wrap" IsVisible="{Binding ShowProtectedProfileHelp}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <Border Classes="settingsGroup">
+              <StackPanel Classes="settingsField">
+                <ToggleSwitch Classes="settingsSwitch" Content="{loc:Text NetworkAdminEnabled}"
+                              IsChecked="{Binding NetworkEnabled, Mode=TwoWay}" />
+                <TextBlock Text="{loc:Text NetworkWizardHelp}" Classes="serverSetupHelp" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="3" Padding="0,14,0,0" BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource RokatBorderBrush}">
+          <Grid RowDefinitions="3,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <ui:StatusStack>
+              <ui:StatusCard Text="{Binding StepError}" EventKey="{Binding StepErrorEvent}" IsError="True" />
+            </ui:StatusStack>
+            <ProgressBar Grid.ColumnSpan="3" Height="3" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+            <Grid Grid.Row="1" Grid.Column="1" HorizontalAlignment="Center">
+              <Button Classes="quiet" Content="{loc:Text ServerSetupLoadLatest}"
+                      Command="{Binding ReloadLatestCommand}" IsVisible="{Binding IsConflict}"
+                      HorizontalAlignment="Left" />
+              <Button Classes="quiet" Content="{loc:Text UiRetry}"
+                      Command="{Binding RetrySaveCommand}" IsVisible="{Binding CanRetrySave}"
+                      HorizontalAlignment="Left" />
+            </Grid>
+            <Button Grid.Column="0" Grid.Row="1" Classes="quiet" Command="{Binding PreviousStepCommand}"
+                    IsVisible="{Binding !IsAppearanceStep}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <LucideIcon Kind="ArrowLeft" Size="16" /><TextBlock Text="{loc:Text UiBack}" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Row="1" Grid.Column="2" Classes="accent" Command="{Binding NextStepCommand}"
+                    IsVisible="{Binding !IsAccessStep}" IsDefault="{Binding !IsAccessStep}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <TextBlock Text="{loc:Text UiNext}" /><LucideIcon Kind="ArrowRight" Size="16" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Row="1" Grid.Column="2" Classes="accent" Command="{Binding CompleteCommand}"
+                    IsVisible="{Binding IsAccessStep}" IsDefault="{Binding IsAccessStep}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="{loc:Text ServerSetupComplete}" TextWrapping="Wrap" />
+                <LucideIcon Grid.Column="1" Kind="ArrowRight" Size="16" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </Grid>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+    <Border IsVisible="{Binding !IsLoaded}" Background="{DynamicResource RokatWindowBrush}" Padding="24">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12" MaxWidth="400">
+        <TextBlock Text="{loc:Text UiLoading}" Classes="serverSetupHelp" TextAlignment="Center"
+                   IsVisible="{Binding IsBusy}" />
+        <StackPanel IsVisible="{Binding !IsBusy}" Spacing="8">
+          <TextBlock Classes="contentError" Text="{Binding Error}" />
+          <Button Classes="accent" Content="{loc:Text ServerSetupLoadLatest}"
+                  Command="{Binding ReloadLatestCommand}" IsVisible="{Binding IsConflict}" HorizontalAlignment="Center" />
+          <Button Classes="accent" Content="{loc:Text UiRetry}"
+                  Command="{Binding RetryLoadCommand}" IsVisible="{Binding !IsConflict}" HorizontalAlignment="Center" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

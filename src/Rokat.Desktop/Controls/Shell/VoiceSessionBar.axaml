@@ -1,0 +1,244 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             x:Class="Rokat.Desktop.Controls.Shell.VoiceSessionBar" x:DataType="shell:MainWindowViewModel"
+             Container.Name="voiceSessionBar" Container.Sizing="Width">
+  <UserControl.Styles>
+    <Style Selector="StackPanel#VoiceBarRoot Grid#ProfileAvatar">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="StackPanel#VoiceBarRoot.compact Grid#ProfileAvatar">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel#VoiceBarRoot Border#ProfileAvatarBody">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="34" />
+      <Setter Property="CornerRadius" Value="17" />
+    </Style>
+    <Style Selector="StackPanel#VoiceBarRoot.compact Border#ProfileAvatarBody">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="CornerRadius" Value="13" />
+    </Style>
+    <Style Selector="StackPanel#VoiceBarRoot Border#ProfileVoiceRing">
+      <Setter Property="CornerRadius" Value="19" />
+    </Style>
+    <Style Selector="StackPanel#VoiceBarRoot.compact Border#ProfileVoiceRing">
+      <Setter Property="CornerRadius" Value="15" />
+    </Style>
+    <Style Selector="StackPanel#VoiceBarRoot Border#ProfilePresence">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="CornerRadius" Value="7" />
+    </Style>
+    <Style Selector="StackPanel#VoiceBarRoot.compact Border#ProfilePresence">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="12" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="UniformGrid.voiceActions">
+      <Setter Property="Grid.Row" Value="2" /><Setter Property="Grid.ColumnSpan" Value="4" />
+      <Setter Property="Columns" Value="5" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+    <Style Selector="UniformGrid.voiceActions.compact">
+      <Setter Property="Margin" Value="0,4,0,0" />
+      <Setter Property="Width" Value="130" />
+    </Style>
+    <ContainerQuery Name="voiceSessionBar" Query="min-width:480">
+      <Style Selector="UniformGrid.voiceActions">
+        <Setter Property="Grid.Row" Value="0" /><Setter Property="Grid.Column" Value="3" />
+        <Setter Property="Grid.ColumnSpan" Value="1" /><Setter Property="Margin" Value="0" />
+      </Style>
+      <Style Selector="UniformGrid.voiceActions:not(.compact)">
+        <Setter Property="Width" Value="196" />
+      </Style>
+    </ContainerQuery>
+    <Style Selector="Grid.voiceBarLayout">
+      <Setter Property="ColumnSpacing" Value="8" />
+    </Style>
+    <Style Selector="StackPanel.voiceBar">
+      <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="StackPanel.voiceBar.compact Grid.voiceBarLayout">
+      <Setter Property="ColumnSpacing" Value="6" />
+    </Style>
+    <Style Selector="StackPanel.voiceBar.compact">
+      <Setter Property="Spacing" Value="4" />
+    </Style>
+    <Style
+      Selector="StackPanel.voiceBar.compact Button.iconButton, StackPanel.voiceBar.compact ToggleButton.iconButton">
+      <Setter Property="Width" Value="26" /><Setter Property="Height" Value="28" />
+      <Setter Property="MinWidth" Value="26" /><Setter Property="MinHeight" Value="28" />
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.voiceBar.compact ui|HelpIndicator">
+      <Setter Property="Width" Value="26" /><Setter Property="Height" Value="28" />
+    </Style>
+    <Style Selector="StackPanel.voiceBar.compact LucideIcon">
+      <Setter Property="RenderTransform">
+        <ScaleTransform ScaleX="0.7777778" ScaleY="0.7777778" />
+      </Setter>
+    </Style>
+    <Style Selector="StackPanel.voiceBar.compact LucideIcon.publicationIcon">
+      <Setter Property="RenderTransform">
+        <ScaleTransform ScaleX="0.875" ScaleY="0.875" />
+      </Setter>
+    </Style>
+    <Style Selector="TextBlock.publicationLabel">
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="StackPanel.voiceBar.compact TextBlock.publicationLabel">
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <ContainerQuery Name="voiceSessionBar" Query="max-width:620">
+      <Style Selector="Grid.roomShortcut">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <Style Selector="Button.compactRoomShortcut">
+      <Setter Property="IsVisible" Value="{Binding VoiceRoomReturnLabel, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}, FallbackValue=False}" />
+    </Style>
+    <ContainerQuery Name="voiceSessionBar" Query="min-width:621">
+      <Style Selector="Button.compactRoomShortcut">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <StackPanel x:Name="VoiceBarRoot" Classes="voiceBar">
+    <Grid Classes="voiceBarLayout" RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto">
+      <Grid x:Name="ProfileAvatar">
+        <Border x:Name="ProfileAvatarBody" HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="{Binding SelfAvatar.Background}" ClipToBounds="True">
+          <Grid>
+            <Image Source="{Binding SelfAvatar.Image}" IsVisible="{Binding SelfAvatar.HasImage}"
+                   Stretch="UniformToFill" />
+            <TextBlock Text="{loc:Text {Binding SelfInitials}}" IsVisible="{Binding !SelfAvatar.HasImageOrLoading}"
+                       Foreground="{Binding SelfAvatar.FallbackForeground}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+        <Border x:Name="ProfileVoiceRing" Opacity="{Binding SelfVoiceRingOpacity}" IsHitTestVisible="False"
+                BorderBrush="{DynamicResource RokatSuccessBrush}" BorderThickness="1.5" />
+        <Border x:Name="ProfilePresence"
+                Background="{Binding SelfPresence, Converter={x:Static appConverters:PresenceBrushConverter.Instance}}"
+                BorderThickness="2"
+                BorderBrush="{DynamicResource RokatPanelBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                ToolTip.Tip="{loc:Text {Binding UserStatusText}}" />
+      </Grid>
+      <Grid Grid.Column="1" ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="{loc:Text {Binding SelfDisplayName}}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{loc:Text {Binding SelfDisplayName}}" />
+          <TextBlock x:Name="ProfileStatus" Text="{loc:Text {Binding UserStatusText}}" IsVisible="{Binding !Voice.HasVoice, FallbackValue=True}"
+                     FontSize="{DynamicResource RokatSecondaryFontSize}" Foreground="{DynamicResource RokatMutedBrush}"
+                     TextTrimming="CharacterEllipsis" />
+          <TextBlock IsVisible="{Binding Voice.HasVoice, FallbackValue=False}" Text="{loc:Text {Binding Voice?.RoomStatusText}}"
+                     FontSize="{DynamicResource RokatSecondaryFontSize}" Foreground="{DynamicResource RokatMutedBrush}"
+                     TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{loc:Text {Binding Voice?.RoomStatusText}}" />
+          <TextBlock Text="{loc:Text {Binding Voice?.RoomAudioStatus}}"
+                     IsVisible="{Binding Voice?.RoomAudioStatus, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}, TargetNullValue=False}"
+                     FontSize="{DynamicResource RokatSecondaryFontSize}" Foreground="{DynamicResource RokatMutedBrush}"
+                     TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{loc:Text {Binding Voice?.RoomAudioHelp}}" />
+        </StackPanel>
+        <ui:HelpIndicator x:Name="BotMediaHelp" Grid.Column="1"
+                          IsVisible="{Binding Voice?.HasBotMediaWarning, TargetNullValue=False, FallbackValue=False}"
+                          AutomationProperties.Name="{loc:Text {Binding Voice?.BotMediaWarning}}">
+          <LucideIcon Kind="Bot" Size="18" Foreground="{DynamicResource RokatWarningBrush}" />
+          <ToolTip.Tip>
+            <TextBlock Text="{loc:Text {Binding Voice?.BotMediaWarning}}" TextWrapping="Wrap" MaxWidth="320" />
+          </ToolTip.Tip>
+        </ui:HelpIndicator>
+      </Grid>
+      <Button Grid.Row="1" Grid.ColumnSpan="4" Classes="quiet compactRoomShortcut" Command="{Binding ReturnToVoiceRoomCommand}"
+              Margin="0,2,0,0" Padding="0,2" MinHeight="26" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+              ToolTip.Tip="{loc:Text {Binding VoiceRoomReturnLabel}}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4">
+          <LucideIcon Kind="ArrowUpRight" Size="16" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{loc:Text {Binding CompactRoomLabel}}" TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" Foreground="{DynamicResource RokatAccentTextBrush}"
+                     FontSize="{DynamicResource RokatSecondaryFontSize}" />
+        </Grid>
+      </Button>
+      <Grid Grid.Column="2" Classes="roomShortcut" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+        <TextBlock Text="{loc:Text {Binding ActiveSpeakerLabel}}" TextTrimming="CharacterEllipsis" MaxWidth="176"
+                   IsVisible="{Binding ActiveSpeakerLabel, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}}"
+                   ToolTip.Tip="{loc:Text {Binding ActiveSpeakerLabel}}" VerticalAlignment="Center"
+                   Foreground="{DynamicResource RokatSuccessBrush}" FontSize="{DynamicResource RokatSecondaryFontSize}" />
+        <Button Grid.Column="1" Command="{Binding ReturnToVoiceRoomCommand}" MaxWidth="204" Padding="8,4"
+                IsVisible="{Binding VoiceRoomReturnLabel, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}}"
+                ToolTip.Tip="{loc:Text {Binding VoiceRoomReturnLabel}}">
+          <TextBlock Text="{loc:Text {Binding VoiceRoomReturnLabel}}" TextTrimming="CharacterEllipsis"
+                     FontSize="{DynamicResource RokatSecondaryFontSize}" />
+        </Button>
+      </Grid>
+      <UniformGrid x:Name="VoiceActions" Classes="voiceActions" HorizontalAlignment="Center" IsVisible="{Binding Voice.HasVoice, FallbackValue=False}">
+        <ToggleButton Classes="iconButton voiceMuteToggle" IsEnabled="{Binding !Voice?.IsAfk, TargetNullValue=True}"
+                      IsChecked="{Binding Voice?.EffectiveMuted, Mode=TwoWay}"
+                      ToolTip.Tip="{loc:Text {Binding Voice?.MuteActionLabel}}" />
+        <ToggleButton Classes="iconButton voiceDeafenToggle" IsEnabled="{Binding !Voice?.IsAfk, TargetNullValue=True}"
+                      IsChecked="{Binding Voice?.Deafened}" ToolTip.Tip="{loc:Text {Binding Voice?.DeafenActionLabel}}" />
+        <Grid>
+          <Button Classes="iconButton quiet" Command="{Binding OpenPublisherCommand}"
+                  IsEnabled="{Binding Voice?.Video?.HasVoice, TargetNullValue=False}"
+                  animation:UiMotion.IsShown="{Binding !Voice?.Video?.ScreenPublishing}" animation:UiMotion.Effect="Fade"
+                  ToolTip.Tip="{loc:Text {Binding Voice?.Video?.PublisherLabel}}">
+            <LucideIcon Kind="Video" Size="18" />
+          </Button>
+          <Button Classes="iconButton quiet" Command="{Binding Voice?.Video?.StopScreenCommand}"
+                  animation:UiMotion.IsShown="{Binding Voice?.Video?.ScreenPublishing}" animation:UiMotion.Effect="Fade"
+                  ToolTip.Tip="{loc:Text UiStopScreenSharing}">
+            <LucideIcon Kind="Square" Size="18" Foreground="{DynamicResource RokatErrorBrush}" />
+          </Button>
+        </Grid>
+        <Button Classes="iconButton quiet" Command="{Binding OpenAudioSettingsCommand}"
+                IsEnabled="{Binding HasVoiceControls}"
+                ToolTip.Tip="{loc:Text ShellAudioSettings}">
+          <LucideIcon Kind="SlidersHorizontal" Size="18" />
+        </Button>
+        <Button Classes="iconButton danger" Command="{Binding Voice?.LeaveCommand}"
+                IsEnabled="{Binding Voice, Converter={x:Static ObjectConverters.IsNotNull}}"
+                ToolTip.Tip="{loc:Text {Binding Voice?.RoomActionLabel}}">
+          <LucideIcon Kind="{Binding Voice?.RoomActionIcon, TargetNullValue=PhoneOff}" Size="18" />
+        </Button>
+      </UniformGrid>
+      <Button Grid.Column="3" Classes="iconButton danger" Command="{Binding Voice?.LeaveCommand}"
+              IsVisible="{Binding Voice.ShowJoinCancellation, FallbackValue=False}"
+              ToolTip.Tip="{loc:Text {Binding Voice?.RoomActionLabel}}">
+        <LucideIcon Kind="X" Size="18" />
+      </Button>
+    </Grid>
+    <Border Background="{DynamicResource RokatSelectedBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+            Padding="6,2" animation:UiMotion.IsShown="{Binding Voice?.Video?.CameraPublishing, TargetNullValue=False, FallbackValue=False}"
+            animation:UiMotion.Effect="Fade">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+        <LucideIcon Classes="publicationIcon" Kind="Video" Size="16"
+                    Foreground="{DynamicResource RokatAccentTextBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Classes="publicationLabel" Text="{loc:Text VideoCameraOn}"
+                   VerticalAlignment="Center"
+                   ToolTip.Tip="{loc:Text VideoCameraOn}"
+                   FontSize="{DynamicResource RokatSecondaryFontSize}" />
+        <Button Grid.Column="2" Classes="iconButton quiet" Command="{Binding Voice?.Video?.StopCameraCommand}"
+                ToolTip.Tip="{loc:Text VideoStopCamera}">
+          <LucideIcon Classes="publicationIcon" Kind="Square" Size="16"
+                      Foreground="{DynamicResource RokatErrorBrush}" />
+        </Button>
+      </Grid>
+    </Border>
+  </StackPanel>
+</UserControl>

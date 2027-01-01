@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:video="using:Rokat.Desktop.ViewModels.Video"
+        xmlns:views="using:Rokat.Desktop.Views.Video"
+        x:Class="Rokat.Desktop.Views.Video.DetachedStreamWindow" x:ClassModifier="internal"
+        x:DataType="video:VideoViewModel" Title="{loc:Text {Binding SelectedStreamTitle}}"
+        Width="960" Height="600" MinWidth="360" MinHeight="240"
+        WindowDecorations="None" WindowStartupLocation="CenterScreen">
+  <views:StreamViewer />
+</Window>

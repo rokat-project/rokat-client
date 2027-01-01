@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Rokat.Desktop.Controls"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+        x:Class="Rokat.Desktop.Views.Voice.TemporaryRoomCreateWindow" x:DataType="shell:TemporaryRoomCreateViewModel"
+        Title="{loc:Text CreateTemporaryRoom}" Width="480" SizeToContent="Height" MaxHeight="560"
+        CanResize="False" CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
+        WindowDecorations="None" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource RokatWindowBrush}">
+  <Border BorderBrush="{DynamicResource RokatBorderBrush}"
+          BorderThickness="{DynamicResource RokatControlBorderThickness}"
+          CornerRadius="{DynamicResource ControlCornerRadius}" Padding="22">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{DynamicResource RokatUiLargeSpacing}"
+          KeyboardNavigation.TabNavigation="Cycle">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text CreateTemporaryRoom}"
+                   TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="iconButton quiet" Command="{Binding CancelCommand}"
+                IsEnabled="{Binding !IsCreating}"
+                ToolTip.Tip="{loc:Text UiClose}">
+          <LucideIcon Kind="X" Size="18" />
+        </Button>
+      </Grid>
+      <ScrollViewer Grid.Row="1" Classes="formScroll">
+        <StackPanel Spacing="{DynamicResource RokatUiSpacing}">
+          <StackPanel Classes="settingsField">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{loc:Text TemporaryRoomName}" TextWrapping="Wrap" />
+              <TextBlock Grid.Column="1" Classes="characterCount" IsVisible="True" Tag="{Binding #RoomNameInput}" />
+            </Grid>
+            <TextBox x:Name="RoomNameInput" Text="{Binding Name}" MaxLength="128"
+                     IsEnabled="{Binding !IsCreating}" />
+            <TextBlock Classes="settingsHelp" Text="{loc:Text TemporaryRoomLifetimeHelp}" />
+          </StackPanel>
+          <ui:StatusStack>
+            <ui:StatusCard Text="{loc:Text {Binding Error}}" IsError="True"
+                           EventKey="{Binding Error}" />
+          </ui:StatusStack>
+        </StackPanel>
+      </ScrollViewer>
+      <Grid Grid.Row="2" RowDefinitions="3,Auto" RowSpacing="{DynamicResource RokatUiSpacing}">
+        <ProgressBar Height="3" IsIndeterminate="True" IsVisible="{Binding IsCreating}" />
+        <WrapPanel Grid.Row="1" Classes="settingsActions" HorizontalAlignment="Right">
+          <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelCommand}" IsCancel="True"
+                  IsEnabled="{Binding !IsCreating}" />
+          <Button Classes="accent" Command="{Binding CreateCommand}" IsDefault="True"
+                  MinWidth="160" HorizontalContentAlignment="Center">
+            <TextBlock Text="{loc:Text {Binding CreateAction}}" TextWrapping="Wrap"
+                       TextAlignment="Center" />
+          </Button>
+        </WrapPanel>
+      </Grid>
+      <ui:NotificationHost Grid.Row="1" />
+    </Grid>
+  </Border>
+</Window>

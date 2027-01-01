@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:video="clr-namespace:Rokat.Desktop.ViewModels.Video"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             x:Class="Rokat.Desktop.Views.Video.StreamViewerHost" x:DataType="video:VideoViewModel" ClipToBounds="True">
+  <UserControl.Styles>
+    <Style Selector="Grid.streamSurface">
+      <Setter Property="Cursor" Value="SizeAll" />
+    </Style>
+    <Style Selector="Button.viewerAction, Slider">
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+  </UserControl.Styles>
+  <ContentControl x:Name="CornerContentHost" Width="400" Height="264"
+                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                  animation:UiMotion.IsShown="{Binding IsViewerMinimized, FallbackValue=False}" animation:UiMotion.Effect="Pop" />
+</UserControl>

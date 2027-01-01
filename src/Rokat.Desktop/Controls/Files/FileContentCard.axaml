@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="clr-namespace:Rokat.Desktop.Controls.Chat"
+             x:Class="Rokat.Desktop.Controls.Files.FileContentCard"
+             HorizontalAlignment="Left">
+  <Panel>
+    <Border Padding="1" Background="{DynamicResource RokatPanelBrush}"
+            CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+      <Grid RowDefinitions="Auto,Auto">
+        <Border x:Name="ExcerptBorder" Padding="14,12">
+          <Grid x:Name="BodyPanel">
+            <chat:ChatScrollViewer x:Name="BodyScroll" MaxHeight="180" HorizontalScrollBarVisibility="Disabled"
+                                    VerticalScrollBarVisibility="Disabled">
+              <TextBlock x:Name="BodyText" FontFamily="Cascadia Mono,Consolas,monospace"
+                         FontSize="{DynamicResource RokatChatFontSize}"
+                         LineHeight="{DynamicResource RokatChatLineHeight}" MaxLines="10"
+                         TextWrapping="Wrap" IsHitTestVisible="False" Focusable="False" />
+            </chat:ChatScrollViewer>
+            <ui:StatusStack>
+              <ui:StatusCard x:Name="ErrorNotice" Text="{loc:Text FileContentCopyFailed}" IsError="True" IsActive="False" />
+            </ui:StatusStack>
+            <TextBlock x:Name="StatusText" Classes="quiet" TextWrapping="Wrap" />
+          </Grid>
+        </Border>
+        <Border Grid.Row="1" Padding="8" Background="{DynamicResource RokatInsetBrush}">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="4">
+            <Button x:Name="ExpandButton" Classes="iconButton quiet" Click="OnExpandClick" VerticalAlignment="Center"
+                    IsVisible="False">
+              <LucideIcon x:Name="ExpandIcon" Kind="ChevronDown" Size="18" />
+            </Button>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" Margin="4,0">
+              <TextBlock x:Name="NameText" FontSize="{DynamicResource RokatSecondaryFontSize}" FontWeight="SemiBold"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="SizeText" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                         Foreground="{DynamicResource RokatMutedBrush}" />
+            </StackPanel>
+            <Button x:Name="CopyButton" Grid.Column="2" Classes="iconButton quiet" Click="OnCopyClick"
+                    ToolTip.Tip="{loc:Text FileContentCopy}">
+              <LucideIcon Kind="Copy" Size="16" />
+            </Button>
+            <Button x:Name="ViewerButton" Grid.Column="3" Classes="iconButton quiet" Click="OnViewerClick"
+                    ToolTip.Tip="{loc:Text FileContentOpen}">
+              <LucideIcon Kind="Maximize" Size="16" />
+            </Button>
+            <Button x:Name="DownloadButton" Grid.Column="4" Classes="iconButton quiet" Click="OnDownloadClick"
+                    ToolTip.Tip="{loc:Text UiDownloadOriginal}">
+              <LucideIcon Kind="Download" Size="16" />
+            </Button>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+    <!-- Paint the outline last so child backgrounds cannot cover its rounded edges. -->
+    <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+            CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False" />
+  </Panel>
+</UserControl>

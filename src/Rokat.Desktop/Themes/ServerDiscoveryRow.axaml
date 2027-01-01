@@ -1,0 +1,24 @@
+<Styles xmlns="https://github.com/avaloniaui">
+  <Style Selector="Button.discoveryRow">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="0,16" />
+    <Setter Property="FontWeight" Value="Normal" />
+  </Style>
+  <Style Selector="Border.discoveryIcon">
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+  <ContainerQuery Name="discovery" Query="max-width:640">
+    <Style Selector="Border.discoveryIcon">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+    </Style>
+    <Style Selector="Button.discoveryRow">
+      <Setter Property="Padding" Value="0,13" />
+    </Style>
+  </ContainerQuery>
+</Styles>

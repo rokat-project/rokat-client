@@ -1,0 +1,183 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Views.Chat"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:chat2="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             x:Class="Rokat.Desktop.Views.Chat.BotCommandComposerView" x:DataType="chat:TextChatViewModel"
+             KeyDown="OnCommandKeyDown">
+  <UserControl.Styles>
+    <Style Selector="ScrollViewer.commandFields">
+      <Setter Property="MaxHeight" Value="300" />
+    </Style>
+    <Style Selector="ScrollViewer.commandFields.withOptions">
+      <Setter Property="MaxHeight" Value="116" />
+    </Style>
+  </UserControl.Styles>
+  <Border Background="{DynamicResource RokatInsetBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+          BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="12,8">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+        <Button Classes="iconButton quiet" Command="{Binding ReturnToMessageCommand}" Click="OnInlineChoiceClick"
+                ToolTip.Tip="{loc:Text BotReturnToMessage}">
+          <LucideIcon Kind="ArrowLeft" Size="16" />
+        </Button>
+        <LucideIcon Grid.Column="1" Kind="Bot" Size="18" Foreground="{DynamicResource RokatMutedBrush}"
+                    VerticalAlignment="Center" />
+        <Panel Grid.Column="2" VerticalAlignment="Center">
+          <TextBlock Text="{loc:Text BotCommands}" FontWeight="SemiBold" IsVisible="{Binding !HasSelectedBotCommand}" />
+          <TextBlock Text="{Binding SelectedBotCommand?.DisplayName}" FontWeight="SemiBold"
+                     IsVisible="{Binding HasSelectedBotCommand}" TextTrimming="CharacterEllipsis"
+                     ToolTip.Tip="{Binding SelectedBotCommand?.DisplayName}" />
+        </Panel>
+        <Button Grid.Column="3" Classes="iconButton quiet" Command="{Binding CloseBotCommandsCommand}"
+                Click="OnInlineChoiceClick" ToolTip.Tip="{loc:Text UiClose}">
+          <LucideIcon Kind="X" Size="16" />
+        </Button>
+      </Grid>
+      <ScrollViewer Grid.Row="1" Margin="0,6,0,0" Classes="formScroll commandFields"
+                    Classes.withOptions="{Binding IsBotAdditionalExpanded}">
+        <StackPanel Spacing="8" Margin="0,0,4,0">
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBotCommandBusy}">
+            <Border Classes="busySpinner spinning" Classes.motionAllowed="{DynamicResource RokatMotionEnabled}"
+                    RenderTransformOrigin="50%,50%" Width="16" Height="16" VerticalAlignment="Center">
+              <Border.RenderTransform>
+                <RotateTransform />
+              </Border.RenderTransform>
+              <LucideIcon Kind="LoaderCircle" Size="16" Foreground="{DynamicResource RokatMutedBrush}" />
+            </Border>
+            <TextBlock Text="{loc:Text BotCommandsLoading}" Classes="settingsHelp" VerticalAlignment="Center" />
+          </StackPanel>
+          <Grid IsVisible="{Binding HasNoBotCommands}" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <LucideIcon Kind="Search" Size="18" Foreground="{DynamicResource RokatMutedBrush}" />
+            <TextBlock Grid.Column="1" Text="{loc:Text {Binding BotCommandEmptyText}}" Classes="settingsHelp"
+                       TextWrapping="Wrap" />
+          </Grid>
+          <loading:LoadingSkeleton Rows="3" IsVisible="{Binding IsBotCommandChoicesLoading}" />
+          <ItemsControl ItemsSource="{Binding BotCommandChoices}" IsVisible="{Binding ShowBotCommandChoices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local1:BotCommandChoice">
+                <Button Classes="quiet" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="8"
+                        Command="{Binding $parent[chat1:BotCommandComposerView].((chat:TextChatViewModel)DataContext).ChooseBotCommandCommand}"
+                        CommandParameter="{Binding}" Click="OnInlineChoiceClick">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <LucideIcon Kind="Terminal" Size="16" Foreground="{DynamicResource RokatMutedBrush}"
+                                Margin="0,2,0,0" />
+                    <StackPanel Grid.Column="1" Spacing="3">
+                      <TextBlock Text="{Binding Route}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding DisplayName}" Classes="settingsHelp" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Description}" Classes="settingsHelp" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Usage}" IsVisible="{Binding HasUsage}" Classes="settingsHelp"
+                                 TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Panel Grid.Column="2" ToolTip.Tip="{loc:Text {Binding OnlineStatus}}" VerticalAlignment="Top"
+                           Margin="0,2,0,0">
+                      <LucideIcon Kind="CircleCheck" Size="16" IsVisible="{Binding IsOnline}"
+                                  Foreground="{DynamicResource RokatSuccessBrush}" />
+                      <LucideIcon Kind="Unplug" Size="16" IsVisible="{Binding !IsOnline}"
+                                  Foreground="{DynamicResource RokatMutedBrush}" />
+                    </Panel>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding HasSelectedBotCommand}" Spacing="8"
+                      animation:UiMotion.ChangeKey="{Binding SelectedBotCommand?.Route}">
+            <StackPanel Spacing="3">
+              <TextBlock Text="{Binding SelectedBotCommand?.Route}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedBotCommand?.Description}" Classes="settingsHelp" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedBotCommand?.Usage}" IsVisible="{Binding SelectedBotCommand?.HasUsage, TargetNullValue=True}"
+                         Classes="settingsHelp" TextWrapping="Wrap" />
+            </StackPanel>
+            <Grid IsVisible="{Binding HasOfflineBotCommand}" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <LucideIcon Kind="Unplug" Size="16" Foreground="{DynamicResource RokatWarningBrush}" />
+              <TextBlock Grid.Column="1" Text="{loc:Text BotCommandOfflineHelp}" Classes="settingsHelp"
+                         TextWrapping="Wrap" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding BotCommandFields}" IsVisible="{Binding HasBotCommandFields}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local1:BotInputFieldItem"><chat2:BotInputFieldView Field="{Binding}" Margin="0,0,0,8" /></DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <ui:StatusStack AboveComposer="True">
+            <ui:StatusCard Text="{loc:Text {Binding BotCommandError}}" IsError="True"
+                           IsActive="{Binding HasBotCommandError}" EventKey="{Binding BotCommandError}" />
+          </ui:StatusStack>
+          <Button Classes="quiet" Command="{Binding OpenBotCommandsCommand}" IsEnabled="{Binding !IsBotCommandBusy}"
+                  Content="{loc:Text UiRetrySending}" IsVisible="{Binding CanRetryBotCommands}" />
+        </StackPanel>
+      </ScrollViewer>
+      <Expander x:Name="AdditionalOptions" Grid.Row="2" Margin="0,6,4,0"
+                IsVisible="{Binding HasSelectedBotCommand}" Classes="settingsExpander" BorderThickness="0,1,0,0"
+                CornerRadius="0" Padding="0,6,0,2" IsExpanded="{Binding IsBotAdditionalExpanded, Mode=TwoWay}"
+                AutomationProperties.Name="{loc:Text UiAdditionalSettings}">
+        <Expander.Header>
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <TextBlock Text="{loc:Text UiAdditionalSettings}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <Panel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+              <Grid IsVisible="{Binding !BotResponsePublic}" ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                <LucideIcon Kind="LockKeyhole" Size="14" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text BotPrivateResponse}" Classes="settingsHelp" TextWrapping="Wrap" />
+              </Grid>
+              <Grid IsVisible="{Binding BotResponsePublic}" ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                <LucideIcon Kind="Users" Size="14" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text BotPublicResponseSummary}" Classes="settingsHelp" TextWrapping="Wrap" />
+              </Grid>
+            </Panel>
+          </Grid>
+        </Expander.Header>
+        <ScrollViewer Classes="formScroll" MaxHeight="232" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel Spacing="4" Margin="0,0,4,0">
+            <CheckBox x:Name="ShowResponseInChannel" IsChecked="{Binding BotResponsePublic}" IsVisible="{Binding CanMakeBotResponsePublic}">
+              <TextBlock Text="{loc:Text BotRespondInChannel}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox IsChecked="{Binding BotAllowInputPublication}" IsVisible="{Binding HasBotCommandFields}">
+              <TextBlock Text="{loc:Text BotPublishInput}" TextWrapping="Wrap" />
+            </CheckBox>
+            <TextBlock Text="{loc:Text BotContext}" FontWeight="SemiBold" Margin="0,4,0,0" />
+            <CheckBox IsChecked="{Binding BotIncludeTargetMessage}" IsVisible="{Binding HasReplyTarget}">
+              <TextBlock Text="{loc:Text BotShareTargetMessage}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox IsChecked="{Binding BotIncludeTargetUser}" IsVisible="{Binding HasReplyTarget}">
+              <TextBlock Text="{loc:Text BotShareTargetUser}" TextWrapping="Wrap" />
+            </CheckBox>
+            <TextBlock Text="{loc:Text BotSelectedText}" Classes="settingsHelp" TextWrapping="Wrap" />
+            <TextBox x:Name="SelectedTextInput" Text="{Binding BotSelectedText}" AcceptsReturn="True" MaxLength="4000" MaxHeight="100"
+                     AutomationProperties.Name="{loc:Text BotSelectedText}" TextWrapping="Wrap" PlaceholderText="{loc:Text BotSelectedTextHint}" />
+            <CheckBox IsChecked="{Binding BotAllowSelectedTextPublication}" IsVisible="{Binding HasBotSelectedText}">
+              <TextBlock Text="{loc:Text BotPublishSelectedText}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox IsChecked="{Binding BotShareLocale}">
+              <TextBlock Text="{loc:Text BotShareLocale}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox IsChecked="{Binding BotShareTimeZone}">
+              <TextBlock Text="{loc:Text BotShareTimeZone}" TextWrapping="Wrap" />
+            </CheckBox>
+            <TextBlock Text="{loc:Text BotContextHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </Expander>
+      <StackPanel Grid.Row="3" Margin="0,6,0,0" IsVisible="{Binding ShowBotFileConsent}" Spacing="4">
+        <CheckBox x:Name="TransferSelectedFiles" IsChecked="{Binding BotAllowSelectedFileTransfer}">
+          <TextBlock Text="{loc:Text BotFileTransferConsent}" TextWrapping="Wrap" />
+        </CheckBox>
+        <settings:SettingsReveal IsExpanded="{Binding BotAllowSelectedFileTransfer}">
+          <StackPanel Spacing="4" Margin="24,0,0,0">
+            <CheckBox x:Name="PublishSelectedFiles" IsChecked="{Binding BotAllowSelectedFilePublication}">
+              <TextBlock Text="{loc:Text BotPublishSelectedFiles}" TextWrapping="Wrap" />
+            </CheckBox>
+            <TextBlock Text="{loc:Text BotPublishSelectedFilesHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+          </StackPanel>
+        </settings:SettingsReveal>
+      </StackPanel>
+      <TextBlock x:Name="KeyboardHelp" Grid.Row="3" Margin="0,6,0,0" Classes="settingsHelp" TextWrapping="Wrap"
+                 IsVisible="{Binding ShowBotCommandChoices}" />
+    </Grid>
+  </Border>
+</UserControl>

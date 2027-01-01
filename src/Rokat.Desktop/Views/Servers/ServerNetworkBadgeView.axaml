@@ -1,0 +1,64 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:servers="using:Rokat.Desktop.ViewModels.Servers"
+             x:Class="Rokat.Desktop.Views.Servers.ServerNetworkBadgeView"
+             x:DataType="servers:ServerDetailsViewModel"
+             IsVisible="{Binding ShowNetworkBadge}">
+  <UserControl.Styles>
+    <Style Selector="Button#NetworkParticipationBadge:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+    <Style Selector="Button#NetworkParticipationBadge:pointerover:not(:focus-visible) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    </Style>
+    <Style Selector="Grid.participation">
+      <Setter Property="ColumnSpacing" Value="8" />
+      <Setter Property="RowSpacing" Value="4" />
+    </Style>
+    <Style Selector="Grid.participation > LucideIcon">
+      <Setter Property="Size" Value="16" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
+    <Button x:Name="NetworkParticipationBadge" Classes="quiet" HorizontalAlignment="Right" VerticalContentAlignment="Center"
+            Content="{loc:Text UiRokatNetwork}" FontWeight="SemiBold" Padding="4" Cursor="Hand"
+            Foreground="{DynamicResource RokatAccentTextBrush}"
+            PointerEntered="OnPointerEnteredCard" PointerExited="OnPointerExitedCard" Click="OnBadgeClick" />
+    <Popup x:Name="NetworkPopup" PlacementTarget="{Binding #NetworkParticipationBadge}"
+           Placement="RightEdgeAlignedTop" HorizontalOffset="8" ShouldUseOverlayLayer="True"
+           Opened="OnPopupOpened" Closed="OnPopupClosed">
+      <Border x:Name="NetworkCard" Background="{DynamicResource RokatPopupBrush}"
+              BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="{DynamicResource RokatControlBorderThickness}"
+              CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14" MaxWidth="400"
+              PointerEntered="OnPointerEnteredCard" PointerExited="OnPointerExitedCard" LostFocus="OnCardLostFocus">
+        <ScrollViewer x:Name="NetworkScroll" MaxHeight="400" HorizontalScrollBarVisibility="Disabled" Focusable="True">
+          <StackPanel Spacing="8" TextElement.FontSize="{DynamicResource RokatUiFontSize}">
+            <Grid Classes="participation" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding HasNetworkProfiles}">
+              <LucideIcon Kind="UserRound" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="{loc:Text {Binding NetworkSyncStatus}}" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:Text ServerNetworkProfileData}" Classes="settingsHelp"
+                         TextWrapping="Wrap" IsVisible="{Binding ShowNetworkSyncData}" />
+            </Grid>
+            <Grid Classes="participation" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" IsVisible="{Binding HasNetworkRecommendations}">
+              <LucideIcon Kind="Compass" />
+              <TextBlock Grid.Row="0" Grid.Column="1" Text="{loc:Text {Binding NetworkRecommendationsStatus}}" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{loc:Text ServerNetworkRecommendationsData}" Classes="settingsHelp"
+                         TextWrapping="Wrap" IsVisible="{Binding ShowNetworkRecommendationsData}" />
+            </Grid>
+            <Grid Classes="participation" ColumnDefinitions="Auto,*" IsVisible="{Binding HasNetworkPublication}">
+              <LucideIcon Kind="Globe" />
+              <TextBlock Grid.Column="1" Text="{loc:Text {Binding NetworkPublicationStatus}}" TextWrapping="Wrap" />
+            </Grid>
+            <TextBlock Text="{loc:Text ServerNetworkPublicationOnly}" Classes="settingsHelp"
+                       IsVisible="{Binding NetworkOnlyPublication}" TextWrapping="Wrap" />
+            <TextBlock Text="{loc:Text ServerNetworkNoFeatures}" Classes="settingsHelp"
+                       IsVisible="{Binding NetworkHasNoFeatures}" TextWrapping="Wrap" />
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Popup>
+  </Panel>
+</UserControl>

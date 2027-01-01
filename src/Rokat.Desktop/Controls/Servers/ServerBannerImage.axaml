@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:profile="using:Rokat.Desktop.Controls.Profile"
+             xmlns:servers="using:Rokat.Desktop.Models.Servers"
+             x:Class="Rokat.Desktop.Controls.Servers.ServerBannerImage"
+             x:Name="Icon" x:DataType="servers:IServerArtwork">
+  <Panel IsVisible="{Binding HasBanner}">
+    <Border Background="Black" IsVisible="{Binding BannerCrop, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <profile:ProfileMediaView Content="{Binding BannerContent}" FallbackImage="{Binding Banner}"
+                              Animate="{Binding #Icon.Animate}" Crop="{Binding BannerCrop}"
+                              Classes.published="{Binding BannerCrop, Converter={x:Static ObjectConverters.IsNull}}">
+      <profile:ProfileMediaView.Styles>
+        <Style Selector="profile|ProfileMediaView.published">
+          <Setter Property="Stretch" Value="Uniform" />
+        </Style>
+      </profile:ProfileMediaView.Styles>
+    </profile:ProfileMediaView>
+  </Panel>
+</UserControl>

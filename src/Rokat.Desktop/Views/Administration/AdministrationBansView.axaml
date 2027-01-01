@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationBansView" x:DataType="administration:AdministrationBansViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+  </UserControl.Styles>
+  <ScrollViewer Classes="settingsContent" IsEnabled="{Binding CanEdit}"
+                HorizontalScrollBarVisibility="Disabled"
+                Container.Name="settingsBody" Container.Sizing="Width">
+    <StackPanel Classes="settingsPage" Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+      <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <TextBlock Classes="adminRowTitle sectionTitle" Text="{loc:Text {Binding BanFilter.Name}}" VerticalAlignment="Center" />
+        <TextBlock Classes="adminRowValue settingsHelp" Text="{loc:Text {Binding BanResultsSummary}}" VerticalAlignment="Center" />
+      </Grid>
+      <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <StackPanel Classes="adminRowTitle" VerticalAlignment="Center">
+          <TextBox Text="{Binding BanSearch}" PlaceholderText="{loc:Text AdminSearchBans}" />
+        </StackPanel>
+        <StackPanel Classes="adminRowDetails">
+          <ComboBox MinWidth="220" ItemsSource="{Binding BanFilters}" SelectedItem="{Binding BanFilter}"
+                    HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="local1:AdministrationFilterOption">
+                <TextBlock Text="{loc:Text {Binding Name}}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+      <Button Content="{loc:Text UiResetFilters}" Classes="quiet" Command="{Binding ClearBanFiltersCommand}"
+              IsVisible="{Binding HasBanFilters}" HorizontalAlignment="Left" />
+      <Border Classes="adminWorkspaceEmpty" IsVisible="{Binding ShowEmptyState}">
+        <TextBlock Text="{loc:Text {Binding BansEmptyDescription}}" Classes="settingsHelp" />
+      </Border>
+      <Border Classes="settingsCard" IsVisible="{Binding HasBans}">
+        <ItemsControl Classes="adminTable" ItemsSource="{Binding FilteredBans}" loading:LoadingState.IsLoading="{Binding IsBusy}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel CacheLength="0.5" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="local1:AdministrationBanItem">
+              <Border Classes="adminTableRow">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                  <LucideIcon Kind="Ban" Size="16" VerticalAlignment="Center" Foreground="{DynamicResource RokatMutedBrush}" />
+                  <Grid Grid.Column="1" Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <StackPanel Classes="adminRowTitle settingsDescription" VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text {Binding Name}}" Classes="settingsTitle" />
+                      <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding Details}}" />
+                      <TextBlock Text="{loc:Text {Binding Evidence}}" Classes="settingsHelp" />
+                    </StackPanel>
+                    <Button Classes="adminRowAction" Content="{loc:Text AdminRevokeBan}" Command="{Binding RevokeCommand}"
+                            IsVisible="{Binding IsActive}" VerticalAlignment="Center" />
+                    <TextBlock Classes="adminRowValue settingsHelp" Text="{loc:Text {Binding State}}"
+                               IsVisible="{Binding !IsActive}" VerticalAlignment="Center" />
+                  </Grid>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

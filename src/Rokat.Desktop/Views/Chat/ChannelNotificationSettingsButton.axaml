@@ -1,0 +1,108 @@
+<Button xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+        x:Class="Rokat.Desktop.Views.Chat.ChannelNotificationSettingsButton" x:DataType="chat:TextChatViewModel"
+        Classes="iconButton quiet" VerticalAlignment="Center"
+        IsVisible="{Binding SelectedChannelItem.IsTextChannel, FallbackValue=False}"
+        IsEnabled="{Binding SelectedChannelItem.IsSelectable, FallbackValue=False}"
+        Command="{Binding OpenChannelSettingsCommand}"
+        ToolTip.Tip="{loc:Text SettingsDesktopNotifications}">
+  <Button.Styles>
+    <Style Selector="RadioButton.notificationMode">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="FocusAdorner" Value="{x:Null}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="NotificationModeChoiceSurface" Padding="12,8" Margin="0,2"
+                  CornerRadius="{DynamicResource ControlCornerRadius}"
+                  Background="{DynamicResource RokatClearBrush}" BorderBrush="{DynamicResource RokatClearBrush}"
+                  BorderThickness="2">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                VerticalAlignment="Center" />
+              <Border x:Name="NotificationModeIndicator" Grid.Column="1" Width="20" Height="20"
+                      CornerRadius="10" BorderThickness="1"
+                      BorderBrush="{DynamicResource RokatInputBorderBrush}"
+                      Background="{DynamicResource RokatClearBrush}" VerticalAlignment="Center">
+                <Border Width="8" Height="8" CornerRadius="4" Background="{DynamicResource RokatAccentBrush}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        IsVisible="{TemplateBinding IsChecked}" />
+              </Border>
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style
+      Selector="RadioButton.notificationMode:pointerover:not(:disabled) /template/ Border#NotificationModeChoiceSurface">
+      <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    </Style>
+    <Style
+      Selector="RadioButton.notificationMode:checked /template/ Border#NotificationModeChoiceSurface">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    </Style>
+    <Style
+      Selector="RadioButton.notificationMode:pressed:not(:disabled) /template/ Border#NotificationModeChoiceSurface">
+      <Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" />
+    </Style>
+    <Style
+      Selector="RadioButton.notificationMode:focus-visible /template/ Border#NotificationModeChoiceSurface">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    </Style>
+    <Style
+      Selector="RadioButton.notificationMode:checked /template/ Border#NotificationModeIndicator">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    </Style>
+  </Button.Styles>
+  <Button.Resources>
+    <DataTemplate x:Key="ChannelNotificationSettingsTemplate" x:DataType="chat:NotificationSettingsViewModel">
+      <StackPanel Width="328" Margin="4" Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+        <Grid Classes="settingsFieldHeader" ColumnDefinitions="Auto,*">
+          <Border Width="40" Height="40" VerticalAlignment="Center"
+                  CornerRadius="{DynamicResource ControlCornerRadius}"
+                  Background="{DynamicResource RokatSurfaceBrush}">
+            <LucideIcon Kind="Settings" Size="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Foreground="{DynamicResource RokatAccentTextBrush}" />
+          </Border>
+          <StackPanel Grid.Column="1" Classes="settingsDescription">
+            <TextBlock Classes="sectionTitle" Text="{loc:Text SettingsDesktopNotifications}" />
+            <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding Title}}" />
+          </StackPanel>
+        </Grid>
+        <Border Classes="settingsGroup">
+          <StackPanel Spacing="0">
+            <TextBlock Classes="settingsTitle" Text="{loc:Text ChatNotifyWhen}" Margin="12,8,0,4" />
+            <RadioButton Classes="notificationMode" GroupName="ChannelNotificationMode"
+                         IsChecked="{Binding IsAllMessagesSelected, Mode=TwoWay}">
+              <TextBlock Classes="settingsTitle" Text="{loc:Text ChatNotifyAlways}"
+                         TextWrapping="Wrap" />
+            </RadioButton>
+            <RadioButton Classes="notificationMode" GroupName="ChannelNotificationMode"
+                         IsChecked="{Binding IsMentionsOnlySelected, Mode=TwoWay}">
+              <TextBlock Classes="settingsTitle" Text="{loc:Text ChatNotifyMentions}"
+                         TextWrapping="Wrap" />
+            </RadioButton>
+            <RadioButton Classes="notificationMode" GroupName="ChannelNotificationMode"
+                         IsChecked="{Binding IsNothingSelected, Mode=TwoWay}">
+              <TextBlock Classes="settingsTitle" Text="{loc:Text ChatNotifyNever}"
+                         TextWrapping="Wrap" />
+            </RadioButton>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+  </Button.Resources>
+  <LucideIcon Kind="Bell" Size="18" />
+  <Button.Flyout>
+    <Flyout Placement="BottomEdgeAlignedRight">
+      <ScrollViewer MaxHeight="440" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden">
+        <ContentControl Content="{Binding NotificationSettings}"
+                        ContentTemplate="{StaticResource ChannelNotificationSettingsTemplate}" />
+      </ScrollViewer>
+    </Flyout>
+  </Button.Flyout>
+</Button>

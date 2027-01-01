@@ -1,0 +1,480 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:contracts="using:Rokat.Contracts.Channels"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:channelIcons="using:Rokat.Desktop.Controls.Administration"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:administration1="clr-namespace:Rokat.Desktop.Views.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.AdminChannelView" x:DataType="administration:AdminChannelViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="AccessLegend" x:DataType="administration:AdminChannelViewModel">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="4">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <LucideIcon Kind="X" Size="16" Foreground="{DynamicResource RokatErrorBrush}" />
+          <TextBlock Text="{loc:Text PermissionDeny}" Classes="settingsHelp" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <LucideIcon Kind="Minus" Size="16" />
+          <TextBlock Text="{loc:Text PermissionInherit}" Classes="settingsHelp" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <LucideIcon Kind="Check" Size="16" Foreground="{DynamicResource RokatSuccessBrush}" />
+          <TextBlock Text="{loc:Text PermissionAllow}" Classes="settingsHelp" />
+        </StackPanel>
+        <TextBlock Text="{loc:Text {Binding PermissionDraftHelp}}" Classes="settingsHelp"
+                   IsVisible="{Binding HasPermissionDrafts}" />
+      </WrapPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="StackPanel.channelAccessRules">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="StackPanel.channelAccessRoles ListBox.channelRoles">
+      <Setter Property="MaxHeight" Value="480" />
+    </Style>
+    <ContainerQuery Name="channelEditorBody" Query="max-width:620">
+      <Style Selector="StackPanel.channelAccessRoles">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="StackPanel.channelAccessRules">
+        <Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="StackPanel.channelAccessRoles ListBox.channelRoles">
+        <Setter Property="MaxHeight" Value="180" />
+      </Style>
+    </ContainerQuery>
+    <Style Selector="ListBox.channelIconChoices ListBoxItem">
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="Grid.channelSettingRow">
+      <Setter Property="ColumnSpacing" Value="{DynamicResource RokatSettingsItemSpacing}" />
+      <Setter Property="RowSpacing" Value="{DynamicResource RokatSettingsFieldSpacing}" />
+    </Style>
+    <Style Selector="Grid.channelSettingValue">
+      <Setter Property="Column" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <ContainerQuery Name="channelEditorBody" Query="max-width:620">
+      <Style Selector="Grid.voiceRow">
+        <Setter Property="RowSpacing" Value="{DynamicResource RokatUiSpacing}" />
+      </Style>
+      <Style Selector="Grid.voiceRow > Grid.channelSettingValue, Grid.channelActionRow > Grid.channelSettingValue">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="30,0,0,0" />
+      </Style>
+      <Style Selector="Grid.channelSettingLabel">
+        <Setter Property="ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.channelSettingValue">
+        <Setter Property="Column" Value="0" />
+        <Setter Property="Row" Value="1" />
+        <Setter Property="ColumnSpan" Value="2" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Classes="settingsHeader" Padding="24,10">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{DynamicResource RokatSettingsFieldSpacing}">
+        <LucideIcon Kind="{Binding HeaderIconKind}"
+                    Classes="settingsIcon" />
+        <StackPanel Grid.Column="1" Spacing="4">
+          <TextBlock Text="{loc:Text {Binding Title}}" Classes="sectionTitle" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text {Binding ChannelIdentity}}" Classes="settingsHelp"
+                     TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                     ToolTip.Tip="{loc:Text {Binding ChannelIdentity}}" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="iconButton quiet" Command="{Binding CloseCommand}"
+                VerticalAlignment="Center"
+                ToolTip.Tip="{loc:Text UiClose}">
+          <LucideIcon Kind="X" Size="18" />
+        </Button>
+      </Grid>
+    </Border>
+    <ScrollViewer x:Name="EditorScroll" Grid.Row="1" Classes="settingsContent" Padding="24,12"
+                  HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" AllowAutoHide="False"
+                  ClipToBounds="True"
+                  Container.Name="channelEditorBody" Container.Sizing="Width">
+      <StackPanel Classes="settingsPage" Container.Name="settingsBody" Container.Sizing="Width">
+        <Border Classes="settingsGroup" IsVisible="{Binding CanRetryLoad}">
+          <StackPanel Classes="settingsField">
+            <TextBlock Text="{loc:Text {Binding LoadFailed}}" TextWrapping="Wrap" />
+            <Button Command="{Binding RetryLoadCommand}" Content="{loc:Text UiRetryLoading}"
+                    HorizontalAlignment="Left" />
+          </StackPanel>
+        </Border>
+        <StackPanel Classes="settingsPage" Spacing="{DynamicResource RokatSettingsSectionSpacing}" IsVisible="{Binding IsReady}">
+          <Border Classes="settingsGroup" IsVisible="{Binding IsArchived}">
+            <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+              <LucideIcon Kind="Archive" Classes="settingsIcon" />
+              <StackPanel Grid.Column="1" Classes="settingsDescription">
+                <TextBlock Text="{loc:Text {Binding ArchivedTitle}}" FontWeight="SemiBold" />
+                <TextBlock Text="{loc:Text {Binding ArchivedHelp}}" Classes="settingsHelp" />
+              </StackPanel>
+            </Grid>
+          </Border>
+          <StackPanel Classes="settingsPage" IsVisible="{Binding ShowBasics}">
+            <Border Classes="settingsGroup">
+              <StackPanel IsEnabled="{Binding CanEdit}" Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+                <Grid Classes="channelSettingRow" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                  <Grid Classes="channelSettingLabel settingsLabel" ColumnDefinitions="Auto,*">
+                    <LucideIcon Kind="Pencil" Classes="settingsIcon" />
+                    <StackPanel Grid.Column="1" Classes="settingsDescription">
+                      <TextBlock Text="{loc:Text UiName}" Classes="settingsTitle" />
+                      <TextBlock Text="{loc:Text ChannelAdminUxNameHelp}" Classes="settingsHelp" />
+                      <TextBlock Text="{loc:Text {Binding AnnouncementHelp}}" Classes="settingsHelp"
+                                 IsVisible="{Binding ShowAnnouncementCreationHelp}" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid Classes="channelSettingValue" RowDefinitions="Auto,Auto"
+                        RowSpacing="{DynamicResource RokatUiSpacing}">
+                    <TextBox x:Name="NameInput" Text="{Binding Name}" MaxLength="128"
+                             PlaceholderText="{loc:Text {Binding NamePlaceholder}}" />
+                    <TextBlock Grid.Row="1" Classes="characterCount" Tag="{Binding #NameInput}"
+                               HorizontalAlignment="Right" />
+                  </Grid>
+                </Grid>
+                <Grid Classes="channelSettingRow" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                  <Grid Classes="channelSettingLabel settingsLabel" ColumnDefinitions="Auto,*">
+                    <LucideIcon Kind="Image" Classes="settingsIcon" />
+                    <StackPanel Grid.Column="1" Classes="settingsDescription">
+                      <TextBlock Text="{loc:Text {Binding IconLabel}}" Classes="settingsTitle" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid Classes="channelSettingValue">
+                    <Button x:Name="IconPickerToggle" Classes="quiet" HorizontalAlignment="Stretch">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <LucideIcon Kind="{Binding IconPreviewKind}" Size="18" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{loc:Text {Binding IconDisplayName}}"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </Grid>
+                      <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight" Opened="IconPickerOpened"
+                                Closed="IconPickerClosed">
+                          <Border Width="360" Background="{DynamicResource RokatPopupBrush}"
+                                  BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+                                  CornerRadius="{DynamicResource ControlCornerRadius}" Padding="12">
+                            <StackPanel Spacing="8">
+                              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <LucideIcon Kind="{Binding IconPreviewKind}" Size="18" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{loc:Text {Binding IconDisplayName}}"
+                                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                              </Grid>
+                              <TextBox x:Name="IconSearchInput" Text="{Binding IconSearchText, Mode=TwoWay}"
+                                       PlaceholderText="{loc:Text ChannelIconSearch}" KeyDown="IconSearchKeyDown" />
+                              <Button Command="{Binding ResetIconCommand}" Content="{loc:Text ChannelIconUseDefault}"
+                                      HorizontalAlignment="Left" Classes="quiet" />
+                              <Grid Height="288">
+                                <TextBlock Text="{loc:Text AdminChannelIconsNoMatches}" IsVisible="{Binding HasNoIconMatches}"
+                                           Foreground="{DynamicResource RokatMutedBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <ListBox x:Name="IconOptionsList" Classes="channelIconChoices"
+                                         ItemsSource="{Binding FilteredIcons}" IsVisible="{Binding !HasNoIconMatches}"
+                                         Background="Transparent" BorderThickness="0"
+                                         KeyDown="IconOptionsKeyDown" Tapped="IconOptionsTapped"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                  <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                      <VirtualizingStackPanel CacheLength="0.5" />
+                                    </ItemsPanelTemplate>
+                                  </ListBox.ItemsPanel>
+                                  <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="channelIcons:ChannelIconChoice">
+                                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                        <LucideIcon Kind="{Binding Kind}" Size="17" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Text="{Binding DisplayName}"
+                                                   VerticalAlignment="Center" />
+                                      </Grid>
+                                    </DataTemplate>
+                                  </ListBox.ItemTemplate>
+                                </ListBox>
+                              </Grid>
+                            </StackPanel>
+                          </Border>
+                        </Flyout>
+                      </Button.Flyout>
+                    </Button>
+                  </Grid>
+                </Grid>
+                <Grid Classes="channelSettingRow" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      IsVisible="{Binding HasParent}">
+                  <Grid Classes="channelSettingLabel settingsLabel" ColumnDefinitions="Auto,*">
+                    <LucideIcon Kind="Folder" Classes="settingsIcon" />
+                    <StackPanel Grid.Column="1" Classes="settingsDescription">
+                      <TextBlock Text="{loc:Text ChannelAdminUxTypeCategory}" Classes="settingsTitle" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid Classes="channelSettingValue">
+                    <ComboBox ItemsSource="{Binding Parents}" SelectedItem="{Binding Parent}"
+                              HorizontalAlignment="Stretch">
+                      <ComboBox.SelectionBoxItemTemplate>
+                        <DataTemplate x:DataType="local1:ChannelParentOption">
+                          <TextBlock Text="{loc:Text {Binding Name}}" TextTrimming="CharacterEllipsis" />
+                        </DataTemplate>
+                      </ComboBox.SelectionBoxItemTemplate>
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="local1:ChannelParentOption">
+                          <TextBlock Text="{loc:Text {Binding Name}}" TextWrapping="Wrap" MaxWidth="240" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </Grid>
+                <Grid Classes="channelSettingRow" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      IsVisible="{Binding ShowPosition}">
+                  <Grid Classes="channelSettingLabel settingsLabel" ColumnDefinitions="Auto,*">
+                    <LucideIcon Kind="ListOrdered" Classes="settingsIcon" />
+                    <StackPanel Grid.Column="1" Classes="settingsDescription">
+                      <TextBlock Text="{loc:Text ChannelPosition}" Classes="settingsTitle" />
+                      <TextBlock Text="{loc:Text {Binding PositionHelp}}" Classes="settingsHelp" />
+                    </StackPanel>
+                  </Grid>
+                  <Grid Classes="channelSettingValue" RowDefinitions="Auto,Auto" RowSpacing="6">
+                    <settings:DraftNumberInput x:Name="ChannelPosition" Value="{Binding Position, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="1" Text="{loc:Text ChannelAdminUxPositionInvalid}" Classes="errorMessage"
+                               IsVisible="{Binding HasPositionError}" />
+                  </Grid>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Classes="settingsField" IsVisible="{Binding ShowVoiceSettings}">
+            <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+              <LucideIcon Kind="Volume2" Classes="settingsIcon" />
+              <TextBlock Grid.Column="1" Text="{loc:Text ChannelAdminUxVoice}" Classes="sectionTitle" TextWrapping="Wrap" />
+            </Grid>
+            <Border Classes="settingsGroup">
+              <StackPanel>
+                <TextBlock Text="{loc:Text ChannelAdminUxLoading}" Classes="settingsHelp"
+                           IsVisible="{Binding IsLoadingVoice}" />
+                <StackPanel Classes="settingsField" IsVisible="{Binding ShowVoiceLoadFailure}">
+                  <TextBlock Text="{loc:Text ChannelAdminUxVoiceUnavailable}" Classes="settingsHelp" />
+                  <Button Command="{Binding RetryVoiceCommand}" Content="{loc:Text UiRetryLoading}"
+                          HorizontalAlignment="Left" />
+                </StackPanel>
+                <StackPanel Classes="settingsRows" IsVisible="{Binding IsVoiceReady}" IsEnabled="{Binding CanEditVoice}">
+                  <Grid Classes="voiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+                        ColumnSpacing="{DynamicResource RokatSettingsFieldSpacing}">
+                    <Grid Classes="channelSettingLabel settingsLabel" ColumnDefinitions="Auto,*">
+                      <LucideIcon Kind="Users" Classes="settingsIcon" />
+                      <StackPanel Grid.Column="1" Classes="settingsDescription">
+                        <TextBlock Text="{loc:Text VoiceParticipantLimit}" Classes="settingsTitle" />
+                        <TextBlock Text="{loc:Text {Binding VoiceParticipantLimitHelp}}" Classes="settingsHelp"
+                                   IsVisible="{Binding !HasParticipantLimitError}" />
+                        <TextBlock Text="{loc:Text {Binding VoiceParticipantLimitHelp}}" Classes="errorMessage"
+                                   FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                   IsVisible="{Binding HasParticipantLimitError}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Grid>
+                    <Grid Classes="channelSettingValue" Width="180">
+                      <settings:DraftNumberInput x:Name="VoiceParticipantLimit" ShowButtonSpinner="False"
+                                                 AutomationProperties.Name="{loc:Text VoiceParticipantLimit}"
+                                                 AutomationProperties.HelpText="{loc:Text {Binding VoiceParticipantLimitHelp}}"
+                                                 Value="{Binding ParticipantLimit, Mode=TwoWay}" />
+                    </Grid>
+                  </Grid>
+                  <Border Classes="settingsRule" />
+                  <Grid Classes="voiceRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"
+                        ColumnSpacing="{DynamicResource RokatSettingsFieldSpacing}">
+                    <Grid Classes="channelSettingLabel settingsLabel" ColumnDefinitions="Auto,*">
+                      <LucideIcon Kind="Mic" Classes="settingsIcon" />
+                      <StackPanel Grid.Column="1" Classes="settingsDescription">
+                        <TextBlock Text="{loc:Text UiMicrophoneBitrate}" Classes="settingsTitle" />
+                        <TextBlock Text="{loc:Text {Binding VoiceQualityHelp}}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                   Classes.settingsHelp="{Binding !NeedsMicrophoneBitrate}"
+                                   Classes.errorMessage="{Binding NeedsMicrophoneBitrate}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </Grid>
+                    <Grid Classes="channelSettingValue" Width="180">
+                      <ComboBox x:Name="VoiceMicrophoneQuality" ItemsSource="{Binding MicrophoneBitrates}"
+                                SelectedItem="{Binding SelectedMicrophoneBitrate, Mode=TwoWay}"
+                                AutomationProperties.Name="{loc:Text UiMicrophoneBitrate}"
+                                AutomationProperties.HelpText="{loc:Text {Binding VoiceQualityHelp}}"
+                                IsTextSearchEnabled="False" PlaceholderText="{loc:Text UiChoose}"
+                                HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="x:Int32">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                              <TextBlock Text="{Binding}" />
+                              <TextBlock Text="{loc:Text AdminBitrateUnit}" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </Grid>
+                  </Grid>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel Classes="settingsField" IsVisible="{Binding ShowAccess}">
+            <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*" IsVisible="{Binding !ShowAccessToggle}">
+              <LucideIcon Kind="Shield" Classes="settingsIcon" />
+              <TextBlock Grid.Column="1" Text="{loc:Text {Binding AccessTitle}}" Classes="sectionTitle" TextWrapping="Wrap" />
+            </Grid>
+            <Border x:Name="AccessSection" Classes="settingsGroup" Padding="0">
+              <DockPanel>
+                <ToggleButton x:Name="AccessToggle" DockPanel.Dock="Top"
+                              Theme="{DynamicResource RokatDisclosureHeader}" Padding="14,10"
+                              IsVisible="{Binding ShowAccessToggle}" IsEnabled="{Binding CanEdit}"
+                              IsChecked="{Binding IsAccessExpanded, Mode=TwoWay}"
+                              AutomationProperties.Name="{loc:Text ChannelCreationAccess}">
+                  <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+                    <LucideIcon Kind="Shield" Classes="settingsIcon" />
+                    <TextBlock Grid.Column="1" Text="{loc:Text ChannelCreationAccess}" Classes="settingsTitle"
+                               VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="2" Text="{loc:Text {Binding AccessSummary}}" Classes="settingsHelp"
+                               VerticalAlignment="Center" IsVisible="{Binding !IsAccessExpanded}" />
+                  </Grid>
+                </ToggleButton>
+                <StackPanel Classes="settingsSection" Margin="{DynamicResource RokatSettingsCardPadding}"
+                            IsVisible="{Binding ShowAccessPane}">
+                  <TextBlock Text="{loc:Text {Binding AccessHelp}}" Classes="settingsHelp" />
+                  <StackPanel Classes="settingsField" IsVisible="{Binding CanLoadAccess}">
+                    <TextBlock Text="{loc:Text ChannelAdminUxAccessUnavailable}" Classes="settingsHelp" />
+                    <Button Command="{Binding RetryAccessCommand}" Content="{loc:Text UiRetryLoading}"
+                            HorizontalAlignment="Left" />
+                  </StackPanel>
+                  <Grid ColumnDefinitions="220,*" RowDefinitions="Auto,Auto"
+                        ColumnSpacing="{DynamicResource RokatSettingsItemSpacing}"
+                        RowSpacing="{DynamicResource RokatSettingsFieldSpacing}"
+                        IsVisible="{Binding IsAccessReady}">
+                    <StackPanel Classes="channelAccessRoles settingsField">
+                      <TextBlock Text="{loc:Text ChannelAdminUxTargetRole}" Classes="sectionCaption" />
+                      <ListBox Classes="channelRoles" ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}"
+                               loading:LoadingState.IsLoading="{Binding IsBusy}"
+                               IsEnabled="{Binding CanEdit}" MinHeight="120">
+                        <ListBox.ItemTemplate>
+                          <DataTemplate x:DataType="contracts:RoleDto">
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" ToolTip.Tip="{Binding Name}" />
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                      <TextBlock Text="{loc:Text ChannelAdminUxRoleDraftHelp}" Classes="settingsHelp" />
+                    </StackPanel>
+                    <StackPanel Classes="channelAccessRules settingsField">
+                      <ContentControl Content="{Binding}" ContentTemplate="{StaticResource AccessLegend}"
+                                      HorizontalContentAlignment="Stretch" />
+                      <ItemsControl ItemsSource="{Binding PermissionGroups}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="local1:ChannelPermissionGroup">
+                            <Expander Classes="settingsExpander" Margin="0,0,0,8">
+                              <Expander.Header>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+                                  <LucideIcon Kind="Shield" Size="16" Foreground="{DynamicResource RokatMutedBrush}"
+                                              VerticalAlignment="Center" />
+                                  <TextBlock Grid.Column="1" Text="{loc:Text {Binding Name}}" Classes="settingsTitle"
+                                             TextWrapping="Wrap" />
+                                </Grid>
+                              </Expander.Header>
+                              <ItemsControl ItemsSource="{Binding Rules}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="local1:ChannelPermissionRule">
+                                    <administration1:ChannelPermissionRuleView
+                                        CanEdit="{Binding $parent[administration1:AdminChannelView].((administration:AdminChannelViewModel)DataContext).CanEditAccess, FallbackValue=False}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </Expander>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Grid>
+                  <WrapPanel Classes="settingsActions" IsVisible="{Binding IsAccessReady}">
+                    <Button Command="{Binding ClearAccessCommand}" Content="{loc:Text ChannelAdminUxInheritAll}"
+                            ToolTip.Tip="{loc:Text ChannelAdminUxInheritAllHelp}" />
+                  </WrapPanel>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+          </StackPanel>
+          <StackPanel x:Name="ActionSection" Classes="settingsField" IsVisible="{Binding ShowChannelActions}">
+            <TextBlock Text="{loc:Text UiActions}" Classes="sectionTitle" TextWrapping="Wrap" />
+            <Grid IsEnabled="{Binding CanEdit}">
+              <Border Classes="settingsGroup" IsVisible="{Binding !IsActionConfirmationVisible}">
+                <StackPanel Classes="settingsRows">
+                  <Grid Classes="channelSettingRow channelActionRow" ColumnDefinitions="*,Auto"
+                        RowDefinitions="Auto,Auto" IsVisible="{Binding ShowArchive}">
+                    <Grid Classes="channelSettingLabel settingsLabel" ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                      <LucideIcon Kind="{Binding ArchiveIcon}" Classes="settingsIcon" />
+                      <TextBlock Grid.Column="1" Text="{loc:Text {Binding ArchiveHelp}}" TextWrapping="Wrap" />
+                    </Grid>
+                    <Grid Classes="channelSettingValue">
+                      <Button x:Name="ArchiveButton" Command="{Binding ArchiveCommand}"
+                              Content="{loc:Text {Binding ArchiveLabel}}" />
+                    </Grid>
+                  </Grid>
+                  <Border Classes="settingsRule" IsVisible="{Binding ShowActionDivider}" />
+                  <Grid Classes="channelSettingRow channelActionRow" ColumnDefinitions="*,Auto"
+                        RowDefinitions="Auto,Auto" IsVisible="{Binding ShowDelete}">
+                    <Grid Classes="channelSettingLabel settingsLabel" ColumnDefinitions="Auto,*" VerticalAlignment="Center">
+                      <LucideIcon Kind="Trash" Classes="settingsIcon" Foreground="{DynamicResource RokatDangerBrush}" />
+                      <TextBlock Grid.Column="1" Text="{loc:Text {Binding DeleteHelp}}" TextWrapping="Wrap" />
+                    </Grid>
+                    <Grid Classes="channelSettingValue">
+                      <Button x:Name="DeleteButton" Classes="danger" Command="{Binding DeleteCommand}"
+                              Content="{loc:Text {Binding DeleteLabel}}" />
+                    </Grid>
+                  </Grid>
+                </StackPanel>
+              </Border>
+              <Border Classes="adminConfirmation" MaxWidth="Infinity" IsVisible="{Binding IsArchiveConfirmationVisible}">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text {Binding ArchiveConfirmationTitle}}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:Text {Binding ArchiveConfirmationHelp}}" Classes="settingsHelp" />
+                  <WrapPanel Classes="settingsActions">
+                    <Button x:Name="CancelArchiveButton" Command="{Binding CancelArchiveCommand}" Content="{loc:Text Cancel}" />
+                    <Button Command="{Binding ConfirmArchiveCommand}" Content="{loc:Text {Binding ArchiveLabel}}" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+              <Border Classes="adminConfirmation" MaxWidth="Infinity" IsVisible="{Binding IsDeleteConfirmationVisible}">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text {Binding DeleteConfirmationTitle}}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:Text {Binding DeleteHelp}}" Classes="settingsHelp" />
+                  <TextBlock Text="{loc:Text ChannelAdminDeleteIrreversible}" Classes="settingsHelp" />
+                  <WrapPanel Classes="settingsActions">
+                    <Button x:Name="CancelDeleteButton" Command="{Binding CancelDeleteCommand}" Content="{loc:Text Cancel}" />
+                    <Button Classes="danger" Command="{Binding ConfirmDeleteCommand}" Content="{loc:Text UiDelete}" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" Classes="adminSectionActions" Padding="24,8">
+      <StackPanel Spacing="4">
+        <Grid Height="3">
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" />
+        </Grid>
+        <Grid RowDefinitions="Auto,Auto" RowSpacing="{DynamicResource RokatUiSpacing}">
+          <ui:StatusStack>
+            <ui:StatusCard Text="{loc:Text {Binding Status}}" IsActive="{Binding HasStatus}"
+                           IsError="{Binding StatusIsError}" EventKey="{Binding Status}"
+                           DismissCommand="{Binding DismissStatusCommand}" />
+          </ui:StatusStack>
+          <WrapPanel Grid.Row="1" Classes="settingsActions" HorizontalAlignment="Right">
+            <Button Classes="adminCancelAction" Command="{Binding CloseCommand}"
+                    Content="{loc:Text {Binding FooterCloseLabel}}" />
+            <Button Classes="accent" Command="{Binding CreateCommand}"
+                    Content="{loc:Text UiCreate}" IsVisible="{Binding IsCreating}" />
+            <Button Classes="accent" Command="{Binding SaveAllCommand}"
+                    Content="{loc:Text UiSave}" IsVisible="{Binding !IsCreating}" />
+          </WrapPanel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

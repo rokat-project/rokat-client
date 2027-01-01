@@ -1,0 +1,32 @@
+<Styles xmlns="https://github.com/avaloniaui">
+  <Style Selector="ContextMenu, MenuFlyoutPresenter, FlyoutPresenter">
+    <Setter Property="FontFamily" Value="{DynamicResource RokatUiFontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource RokatUiFontSize}" />
+    <Setter Property="Background" Value="{DynamicResource RokatPopupBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <Style Selector="ContextMenu /template/ Border, MenuFlyoutPresenter /template/ Border, FlyoutPresenter /template/ Border">
+    <Setter Property="BoxShadow" Value="none" />
+  </Style>
+  <Style Selector="ContextMenu, MenuFlyoutPresenter">
+    <Setter Property="MinWidth" Value="220" />
+    <Setter Property="MaxWidth" Value="560" />
+  </Style>
+  <Style Selector="MenuItem">
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="MenuItem TextBlock.menuHint">
+    <Setter Property="MaxWidth" Value="280" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+  </Style>
+  <Style Selector="MenuItem:disabled TextBlock.menuHint">
+    <Setter Property="Foreground" Value="{DynamicResource RokatDisabledBrush}" />
+  </Style>
+</Styles>

@@ -1,0 +1,245 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:profile="clr-namespace:Rokat.Desktop.ViewModels.Profile"
+             x:Class="Rokat.Desktop.Views.Profile.NetworkSettingsView"
+             x:DataType="profile:NetworkSettingsViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="TextBlock.currentCopy">
+      <Setter Property="Foreground" Value="{DynamicResource RokatSuccessBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Classes="settingsField" Spacing="8">
+    <ToggleSwitch x:Name="ProfileSyncSwitch" Classes="settingsSwitch" IsChecked="{Binding SyncEnabled, Mode=TwoWay}">
+      <ToggleSwitch.IsEnabled>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="!IsBusy" />
+          <Binding Path="!IsConfirmationVisible" />
+        </MultiBinding>
+      </ToggleSwitch.IsEnabled>
+      <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+        <LucideIcon Kind="RefreshCw" Classes="settingsIcon" />
+        <StackPanel Grid.Column="1" Classes="settingsDescription">
+          <TextBlock Text="{loc:Text ProfileAutoSync}" Classes="settingsTitle" />
+          <TextBlock Text="{Binding CompactSyncSummary}" Classes="settingsHelp" />
+          <TextBlock Text="{Binding CompactLastSyncText}" Classes="settingsHelp"
+                     IsVisible="{Binding CompactLastSyncText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </Grid>
+    </ToggleSwitch>
+    <TextBlock Text="{loc:Text NetworkUserSyncHelp}" Classes="settingsHelp" IsVisible="{Binding IsPaused}" />
+    <TextBlock Text="{loc:Text NetworkUserNoCopiesHelp}" Classes="settingsHelp" IsVisible="{Binding HasNoAvailableCopies}" />
+    <Border Classes="settingsRule" IsVisible="{Binding ShowRecoverySection}" />
+    <StackPanel Classes="settingsField" Spacing="8" IsVisible="{Binding ShowRecoverySection}">
+      <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+        <LucideIcon Kind="KeyRound" Classes="settingsIcon" />
+        <StackPanel Grid.Column="1" Classes="settingsDescription">
+          <TextBlock Text="{loc:Text NetworkRecoveryCode}" Classes="settingsTitle" />
+          <TextBlock Text="{loc:Text ProfileSaveCodeReminder}" Classes="settingsHelp" IsVisible="{Binding CodeReminder}" />
+          <TextBlock Text="{loc:Text NetworkUserCodeUnavailable}" Classes="settingsHelp" IsVisible="{Binding CanShowUnavailableCode}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" IsVisible="{Binding !IsConfirmationVisible}">
+          <StackPanel Orientation="Horizontal" Spacing="2" IsVisible="{Binding CanShowCode}">
+            <Button x:Name="ShowCodeButton" Classes="iconButton" IsVisible="{Binding !IsCodeVisible}"
+                    ToolTip.Tip="{loc:Text NetworkUserShowCode}" AutomationProperties.Name="{loc:Text NetworkUserShowCode}"
+                    Command="{Binding LoadCodeCommand}">
+              <LucideIcon Kind="Eye" Size="18" />
+            </Button>
+            <Button x:Name="ResetCodeButton" Classes="iconButton" IsVisible="{Binding IsCodeVisible}"
+                    ToolTip.Tip="{loc:Text NetworkUserReplaceCodeHint}" AutomationProperties.Name="{loc:Text NetworkUserReplaceCode}"
+                    Command="{Binding RequestResetCodeCommand}" IsEnabled="{Binding !IsBusy}">
+              <LucideIcon Kind="RotateCw" Size="18" />
+            </Button>
+            <Button x:Name="HideCodeButton" Classes="iconButton" IsVisible="{Binding IsCodeVisible}"
+                    ToolTip.Tip="{loc:Text NetworkUserHideCode}" AutomationProperties.Name="{loc:Text NetworkUserHideCode}"
+                    Command="{Binding HideCodeCommand}">
+              <LucideIcon Kind="EyeOff" Size="18" />
+            </Button>
+          </StackPanel>
+          <Button x:Name="UnavailableCodeButton" Classes="iconButton" IsVisible="{Binding CanShowUnavailableCode}"
+                  Command="{Binding ToggleUnavailableCodeCommand}" IsEnabled="{Binding !IsBusy}"
+                  ToolTip.Tip="{loc:Text NetworkUserOpenCodeOptions}" AutomationProperties.Name="{loc:Text NetworkUserOpenCodeOptions}">
+            <Grid>
+              <LucideIcon Kind="ChevronDown" Size="18" IsVisible="{Binding !IsUnavailableCodeExpanded}" />
+              <LucideIcon Kind="ChevronUp" Size="18" IsVisible="{Binding IsUnavailableCodeExpanded}" />
+            </Grid>
+          </Button>
+        </StackPanel>
+      </Grid>
+
+      <StackPanel x:Name="RevealedCode" Classes="settingsInlineEditor">
+        <StackPanel.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="IsCodeVisible" />
+            <Binding Path="!IsConfirmationVisible" />
+          </MultiBinding>
+        </StackPanel.IsVisible>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+          <TextBox x:Name="RecoveryCodeField" Text="{Binding Code, Mode=OneWay}" IsReadOnly="True"
+                   AutomationProperties.Name="{loc:Text NetworkRecoveryCode}" TextWrapping="Wrap" />
+          <Button Grid.Column="1" Classes="iconButton" Click="OnCopyCodeClick" VerticalAlignment="Center"
+                  ToolTip.Tip="{loc:Text NetworkUserCopyCode}" AutomationProperties.Name="{loc:Text NetworkUserCopyCode}">
+            <LucideIcon Kind="Copy" Size="18" />
+          </Button>
+        </Grid>
+        <TextBlock Text="{loc:Text NetworkUserRecoveryCodeHelp}" Classes="settingsHelp" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" IsVisible="{Binding HasRecoveryLocation}">
+          <StackPanel Classes="settingsDescription" Spacing="2">
+            <TextBlock Text="{loc:Text ProfileRecoveryServer}" Classes="settingsTitle" />
+            <TextBlock Text="{Binding RecoveryLocation?.Address}" Classes="settingsHelp" />
+            <WrapPanel ItemSpacing="6">
+              <TextBlock Text="{loc:Text {Binding RecoveryLocation.TransportLabel}}" Classes="settingsHelp" />
+              <TextBlock Text="{Binding RecoveryLocation?.RetentionText}" Classes="settingsHelp" />
+            </WrapPanel>
+          </StackPanel>
+          <Button Grid.Column="1" Classes="iconButton" VerticalAlignment="Center"
+                  CommandParameter="{Binding RecoveryLocation}" Click="OnCopyLinkClick"
+                  ToolTip.Tip="{loc:Text CopyServerLink}" AutomationProperties.Name="{loc:Text CopyServerLink}">
+            <LucideIcon Kind="Link" Size="18" />
+          </Button>
+        </Grid>
+        <TextBlock Text="{loc:Text NetworkUserSaveCodeWarning}" Classes="settingsHelp" />
+        <Button Classes="quiet" Content="{loc:Text NetworkUserSaveCode}" HorizontalAlignment="Left" Click="OnSaveCodeClick"
+                IsEnabled="{Binding CanSaveCode}" />
+      </StackPanel>
+      <StackPanel Classes="settingsInlineEditor">
+        <StackPanel.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.And}">
+            <Binding Path="CanShowUnavailableCode" />
+            <Binding Path="IsUnavailableCodeExpanded" />
+            <Binding Path="!IsConfirmationVisible" />
+          </MultiBinding>
+        </StackPanel.IsVisible>
+        <Button x:Name="CreateCodeButton" Classes="quiet" HorizontalAlignment="Left"
+                Content="{loc:Text NetworkUserCreateCode}" Command="{Binding RequestResetCodeCommand}" IsEnabled="{Binding !IsBusy}" />
+      </StackPanel>
+      <StackPanel x:Name="ResetConfirmation" Classes="settingsInlineEditor" IsVisible="{Binding IsResetConfirmation}">
+        <TextBlock Text="{Binding ConfirmationTitle}" Classes="settingsTitle" />
+        <TextBlock Text="{Binding ConfirmationText}" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:Text NetworkUserResetAffectedServers}" Classes="settingsHelp" />
+        <ScrollViewer MaxHeight="132" Classes="formScroll" HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Copies}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="profile:NetworkCopyViewModel">
+                <StackPanel IsVisible="{Binding IsResetTarget}" Spacing="2" Margin="0,0,0,4">
+                  <TextBlock Text="{Binding Name}" Classes="settingsTitle" />
+                  <TextBlock Text="{Binding Address}" Classes="settingsHelp" />
+                  <TextBlock Text="{Binding StateText}" Classes="settingsHelp" />
+                  <TextBlock Text="{loc:Text NetworkUserResetPending}" Classes="settingsHelp" IsVisible="{Binding ResetPending}" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <WrapPanel Classes="settingsActions" HorizontalAlignment="Right">
+          <Button x:Name="CancelConfirmationButton" Content="{loc:Text Cancel}" Command="{Binding CancelConfirmationCommand}" IsEnabled="{Binding !IsBusy}" />
+          <Button x:Name="ConfirmActionButton" Classes="danger" Content="{Binding ConfirmationButtonText}" Command="{Binding ConfirmActionCommand}" IsEnabled="{Binding !IsBusy}" />
+        </WrapPanel>
+      </StackPanel>
+    </StackPanel>
+    <Border Classes="settingsRule" IsVisible="{Binding !!Copies.Count}" />
+    <StackPanel Classes="settingsField" Spacing="6" IsVisible="{Binding !!Copies.Count}">
+      <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+        <LucideIcon Kind="Server" Classes="settingsIcon" />
+        <TextBlock Grid.Column="1" Text="{loc:Text ProfileServerCopies}" Classes="settingsTitle" />
+        <TextBlock Grid.Column="2" Text="{Binding CurrentCountText}" Classes="settingsHelp" VerticalAlignment="Center" />
+      </Grid>
+      <ItemsControl ItemsSource="{Binding Copies}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="profile:NetworkCopyViewModel">
+            <StackPanel Classes="settingsField" Spacing="6">
+              <Grid ColumnDefinitions="24,*,Auto,Auto,Auto" ColumnSpacing="6">
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Text="{Binding Name}" Classes="settingsTitle" MaxLines="2" TextTrimming="CharacterEllipsis"
+                             ToolTip.Tip="{Binding Name}" />
+                  <WrapPanel ItemSpacing="8">
+                    <TextBlock Text="{Binding StateText}" Classes="settingsHelp" Classes.currentCopy="{Binding CanRecover}" />
+                    <TextBlock Text="{Binding LastSuccessText}" Classes="settingsHelp"
+                               IsVisible="{Binding LastSuccess, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </WrapPanel>
+                </StackPanel>
+                <Button Grid.Column="2" Classes="iconButton" Click="OnCopyLinkClick" CommandParameter="{Binding}"
+                        IsVisible="{Binding CanRecover}" VerticalAlignment="Center"
+                        IsEnabled="{Binding !$parent[UserControl].((profile:NetworkSettingsViewModel)DataContext).IsConfirmationVisible}"
+                        ToolTip.Tip="{loc:Text CopyServerLink}" AutomationProperties.Name="{loc:Text CopyServerLink}">
+                  <LucideIcon Kind="Link" Size="18" />
+                </Button>
+                <Button Grid.Column="3" Classes="iconButton" VerticalAlignment="Center"
+                        Command="{Binding $parent[UserControl].((profile:NetworkSettingsViewModel)DataContext).RequestDeleteCopyCommand}"
+                        CommandParameter="{Binding}" IsVisible="{Binding CanDelete}"
+                        ToolTip.Tip="{loc:Text NetworkUserDeleteCopy}" AutomationProperties.Name="{loc:Text NetworkUserDeleteCopy}">
+                  <Button.IsEnabled>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="!$parent[UserControl].((profile:NetworkSettingsViewModel)DataContext).IsBusy" />
+                      <Binding Path="!$parent[UserControl].((profile:NetworkSettingsViewModel)DataContext).IsConfirmationVisible" />
+                    </MultiBinding>
+                  </Button.IsEnabled>
+                  <LucideIcon Kind="Trash" Size="18" />
+                </Button>
+                <Button Grid.Column="4" Classes="iconButton" VerticalAlignment="Center"
+                        ToolTip.Tip="{loc:Text UiDetails}" AutomationProperties.Name="{loc:Text UiDetails}"
+                        IsEnabled="{Binding !$parent[UserControl].((profile:NetworkSettingsViewModel)DataContext).IsConfirmationVisible}"
+                        Command="{Binding $parent[UserControl].((profile:NetworkSettingsViewModel)DataContext).SelectCopyCommand}"
+                        CommandParameter="{Binding}">
+                  <Grid>
+                    <LucideIcon Kind="ChevronDown" Size="18" IsVisible="{Binding !IsSelected}" />
+                    <LucideIcon Kind="ChevronUp" Size="18" IsVisible="{Binding IsSelected}" />
+                  </Grid>
+                </Button>
+              </Grid>
+              <StackPanel Classes="settingsInlineEditor" IsVisible="{Binding ResetPending}">
+                <TextBlock Text="{loc:Text NetworkUserResetPending}" Classes="errorMessage" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding IsResetConflict}" Spacing="4">
+                  <TextBlock Text="{loc:Text NetworkUserResetConflict}" Classes="settingsHelp" />
+                  <Button Classes="quiet" Content="{loc:Text NetworkUserOpenResetOptions}" HorizontalAlignment="Left"
+                          Click="OnOpenResetOptionsClick" Command="{Binding $parent[UserControl].((profile:NetworkSettingsViewModel)DataContext).OpenRecoveryCodeOptionsCommand}"
+                          IsEnabled="{Binding !$parent[UserControl].((profile:NetworkSettingsViewModel)DataContext).IsBusy}" />
+                </StackPanel>
+              </StackPanel>
+              <StackPanel Margin="30,0,0,0" Spacing="8" IsVisible="{Binding IsSelected}">
+                <TextBlock Text="{Binding Address}" Classes="settingsHelp" />
+                <TextBlock Text="{loc:Text NetworkUserWithdrawalPending}" Classes="settingsHelp" IsVisible="{Binding WithdrawalPending}" />
+                <TextBlock Text="{loc:Text NetworkUserContributionFailed}" Classes="settingsHelp" IsVisible="{Binding ContributionFailed}" />
+                <StackPanel Classes="settingsField" Spacing="8" x:DataType="profile:NetworkSettingsViewModel"
+                            DataContext="{Binding $parent[UserControl].((profile:NetworkSettingsViewModel)DataContext)}">
+                  <StackPanel Classes="settingsField" Spacing="8" IsVisible="{Binding !IsConfirmationVisible}">
+                    <TextBlock Text="{Binding SelectedRetentionText}" Classes="settingsHelp" />
+                    <StackPanel Classes="settingsField" Spacing="8" IsVisible="{Binding NeedsCode}">
+                      <TextBlock Text="{loc:Text NetworkRecoveryCode}" Classes="settingsTitle" />
+                      <TextBlock Text="{loc:Text NetworkUserUnlockAndJoinWarning}" Classes="settingsHelp" IsVisible="{Binding HasSyncKey}" />
+                      <TextBox x:Name="UnlockCodeField" Text="{Binding UnlockCode}" PasswordChar="●" MaxLength="256"
+                               AutomationProperties.Name="{loc:Text NetworkRecoveryCode}" />
+                      <Button x:Name="UnlockCopyButton" Classes="accent" Content="{Binding UnlockButtonText}"
+                              Command="{Binding UnlockCopyCommand}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                    <WrapPanel Classes="settingsActions" HorizontalAlignment="Right">
+                      <Button Content="{loc:Text UiRetry}" Command="{Binding RetryCopyCommand}" IsVisible="{Binding CanRetrySelectedCopy}" />
+                      <Button Content="{loc:Text NetworkUserResumeCopy}" Command="{Binding RequestResumeCopyCommand}" IsVisible="{Binding CanResumeSelectedCopy}" />
+                    </WrapPanel>
+                  </StackPanel>
+                  <StackPanel Classes="settingsField" Spacing="8" IsVisible="{Binding IsCopyConfirmationVisible}">
+                    <TextBlock Text="{Binding ConfirmationTitle}" Classes="settingsTitle" />
+                    <TextBlock Text="{Binding ConfirmationText}" TextWrapping="Wrap" />
+                    <WrapPanel Classes="settingsActions" HorizontalAlignment="Right">
+                      <Button x:Name="CancelCopyConfirmationButton" Content="{loc:Text Cancel}" Command="{Binding CancelConfirmationCommand}" IsEnabled="{Binding !IsBusy}" />
+                      <Button x:Name="ConfirmCopyActionButton" Classes="danger" Content="{Binding ConfirmationButtonText}" Command="{Binding ConfirmActionCommand}" IsEnabled="{Binding !IsBusy}" />
+                    </WrapPanel>
+                  </StackPanel>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+    <ui:StatusStack>
+      <ui:StatusCard Text="{Binding Error}" EventKey="{Binding ErrorEvent}" IsError="True" IsActive="{Binding !IsConfirmationVisible}" />
+      <ui:StatusCard Text="{Binding Notice}" EventKey="{Binding NoticeEvent}" IsActive="{Binding !IsConfirmationVisible}" />
+    </ui:StatusStack>
+  </StackPanel>
+</UserControl>

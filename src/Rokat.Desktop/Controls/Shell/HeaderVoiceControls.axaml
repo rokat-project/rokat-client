@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:shell="using:Rokat.Desktop.ViewModels.Shell"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             x:Class="Rokat.Desktop.Controls.Shell.HeaderVoiceControls" x:DataType="shell:MainWindowViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button#HeaderRoomLink">
+      <Setter Property="MaxWidth" Value="150" />
+    </Style>
+    <ContainerQuery Name="shellHeader" Query="max-width:1000">
+      <Style Selector="Button#HeaderRoomLink">
+        <Setter Property="MaxWidth" Value="112" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="shellHeader" Query="max-width:1120">
+      <Style Selector=":is(UserControl).onServer TextBlock.roomName">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector=":is(UserControl).onServer Button#HeaderRoomLink">
+        <Setter Property="MaxWidth" Value="36" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="Auto,Auto,Auto" ColumnSpacing="8" VerticalAlignment="Center">
+    <Button x:Name="HeaderRoomLink" Classes="quiet" Command="{Binding ReturnToVoiceRoomCommand}" Height="36" Padding="6,0"
+            IsVisible="{Binding VoiceRoomReturnLabel, Converter={x:Static converters:TextValuePresenceConverter.Instance}}"
+            ToolTip.Tip="{loc:Text {Binding VoiceRoomReturnLabel}}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+        <LucideIcon Kind="AudioLines" Size="17" Foreground="{DynamicResource RokatSuccessBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Classes="roomName" Text="{Binding VoiceRoomReturnName}" FontWeight="SemiBold"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+      </Grid>
+    </Button>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+      <Button x:Name="HeaderCancelJoin" Classes="iconButton danger" Height="36"
+              Command="{Binding Voice?.LeaveCommand}" IsVisible="{Binding Voice.ShowJoinCancellation, FallbackValue=False}"
+              ToolTip.Tip="{loc:Text {Binding Voice?.RoomActionLabel}}">
+        <LucideIcon Kind="X" Size="18" />
+      </Button>
+      <ToggleButton x:Name="HeaderMicrophoneToggle" Classes="iconButton voiceMuteToggle" Height="36"
+                    IsVisible="{Binding Voice.HasVoice, FallbackValue=False}"
+                    IsEnabled="{Binding !Voice?.IsAfk, TargetNullValue=True}"
+                    IsChecked="{Binding Voice?.EffectiveMuted, Mode=TwoWay}"
+                    ToolTip.Tip="{loc:Text {Binding Voice?.MuteActionLabel}}" />
+      <ToggleButton x:Name="HeaderOutputToggle" Classes="iconButton voiceDeafenToggle" Height="36"
+                    IsVisible="{Binding Voice.HasVoice, FallbackValue=False}"
+                    IsEnabled="{Binding !Voice?.IsAfk, TargetNullValue=True}"
+                    IsChecked="{Binding Voice?.Deafened, Mode=TwoWay}"
+                    ToolTip.Tip="{loc:Text {Binding Voice?.DeafenActionLabel}}" />
+      <Button x:Name="HeaderStopScreen" Classes="iconButton quiet" Command="{Binding Voice?.Video?.StopScreenCommand}"
+              IsVisible="{Binding Voice?.Video?.ScreenPublishing, TargetNullValue=False, FallbackValue=False}"
+              ToolTip.Tip="{loc:Text UiStopScreenSharing}">
+        <LucideIcon Kind="MonitorOff" Size="18" Foreground="{DynamicResource RokatErrorBrush}" />
+      </Button>
+      <Button x:Name="HeaderStopCamera" Classes="iconButton quiet" Command="{Binding Voice?.Video?.StopCameraCommand}"
+              IsVisible="{Binding Voice?.Video?.CameraPublishing, TargetNullValue=False, FallbackValue=False}"
+              ToolTip.Tip="{loc:Text VideoStopCamera}">
+        <LucideIcon Kind="VideoOff" Size="18" Foreground="{DynamicResource RokatErrorBrush}" />
+      </Button>
+      <Button Classes="iconButton danger" Height="36"
+              Command="{Binding Voice?.LeaveCommand}" IsVisible="{Binding Voice.HasVoice, FallbackValue=False}"
+              ToolTip.Tip="{loc:Text {Binding Voice?.RoomActionLabel}}">
+        <LucideIcon Kind="PhoneOff" Size="18" />
+      </Button>
+    </StackPanel>
+    <Border Grid.Column="2" Width="1" Height="22" Background="{DynamicResource RokatBorderBrush}" />
+  </Grid>
+</UserControl>

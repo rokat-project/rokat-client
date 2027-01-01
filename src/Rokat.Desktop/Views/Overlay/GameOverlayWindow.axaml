@@ -1,0 +1,90 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:overlay="clr-namespace:Rokat.Desktop.ViewModels.Overlay"
+        xmlns:views="clr-namespace:Rokat.Desktop.Views.Overlay"
+        xmlns:appearance="clr-namespace:Rokat.Desktop.Infrastructure.Appearance"
+        xmlns:overlay1="clr-namespace:Rokat.Desktop.Controls.Overlay"
+        xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+        xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+        xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+        x:Class="Rokat.Desktop.Views.Overlay.GameOverlayWindow"
+        x:DataType="overlay:GameOverlayViewModel"
+        Title="{loc:Text GameOverlayWindowTitle}"
+        Background="Transparent" TransparencyLevelHint="Transparent"
+        TransparencyBackgroundFallback="Transparent"
+        WindowDecorations="None" ShowActivated="False" ShowInTaskbar="False"
+        CanResize="False" Focusable="False" IsHitTestVisible="False"
+        appearance:UiScale.IsEnabled="False" Width="1" Height="{x:Static views:GameOverlayWindow.ParticipantRowHeight}"
+        MinWidth="0" MinHeight="0">
+  <Grid ClipToBounds="True">
+    <Viewbox Stretch="Fill" Opacity="{Binding Opacity}">
+      <Grid x:Name="ParticipantLayout"
+            Width="1" Height="{x:Static views:GameOverlayWindow.ParticipantRowHeight}" ClipToBounds="True">
+        <overlay1:GameOverlayBackdrop Background="{DynamicResource RokatPanelBrush}"
+                                Opacity="{Binding BackgroundOpacity}" />
+        <StackPanel x:Name="ParticipantRows">
+          <ItemsControl ItemsSource="{Binding VisibleParticipants}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="overlay:GameOverlayParticipantViewModel">
+                <Grid Height="{x:Static views:GameOverlayWindow.ParticipantRowHeight}" ColumnDefinitions="28,*"
+                      ColumnSpacing="8" Margin="8,0"
+                      HorizontalAlignment="Left">
+                  <Grid Width="28" Height="28" VerticalAlignment="Center">
+                    <Border CornerRadius="14" Background="{Binding Participant.Avatar.Background}"
+                            ClipToBounds="True" BorderThickness="2" BorderBrush="Transparent">
+                      <Grid>
+                        <profile:ProfileMediaView Content="{Binding Participant.Avatar.Content}"
+                                             FallbackImage="{Binding Participant.Avatar.Image}"
+                                             Crop="{Binding Participant.Avatar.Crop}" Animate="False"  IsLoading="{Binding Participant.Avatar.IsLoading}" loading:LoadingState.Kind="Avatar" />
+                        <TextBlock Text="{loc:Text {Binding Participant.Initials}}"
+                                   IsVisible="{Binding !Participant.Avatar.HasImageOrLoading}" Foreground="{Binding Participant.Avatar.FallbackForeground}"
+                                   FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Grid>
+                    </Border>
+                    <Border CornerRadius="14" BorderThickness="2" BorderBrush="{DynamicResource RokatSuccessBrush}"
+                            IsVisible="{Binding Participant.IsSpeaking}" />
+                  </Grid>
+                  <Grid Grid.Column="1" ColumnDefinitions="*,Auto"
+                        HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Text {Binding DisplayLabel}}"
+                               Foreground="{DynamicResource RokatTextBrush}"
+                               FontSize="{DynamicResource RokatUiFontSize}"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                      <LucideIcon Margin="4,0,0,0" Kind="MonitorUp" Size="16" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource RokatAccentTextBrush}"
+                                  IsVisible="{Binding Participant.IsScreenSharing}" />
+                      <LucideIcon Margin="4,0,0,0" Kind="Eye" Size="16" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource RokatAccentTextBrush}"
+                                  animation:UiMotion.IsShown="{Binding Participant.IsWatchingOwnStream}"
+                                  animation:UiMotion.Effect="Fade"
+                                  ToolTip.Tip="{loc:Text VideoWatchingYourStream}" />
+                      <LucideIcon Margin="4,0,0,0" Kind="{Binding MicrophoneIcon}" Size="16"
+                                  VerticalAlignment="Center" Classes.microphoneInactive="{Binding !IsMicrophoneActive}">
+                        <LucideIcon.Styles>
+                          <Style Selector="LucideIcon.microphoneInactive">
+                            <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+                          </Style>
+                        </LucideIcon.Styles>
+                      </LucideIcon>
+                      <LucideIcon Margin="4,0,0,0" Kind="HeadphoneOff" Size="16" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource RokatMutedBrush}" IsVisible="{Binding Participant.IsDeafened}" />
+                    </StackPanel>
+                  </Grid>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border Height="{x:Static views:GameOverlayWindow.OverflowRowHeight}" Padding="8,0"
+                  IsVisible="{Binding HasRemaining}">
+            <TextBlock Text="{loc:Text {Binding RemainingText}}" Foreground="{DynamicResource RokatTextBrush}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" />
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Viewbox>
+  </Grid>
+</Window>

@@ -1,0 +1,1190 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:converters="using:Avalonia.Data.Converters"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+        xmlns:appConverters="using:Rokat.Desktop.Converters"
+        xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+        xmlns:appearance="clr-namespace:Rokat.Desktop.Infrastructure.Appearance"
+        xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+        xmlns:administration1="clr-namespace:Rokat.Desktop.Views.Administration"
+        xmlns:shell1="clr-namespace:Rokat.Desktop.Views.Shell"
+        xmlns:servers="clr-namespace:Rokat.Desktop.ViewModels.Servers"
+        xmlns:servers1="clr-namespace:Rokat.Desktop.Views.Servers"
+        xmlns:shell2="clr-namespace:Rokat.Desktop.Infrastructure.Shell"
+        xmlns:brand="clr-namespace:Rokat.Desktop.Controls.Brand"
+        xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+        xmlns:vm1="clr-namespace:Rokat.Desktop.Models.Video"
+        xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+        xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+        xmlns:shell3="clr-namespace:Rokat.Desktop.Controls.Shell"
+        xmlns:servers2="clr-namespace:Rokat.Desktop.Controls.Servers"
+        xmlns:chat="clr-namespace:Rokat.Desktop.Models.Chat"
+        xmlns:voice="clr-namespace:Rokat.Desktop.Models.Voice"
+        xmlns:voice1="clr-namespace:Rokat.Desktop.Views.Voice"
+        xmlns:chat1="clr-namespace:Rokat.Desktop.Views.Chat"
+        xmlns:video1="clr-namespace:Rokat.Desktop.Views.Video"
+        x:Class="Rokat.Desktop.Views.Shell.MainWindow" x:DataType="shell:MainWindowViewModel"
+        Classes="rokatChrome"
+        Width="1200" Height="760" MinWidth="860" MinHeight="540" Title="{loc:Text AppTitle}"
+        appearance:UiScale.ReferenceSize="1200,760">
+  <Window.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/PanelReveal.axaml" />
+    <Style Selector="Border.contextAdminPanel">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="MaxWidth" Value="840" />
+      <Setter Property="MaxHeight" Value="800" />
+    </Style>
+    <Style Selector="Border.contextAdminPanel.compact">
+      <Setter Property="MaxWidth" Value="560" />
+      <Setter Property="MaxHeight" Value="720" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource RokatPopupBrush}" />
+    </Style>
+    <Style Selector="Border.contextAdminPanel.technicalInfo">
+      <Setter Property="MaxWidth" Value="640" />
+      <Setter Property="MaxHeight" Value="680" />
+    </Style>
+    <!-- Keep header buttons in the client input area instead of the native title-bar drag region. -->
+    <Style Selector="Grid#TopBarSurface :is(Button)">
+      <Setter Property="WindowDecorationProperties.ElementRole" Value="User" />
+    </Style>
+    <Style Selector="TextBlock.channelNavigationName">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="MaxLines" Value="2" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Button.voiceRoom.joining">
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.voiceRoom.connected LucideIcon.voiceConnecting">
+      <Setter Property="Foreground" Value="{DynamicResource RokatSuccessBrush}" />
+    </Style>
+    <Style Selector="Button.voiceRoom.connected TextBlock.channelNavigationName">
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.navigationItem.textSelected:not(.voiceWorkspace)">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    </Style>
+    <Style Selector="Border.channelSelectionMark">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="Button.navigationItem.textSelected:not(.voiceWorkspace) Border.channelSelectionMark">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="LucideIcon.voiceConnecting.pulsing.motionAllowed">
+      <Style.Animations>
+        <Animation Duration="0:0:1.2" IterationCount="infinite" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%">
+            <Setter Property="Opacity" Value="0.45" />
+          </KeyFrame>
+          <KeyFrame Cue="50%">
+            <Setter Property="Opacity" Value="1" />
+          </KeyFrame>
+          <KeyFrame Cue="100%">
+            <Setter Property="Opacity" Value="0.45" />
+          </KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <Style Selector="ContentControl.networkMetric">
+      <Setter Property="WindowDecorationProperties.ElementRole" Value="User" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="Padding" Value="2,2" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="22" />
+    </Style>
+    <Style Selector="Border.networkDivider">
+      <Setter Property="Width" Value="1" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Margin" Value="2,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource RokatBorderBrush}" />
+    </Style>
+    <Style Selector="ContentControl.networkMetric.good">
+      <Setter Property="Foreground" Value="{DynamicResource RokatSuccessBrush}" />
+    </Style>
+    <Style Selector="ContentControl.networkMetric.fair">
+      <Setter Property="Foreground" Value="{DynamicResource RokatWarningBrush}" />
+    </Style>
+    <Style Selector="ContentControl.networkMetric.poor">
+      <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+    </Style>
+    <Style Selector="Button.serverTabTile:not(.showTabText)">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Button.serverTabTile.showTabText">
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="MaxWidth" Value="280" />
+    </Style>
+    <Style Selector="Button.serverTabTile.withCover:not(.showTabText)">
+      <Setter Property="Width" Value="96" />
+    </Style>
+    <Style Selector="ListBox.serverTabs ListBoxItem /template/ Border#ServerSelectionMarker">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="ListBox.serverTabs ListBoxItem:pointerover /template/ Border#ServerSelectionMarker">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="ListBox.serverTabs ListBoxItem:selected /template/ Border#ServerSelectionMarker">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style
+      Selector="ListBox.serverTabs ListBoxItem:selected Border.serverBadge, ListBox.serverTabs ListBoxItem:pointerover Border.serverBadge">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    </Style>
+    <Style Selector="Border.serverBadge">
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    </Style>
+    <Style
+      Selector="ListBox.serverTabs ListBoxItem:selected Border.serverBadge TextBlock, ListBox.serverTabs ListBoxItem:pointerover Border.serverBadge TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    </Style>
+    <Style Selector="Button.participantCard:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    </Style>
+    <Style Selector="ListBox.serverTabs ListBoxItem:focus-visible /template/ Border#ServerTabFocus">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    </Style>
+    <Style Selector=":is(Button).headerSection.current:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    </Style>
+    <Style Selector="shell3|HeaderVoiceControls">
+      <Setter Property="IsVisible" Value="{Binding Voice?.HasRoomActions, TargetNullValue=False, FallbackValue=False}" />
+    </Style>
+    <Style Selector="shell3|HeaderVoiceControls.inSidebar">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Viewbox.networkSummary">
+      <Setter Property="IsVisible">
+        <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+          <Binding Path="HasChat" />
+          <Binding Path="!IsHeaderWorkspaceOpen" />
+          <Binding Path="NetworkSummary" Converter="{x:Static converters:ObjectConverters.IsNotNull}" />
+        </MultiBinding>
+      </Setter>
+    </Style>
+    <Style Selector="TextBlock#ServerTabsTitle">
+      <Setter Property="MaxWidth" Value="220" />
+    </Style>
+    <Style Selector="Grid.conversationLayout">
+      <Setter Property="RowSpacing" Value="{DynamicResource RokatUiSpacing}" />
+    </Style>
+    <Style Selector="Grid.conversationContext">
+      <Setter Property="IsVisible" Value="{Binding !ShowWelcomeWorkspace}" />
+    </Style>
+    <ContainerQuery Name="conversation" Query="max-height:460">
+      <Style Selector="Grid.conversationLayout:not(.connecting):not(.inCall)">
+        <Setter Property="RowSpacing" Value="0" />
+      </Style>
+      <Style Selector="Grid.conversationContext:not(.connecting)">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="serverHeader" Query="max-width:455">
+      <Style Selector="TextBlock#ServerTabsTitle">
+        <Setter Property="MaxWidth" Value="136" />
+      </Style>
+    </ContainerQuery>
+    <Style Selector="Grid#ServerTabsTray">
+      <Setter Property="Margin" Value="0,0,48,0" />
+    </Style>
+    <ContainerQuery Name="tabsSpace" Query="max-width:180">
+      <Style Selector="Grid#ServerTabsTray">
+        <Setter Property="Margin" Value="0,0,16,0" />
+      </Style>
+    </ContainerQuery>
+    <Style Selector="StackPanel.headerActions">
+      <Setter Property="Spacing" Value="8" />
+    </Style>
+    <ContainerQuery Name="shellHeader" Query="max-width:1000">
+      <Style Selector="StackPanel.headerActions.withVoice.onServer, StackPanel.headerActions.withVoice.withUpdate">
+        <Setter Property="Spacing" Value="2" />
+        <Style Selector="^ :is(Button).iconButton">
+          <Setter Property="Width" Value="30" />
+          <Setter Property="MinWidth" Value="30" />
+          <Setter Property="Padding" Value="4" />
+        </Style>
+      </Style>
+      <Style Selector="TextBlock#ServerTabsTitle">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="Grid#ServerTabsTray">
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="ColumnSpacing" Value="3" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="serverHeader" Query="max-width:340">
+      <Style Selector="TextBlock#ServerTabsTitle">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="shellHeader" Query="max-width:1120">
+      <Style Selector="Viewbox.networkSummary.withVoice">
+        <Setter Property="MaxWidth" Value="128" />
+      </Style>
+    </ContainerQuery>
+  </Window.Styles>
+  <Window.DataTemplates>
+    <DataTemplate DataType="administration:AdministrationViewModel">
+      <administration1:AdministrationView />
+    </DataTemplate>
+    <DataTemplate DataType="administration:AdminChannelViewModel">
+      <administration1:AdminChannelView />
+    </DataTemplate>
+    <DataTemplate DataType="administration:AdminUserViewModel">
+      <administration1:AdminUserView />
+    </DataTemplate>
+    <DataTemplate DataType="administration:MemberModerationViewModel">
+      <administration1:MemberModerationView />
+    </DataTemplate>
+    <DataTemplate DataType="shell:AddServerViewModel">
+      <shell1:AddServerView />
+    </DataTemplate>
+    <DataTemplate DataType="shell:ConnectionFormViewModel">
+      <shell1:ConnectionPasswordView />
+    </DataTemplate>
+    <DataTemplate DataType="servers:ServerDetailsViewModel">
+      <servers1:ServerDetailsView ShowHeaderActions="False" ShowBrandDots="True" />
+    </DataTemplate>
+  </Window.DataTemplates>
+  <Window.Resources>
+    <ControlTheme x:Key="ServerTabItemTheme" TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="2,0" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border x:Name="ServerTabFocus" BorderBrush="{DynamicResource RokatClearBrush}" BorderThickness="2"
+                  CornerRadius="{DynamicResource ControlCornerRadius}">
+            <Grid MinWidth="36" Height="36" RowDefinitions="*,2">
+              <Border x:Name="ServerSelectionMarker" Grid.Row="1" Width="24" Height="2"
+                      CornerRadius="{DynamicResource ControlCornerRadius}"
+                      Background="{DynamicResource RokatAccentTextBrush}" HorizontalAlignment="Center" />
+              <ContentPresenter Grid.Row="0" Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </Window.Resources>
+  <Panel>
+  <Grid x:Name="WorkspaceSurface" RowDefinitions="Auto,*" Margin="10" RowSpacing="{DynamicResource RokatUiSpacing}">
+    <Grid x:Name="TopBarSurface"
+          Container.Name="shellHeader" Container.Sizing="Width"
+          Background="{DynamicResource RokatClearBrush}"
+          PointerEntered="OnServerTabsEntered" PointerExited="OnServerTabsExited"
+          Classes.backdropCovered="{Binding IsTopBarCovered}"
+          shell2:ModalBackground.IsCovered="{Binding IsTopBarCovered}">
+      <Border Grid.Column="0" Classes="rokatPanel" Padding="14,8,146,8"
+              WindowDecorationProperties.ElementRole="User" PointerPressed="OnHeaderPointerPressed">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <Grid x:Name="ServerTabsRegion" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8"
+                Height="40" Container.Name="serverHeader" Container.Sizing="Width"
+                WindowDecorationProperties.ElementRole="User"
+                GotFocus="OnServerTabsFocusChanged" LostFocus="OnServerTabsFocusLost" KeyDown="OnServerTabsKeyDown">
+            <Button x:Name="ServerTabsAnchor" Classes="iconButton quiet" Width="32" Height="32"
+                    MinWidth="32" MinHeight="32" Padding="0"
+                    Click="OnOpenServerTabs" ToolTip.Tip="{loc:Text ShellServers}">
+              <servers2:ServerTabAnchorIcon Artwork="{Binding ActiveServerItem.Artwork}"
+                                             Connected="{Binding ActiveServerItem.Entry.IsConnected}" />
+            </Button>
+            <TextBlock x:Name="ServerTabsTitle" Grid.Column="1" Text="{loc:Text {Binding TopBarContextText}}"
+                       FontSize="{DynamicResource RokatSectionTitleSize}" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{loc:Text {Binding TopBarContextText}}"
+                       VerticalAlignment="Center" />
+            <Grid Grid.Column="2" Container.Name="tabsSpace" Container.Sizing="Width">
+              <Grid x:Name="ServerTabsTray" ColumnDefinitions="*,Auto" ColumnSpacing="4"
+                    HorizontalAlignment="Left" ClipToBounds="True"
+                    Background="{DynamicResource RokatPanelBrush}" animation:UiMotion.IsShown="False"
+                    animation:UiMotion.Effect="Fade">
+                <ListBox x:Name="ServerTabsList" Classes="serverTabs"
+                         ItemContainerTheme="{StaticResource ServerTabItemTheme}"
+                         Padding="0" Background="{DynamicResource RokatClearBrush}" BorderThickness="0" Height="40"
+                         MinWidth="0"
+                         ItemsSource="{Binding ServerItems}" SelectedItem="{Binding ActiveServerItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Hidden"
+                         ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <StackPanel Orientation="Horizontal" />
+                    </ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm1:ServerNavigationItem">
+                      <Button Classes="quiet serverTabTile" Classes.withCover="{Binding Artwork.HasCoverBackground}"
+                              Classes.showTabText="{Binding ShowTabText}"
+                              Height="32" MinWidth="0" MinHeight="0"
+                              CornerRadius="4"
+                              BorderThickness="0"
+                              HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                              PointerPressed="OnServerPointerPressed" KeyDown="OnServerKeyDown"
+                              ToolTip.Tip="{loc:Text {Binding TabText}}"
+                              Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).SelectServerItemCommand}"
+                              CommandParameter="{Binding}">
+                        <Grid>
+                          <TextBlock Text="{loc:Text {Binding TabText}}" IsVisible="{Binding ShowTabText}" TextTrimming="CharacterEllipsis"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     TextWrapping="NoWrap" TextAlignment="Center"
+                                     FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                          <Border Classes="serverBadge" ClipToBounds="True" IsVisible="{Binding !ShowTabText}">
+                            <Grid>
+                              <Border
+                                Background="{Binding Artwork.CoverColor, Converter={x:Static appConverters:ServerCoverBrushConverter.Background}}" />
+                              <profile:ProfileMediaView Content="{Binding Artwork.CoverContent}"
+                                                        Crop="{Binding Artwork.CoverCrop}"
+                                                        Animate="{Binding $parent[Button].IsPointerOver}"
+                                                        IsVisible="{Binding Artwork.ShowCoverFrame}"
+                                                        IsLoading="{Binding Artwork.IsCoverLoading}" />
+                              <Border Background="{DynamicResource RokatPanelBrush}" Opacity="0.65"
+                                      IsHitTestVisible="False" IsVisible="{Binding Artwork.HasCover}" />
+                              <Grid ColumnDefinitions="24,*" ColumnSpacing="4" Margin="4,0"
+                                    IsVisible="{Binding Artwork.HasCoverBackground}">
+                                <Border Width="24" Height="24" VerticalAlignment="Center"
+                                        CornerRadius="4" ClipToBounds="True"
+                                        Background="{DynamicResource RokatPanelBrush}">
+                                  <Grid>
+                                    <loading:LoadingSkeleton Kind="Image" IsVisible="{Binding Artwork.IsBannerLoading}" />
+                                    <servers2:ServerBannerImage DataContext="{Binding Artwork}"
+                                                                Animate="{Binding $parent[Button].IsPointerOver}" />
+                                    <Viewbox StretchDirection="DownOnly" Margin="1" IsVisible="{Binding !Artwork.HasBanner}">
+                                      <TextBlock Text="{loc:Text {Binding Initials}}"
+                                                 FontSize="{DynamicResource RokatSecondaryFontSize}" FontWeight="SemiBold" />
+                                    </Viewbox>
+                                  </Grid>
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{loc:Text {Binding Name}}" FontWeight="SemiBold"
+                                           FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                           Classes.solidCover="{Binding Artwork.HasSolidCover}"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center">
+                                  <TextBlock.Styles>
+                                    <Style Selector="TextBlock">
+                                      <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+                                    </Style>
+                                    <Style Selector="TextBlock.solidCover">
+                                      <Setter Property="Foreground"
+                                              Value="{Binding Artwork.CoverColor, Converter={x:Static appConverters:ServerCoverBrushConverter.Foreground}}" />
+                                    </Style>
+                                  </TextBlock.Styles>
+                                </TextBlock>
+                              </Grid>
+                              <Grid IsVisible="{Binding !Artwork.HasCoverBackground}">
+                                <loading:LoadingSkeleton Kind="Image" IsVisible="{Binding Artwork.IsBannerLoading}" />
+                                <servers2:ServerBannerImage DataContext="{Binding Artwork}"
+                                                            Animate="{Binding $parent[Button].IsPointerOver}" />
+                                <Viewbox StretchDirection="DownOnly" Margin="2" IsVisible="{Binding !Artwork.HasBanner}">
+                                  <TextBlock Text="{loc:Text {Binding Initials}}" FontWeight="SemiBold" />
+                                </Viewbox>
+                              </Grid>
+                            </Grid>
+                          </Border>
+                          <Border Width="6" Height="6" CornerRadius="3" HorizontalAlignment="Right"
+                                  VerticalAlignment="Top"
+                                  Background="{DynamicResource RokatAccentTextBrush}" IsVisible="{Binding HasUnread}" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <Button x:Name="AddServerButton" Grid.Column="1" Classes="iconButton quiet" Width="36" Height="36"
+                        Content="{LucideIconContent Plus, 18}" Command="{Binding OpenAddServerCommand}"
+                        ToolTip.Tip="{loc:Text UiAddServer}" />
+              </Grid>
+            </Grid>
+          </Grid>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Classes="headerActions"
+                      Classes.withVoice="{Binding #HeaderVoiceStrip.IsVisible}" Classes.onServer="{Binding !IsHeaderWorkspaceOpen}"
+                      Classes.withUpdate="{Binding #HeaderUpdate.IsVisible}">
+            <Viewbox Classes="networkSummary" Classes.withVoice="{Binding #HeaderVoiceStrip.IsVisible}"
+                     StretchDirection="DownOnly" MaxHeight="40" VerticalAlignment="Center">
+              <shell1:NetworkSummaryView DataContext="{Binding NetworkSummary}" Classes.withVoice="{Binding #HeaderVoiceStrip.IsVisible}" />
+            </Viewbox>
+            <shell1:UpdateNoticesView x:Name="HeaderUpdate" Width="36" Height="36" DataContext="{Binding Updates}" />
+            <shell3:HeaderVoiceControls x:Name="HeaderVoiceStrip" Classes.onServer="{Binding !IsHeaderWorkspaceOpen}" />
+            <Panel IsVisible="{Binding ShowServerDiscoveryEntry}">
+              <Button x:Name="DiscoverServersButton" Classes="iconButton quiet headerSection"
+                      Classes.current="{Binding IsDiscoveryOpen}" IsEnabled="{Binding !IsServerConnecting}"
+                      Click="OnDiscoverServers"
+                      ToolTip.Tip="{loc:Text DiscoveryTitle}">
+                <LucideIcon Kind="Search" Size="18" />
+              </Button>
+              <Border Classes="selectionMark" IsVisible="{Binding IsDiscoveryOpen}" />
+            </Panel>
+            <Panel IsVisible="{Binding HasChat}">
+              <Button x:Name="NewsButton" Classes="iconButton headerSection" Classes.current="{Binding IsNewsSelected}"
+                      Command="{Binding ToggleNewsCommand}" ToolTip.Tip="{loc:Text {Binding NewsToggleText}}">
+                <LucideIcon Kind="Newspaper" Size="18" />
+              </Button>
+              <Border Classes="selectionMark" IsVisible="{Binding IsNewsSelected}" />
+            </Panel>
+            <Panel IsVisible="{Binding ShowDirectMessagesEntry}">
+              <Button x:Name="DirectMessagesButton" Classes="iconButton headerSection" Classes.current="{Binding ShowDirectMessagesWorkspace}"
+                      Command="{Binding ToggleDirectMessagesCommand}" ToolTip.Tip="{loc:Text DirectMessagesTitle}">
+                <Grid>
+                  <LucideIcon Kind="Mail" Size="18" />
+                  <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-8,0" Padding="3,0"
+                          CornerRadius="6" Background="{DynamicResource RokatAccentBrush}"
+                          IsVisible="{Binding DirectMessages?.HasUnread, TargetNullValue=False}">
+                    <TextBlock FontSize="10" Text="{Binding DirectMessages?.UnreadLabel}" />
+                  </Border>
+                </Grid>
+              </Button>
+              <Border Classes="selectionMark" IsVisible="{Binding ShowDirectMessagesWorkspace}" />
+            </Panel>
+            <Panel IsVisible="{Binding HasChat}">
+              <Button x:Name="CatalogButton" Classes="iconButton quiet headerSection" Classes.current="{Binding IsCatalogOpen}"
+                      Command="{Binding OpenCatalogCommand}" IsEnabled="{Binding CanOpenCatalog}"
+                      ToolTip.Tip="{loc:Text UiSharedFiles}">
+                <LucideIcon Kind="FolderOpen" Size="18" />
+              </Button>
+              <Border Classes="selectionMark" IsVisible="{Binding IsCatalogOpen}" />
+            </Panel>
+            <Panel>
+              <ToggleButton Classes="iconButton headerSection" x:Name="SettingsToggle" Classes.current="{Binding IsSettingsOpen}"
+                            IsChecked="{Binding IsSettingsOpen, Mode=OneWay}" Command="{Binding ToggleSettingsCommand}"
+                            ToolTip.Tip="{loc:Text ShellSettings}">
+                <LucideIcon Kind="Settings" Size="18" />
+              </ToggleButton>
+              <Border Classes="selectionMark" IsVisible="{Binding IsSettingsOpen}" />
+            </Panel>
+          </StackPanel>
+        </Grid>
+      </Border>
+      <shell3:WindowControls Grid.Row="0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,9,14,0" />
+    </Grid>
+    <Border Grid.Row="0" Classes="modalBackdrop" IsVisible="{Binding IsTopBarCovered}" />
+    <Grid Grid.Row="1">
+      <Grid x:Name="WorkspaceGrid" RowDefinitions="*,Auto" Classes.backdropCovered="{Binding IsChatCovered}"
+            shell2:ModalBackground.IsCovered="{Binding IsChatCovered}">
+        <Grid.IsVisible>
+          <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+            <Binding Path="!HasServerSetup" />
+            <Binding Path="!IsHeaderWorkspaceOpen" />
+          </MultiBinding>
+        </Grid.IsVisible>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition
+            Width="{Binding ChannelPanelWidth, Mode=TwoWay, Converter={x:Static appConverters:PixelGridLengthConverter.Instance}}" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" MinWidth="240" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition
+            Width="{Binding ParticipantPanelWidth, Mode=TwoWay, Converter={x:Static appConverters:PixelGridLengthConverter.Instance}}" />
+        </Grid.ColumnDefinitions>
+        <shell3:PanelRevealHost x:Name="ChannelsRevealHost" Grid.Column="0" Grid.RowSpan="2"
+                                HorizontalAlignment="Left" ZIndex="10" IsVisible="False"
+                                OpenRequested="OnShowChannels">
+          <Border Classes="rokatPanel" Padding="0">
+            <Grid ColumnDefinitions="14,*,Auto" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+              <servers2:ServerChannelHeader x:Name="ChannelServerHeader" Grid.ColumnSpan="3" Artwork="{Binding ServerDetails}"
+                                            Title="{loc:Text {Binding ServerTitle}}" MenuRequested="OnServerMenuClick" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Classes="sectionTitle" Text="{loc:Text UiChannels}"
+                         Tag="ChannelGroupTarget" Background="Transparent" TextWrapping="Wrap"
+                         VerticalAlignment="Center" />
+              <Grid Grid.Row="2" Grid.Column="1">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Hidden"
+                              IsScrollChainingEnabled="False">
+                  <ItemsControl x:Name="ChannelNavigationList" ItemsSource="{Binding ChannelNavigationRows}"
+                                KeyDown="OnChannelNavigationKeyDown">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <VirtualizingStackPanel CacheLength="0.5" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.DataTemplates>
+                      <DataTemplate DataType="chat:ChatChannelItem" x:DataType="chat:ChatChannelItem">
+                        <Grid Tag="ChannelTarget"
+                              Margin="{Binding Converter={x:Static appConverters:ChannelNavigationConverters.Indent}}"
+                              Background="Transparent">
+                          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="5" Margin="12,16,12,6"
+                                IsVisible="{Binding IsCategory}">
+                            <LucideIcon Kind="{Binding Converter={x:Static appConverters:ChannelNavigationConverters.Icon}}"
+                                        Size="13" VerticalAlignment="Center"
+                                        Foreground="{DynamicResource RokatMutedBrush}"
+                                        IsVisible="{Binding HasCustomIcon}" />
+                      <TextBlock Grid.Column="1" Classes="sectionCaption channelNavigationName" Background="Transparent"
+                                 Text="{loc:Text {Binding Name}}" ToolTip.Placement="Right">
+                        <ToolTip.Tip>
+                          <TextBlock Text="{loc:Text {Binding Name}}" TextWrapping="Wrap" MaxWidth="320" MaxLines="0" />
+                        </ToolTip.Tip>
+                      </TextBlock>
+                            <Border Grid.Column="2" Classes="channelArchiveBadge" IsVisible="{Binding IsArchived}">
+                              <TextBlock Classes="channelArchiveBadgeText" Text="{loc:Text ChannelArchiveBadge}" />
+                            </Border>
+                          </Grid>
+                          <Button Classes="quiet navigationItem" Classes.textSelected="{Binding IsCurrent}"
+                                  Classes.voiceWorkspace="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).ShowVoiceRoomWorkspace}"
+                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                  IsVisible="{Binding IsTextChannel}" IsEnabled="{Binding IsSelectable}"
+                                  Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).OpenTextChannelCommand}"
+                                  CommandParameter="{Binding}"
+                                  GotFocus="OnChannelRowGotFocus" LostFocus="OnChannelRowLostFocus"
+                                  ToolTip.Placement="Right">
+                            <ToolTip.Tip>
+                              <TextBlock Text="{loc:Text {Binding DisplayName}}" TextWrapping="Wrap" MaxWidth="320" />
+                            </ToolTip.Tip>
+                            <Grid ColumnDefinitions="3,Auto,*,Auto" ColumnSpacing="6">
+                              <Border Classes="channelSelectionMark" Width="3" Height="20"
+                                      CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource RokatAccentBrush}"
+                                      VerticalAlignment="Center" />
+                              <LucideIcon Grid.Column="1"
+                                          Kind="{Binding Converter={x:Static appConverters:ChannelNavigationConverters.Icon}}"
+                                          Size="15"
+                                          VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="2" Classes="channelNavigationName"
+                                         Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                              <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+                                <LucideIcon Kind="BellOff" Size="14" VerticalAlignment="Center"
+                                            Foreground="{DynamicResource RokatMutedBrush}" IsVisible="{Binding NotificationsOff}"
+                                            ToolTip.Tip="{loc:Text DirectMessagesNotificationsMuted}" />
+                                <Border Classes="unreadBadge" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                        Padding="6,1" VerticalAlignment="Center"
+                                        Background="{DynamicResource RokatSurfaceBrush}" IsVisible="{Binding HasUnread}">
+                                  <TextBlock Text="{loc:Text {Binding UnreadBadgeText}}" FontWeight="SemiBold"
+                                             FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                             Foreground="{DynamicResource RokatTextBrush}" />
+                                </Border>
+                                <Border Classes="channelArchiveBadge" IsVisible="{Binding IsArchived}">
+                                  <TextBlock Classes="channelArchiveBadgeText" Text="{loc:Text ChannelArchiveBadge}" />
+                                </Border>
+                              </StackPanel>
+                            </Grid>
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                      <DataTemplate DataType="shell:ChannelNavigationHeading"
+                                    x:DataType="shell:ChannelNavigationHeading">
+                        <StackPanel>
+                          <Border Height="{DynamicResource RokatUiSpacing}" />
+                          <TextBlock Classes="sectionTitle" Text="{loc:Text {Binding Title}}" TextWrapping="Wrap" />
+                          <Border Height="{DynamicResource RokatUiSpacing}" />
+                        </StackPanel>
+                      </DataTemplate>
+                      <DataTemplate DataType="voice:VoiceChannelItem" x:DataType="voice:VoiceChannelItem">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" Margin="0,2,0,8">
+                          <Button Tag="ChannelTarget" Classes="quiet navigationItem voiceRoom"
+                                  Classes.current="{Binding IsWorkspaceSelected}" Classes.joining="{Binding IsJoining}"
+                                  Classes.connected="{Binding IsConnected}"
+                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                  Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).JoinVoiceChannelCommand}"
+                                  CommandParameter="{Binding Summary}"
+                                  GotFocus="OnChannelRowGotFocus" LostFocus="OnChannelRowLostFocus"
+                                  ToolTip.Placement="Right">
+                            <ToolTip.Tip>
+                              <TextBlock Text="{loc:Text {Binding NavigationTooltip}}" TextWrapping="Wrap" MaxWidth="320" />
+                            </ToolTip.Tip>
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6">
+                              <LucideIcon Kind="{Binding IconKind}"
+                                          Size="15" VerticalAlignment="Center" Classes="voiceConnecting"
+                                          Classes.pulsing="{Binding IsJoining}"
+                                          Classes.motionAllowed="{DynamicResource RokatMotionEnabled}" />
+                              <TextBlock Grid.Column="1" Classes="channelNavigationName"
+                                         Text="{loc:Text {Binding Name}}" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="2" Text="{loc:Text {Binding CountText}}"
+                                         FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                         Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                              <Border Grid.Column="3" Classes="channelArchiveBadge" IsVisible="{Binding Summary.IsArchived}">
+                                <TextBlock Classes="channelArchiveBadgeText" Text="{loc:Text ChannelArchiveBadge}" />
+                              </Border>
+                            </Grid>
+                          </Button>
+                          <Button Grid.Column="1" Classes="quiet iconButton"
+                                  IsVisible="{Binding Summary.IsTemporary}"
+                                  Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).OpenTemporaryRoomChatCommand}"
+                                  CommandParameter="{Binding Summary}"
+                                  ToolTip.Tip="{loc:Text TemporaryRoomOpenChat}">
+                            <LucideIcon Kind="MessageSquare" Size="16" />
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                      <DataTemplate DataType="voice:VoiceChannelMemberItem" x:DataType="voice:VoiceChannelMemberItem">
+                        <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="4" MinHeight="32" Margin="16,0,0,4"
+                              SizeChanged="OnVoiceMemberLayoutChanged">
+                          <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" MinHeight="32" />
+                            <RowDefinition Height="Auto" />
+                          </Grid.RowDefinitions>
+                          <Grid Tag="ProfileTarget" Width="24" Height="24" VerticalAlignment="Center"
+                                ToolTip.Tip="{loc:Text {Binding MicrophoneStateText}}">
+                            <Border CornerRadius="12" Background="{Binding Avatar.Background}"
+                                    ClipToBounds="True"
+                                    BorderBrush="Transparent" BorderThickness="2">
+                              <Grid Width="20" Height="20">
+                                <Grid.Clip>
+                                  <EllipseGeometry Rect="0,0,20,20" />
+                                </Grid.Clip>
+                                <profile:ProfileMediaView Content="{Binding Avatar.Content}"
+                                                          FallbackImage="{Binding Avatar.Image}"
+                                                          Crop="{Binding Avatar.Crop}" HoverOnly="True"
+                                                          IsLoading="{Binding Avatar.IsLoading}"
+                                                          loading:LoadingState.Kind="Avatar" />
+                                <TextBlock Text="{loc:Text {Binding Initials}}"
+                                           IsVisible="{Binding !Avatar.HasImageOrLoading}" Foreground="{Binding Avatar.FallbackForeground}"
+                                           FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              </Grid>
+                            </Border>
+                            <Border CornerRadius="12" BorderThickness="1.5"
+                                    BorderBrush="{DynamicResource RokatSuccessBrush}"
+                                    Opacity="{Binding VoiceRingOpacity}" IsHitTestVisible="False"
+                                    RenderTransformOrigin="50%,50%">
+                              <Border.RenderTransform>
+                                <ScaleTransform ScaleX="{Binding VoiceRingScale}"
+                                                ScaleY="{Binding VoiceRingScale}" />
+                              </Border.RenderTransform>
+                            </Border>
+                          </Grid>
+                          <Button Tag="ProfileTarget" Grid.Column="1" Classes="quiet participantCard"
+                                  Click="OnProfileTargetClick"
+                                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                                  VerticalContentAlignment="Center"
+                                  VerticalAlignment="Center" MinWidth="0" MinHeight="24" Padding="0"
+                                  ToolTip.Tip="{loc:Text {Binding DisplayName}}">
+                            <TextBlock Text="{loc:Text {Binding DisplayName}}"
+                                       appearance:RoleNicknameColor.Value="{Binding Nickname.Color}"
+                                       TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                                       VerticalAlignment="Center" />
+                          </Button>
+                          <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Spacing="3"
+                                      Margin="0,2,0,4" IsVisible="{Binding IsBot}">
+                            <TextBlock Text="{loc:Text BotBadge}" Foreground="{DynamicResource RokatAccentTextBrush}"
+                                       FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                            <TextBlock Text="{loc:Text {Binding BotMediaDescription}}"
+                                       IsVisible="{Binding HasBotMediaStatus}"
+                                       Classes="settingsHelp" TextWrapping="Wrap" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
+                                      VerticalAlignment="Center"
+                                      SizeChanged="OnVoiceMemberLayoutChanged">
+                            <Grid Width="{DynamicResource RokatVoiceStatusIconSize}" Height="24"
+                                  VerticalAlignment="Center" IsVisible="{Binding !IsConnecting}"
+                                  ToolTip.Tip="{loc:Text {Binding MicrophoneStateText}}">
+                              <LucideIcon Kind="Mic" Size="{DynamicResource RokatVoiceStatusIconSize}"
+                                          RenderTransform="{x:Null}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          IsVisible="{Binding IsMicrophoneActive}" />
+                              <LucideIcon Kind="MicOff" Size="{DynamicResource RokatVoiceStatusIconSize}"
+                                          RenderTransform="{x:Null}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          IsVisible="{Binding IsMicrophoneMuted}"
+                                          Foreground="{DynamicResource RokatMutedBrush}" />
+                              <LucideIcon Kind="CircleQuestionMark"
+                                          Size="{DynamicResource RokatVoiceStatusIconSize}"
+                                          RenderTransform="{x:Null}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          IsVisible="{Binding IsMicrophoneUnavailable}"
+                                          Foreground="{DynamicResource RokatMutedBrush}" />
+                            </Grid>
+                            <LucideIcon Kind="HeadphoneOff" Size="{DynamicResource RokatVoiceStatusIconSize}"
+                                        RenderTransform="{x:Null}" VerticalAlignment="Center"
+                                        Foreground="{DynamicResource RokatMutedBrush}"
+                                        IsVisible="{Binding IsDeafened}"
+                                        ToolTip.Tip="{loc:Text VoiceParticipantDeafened}" />
+                            <LucideIcon Kind="Eye" Size="{DynamicResource RokatVoiceStatusIconSize}"
+                                        RenderTransform="{x:Null}" VerticalAlignment="Center"
+                                        Foreground="{DynamicResource RokatAccentTextBrush}"
+                                        animation:UiMotion.IsShown="{Binding IsWatchingOwnStream}"
+                                        animation:UiMotion.Effect="Fade"
+                                        ToolTip.Tip="{loc:Text VideoWatchingYourStream}" />
+                            <Button Tag="ProfileTarget" Classes="quiet" MinWidth="0" MinHeight="24"
+                                    Padding="0" BorderThickness="0" VerticalAlignment="Center"
+                                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                                    animation:UiMotion.IsShown="{Binding IsLive}" animation:UiMotion.Effect="Fade"
+                                    IsEnabled="{Binding CanWatch}" ToolTip.ShowOnDisabled="True"
+                                    ToolTip.Tip="{loc:Text {Binding WatchHint}}"
+                                    Command="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).WatchParticipantStreamCommand}"
+                                    CommandParameter="{Binding}">
+                              <TextBlock Classes="liveStatus" Text="{loc:Text VoicePresenceLive}"
+                                         FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                         FontWeight="SemiBold"
+                                         TextWrapping="NoWrap" VerticalAlignment="Center" />
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                  </ItemsControl>
+                </ScrollViewer>
+                <Border IsHitTestVisible="False" loading:LoadingState.IsLoading="{Binding IsServerConnecting}"
+                        IsVisible="{Binding !HasChannelNavigationEntries}" />
+              </Grid>
+              <Border Grid.Row="3" Grid.Column="1" Margin="0,0,0,14" Classes="voiceCard" Padding="8"
+                      IsVisible="{Binding HasChat}">
+                <shell3:VoiceSessionBar />
+              </Border>
+              <Grid Grid.Row="0" Grid.Column="2" Grid.RowSpan="4" Classes="panelCollapseEdge"
+                    Classes.splitterHovered="{Binding #ChannelsSplitter.IsPointerOver}">
+                <Button x:Name="ChannelsCollapseButton" Classes="quiet panelCollapseHandle" Click="OnHideChannels"
+                        Command="{Binding HideChannelsPanelCommand}"
+                        ToolTip.Tip="{loc:Text ShellHideChannels}">
+                  <LucideIcon Kind="ChevronLeft" />
+                </Button>
+              </Grid>
+              <Border x:Name="ChannelRevealEdge" Grid.RowSpan="4" Grid.ColumnSpan="3" HorizontalAlignment="Right"
+                      Width="{x:Static shell3:PanelRevealHost.ChannelPeekWidth}" Background="{DynamicResource RokatPanelBrush}"
+                      IsVisible="{Binding !#ChannelsRevealHost.IsExpanded}">
+                <LucideIcon Classes="panelExpandHint" Kind="ChevronRight" />
+              </Border>
+            </Grid>
+          </Border>
+        </shell3:PanelRevealHost>
+        <GridSplitter x:Name="ChannelsSplitter" Grid.Column="1" Grid.RowSpan="2" Width="8" Background="Transparent"
+                      ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
+        <Grid x:Name="ContentWorkspace" Grid.Column="2" RowDefinitions="0,0,*" ClipToBounds="True">
+          <Border x:Name="MediaPanel" Classes="rokatPanel" Padding="8" ClipToBounds="True" Focusable="True"
+                  animation:UiMotion.IsShown="False" animation:UiMotion.Effect="Fade">
+            <Grid x:Name="MediaContentHost" />
+          </Border>
+          <GridSplitter x:Name="MediaSplitter" Grid.Row="1" Height="8" Background="Transparent"
+                        HorizontalAlignment="Stretch" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" />
+          <Border x:Name="ConversationPanel" Grid.Row="2" Classes="rokatPanel chatPanel" Padding="14,12"
+                  Container.Name="conversation" Container.Sizing="Height">
+            <Grid RowDefinitions="Auto,Auto,*" Classes="conversationLayout"
+                  Classes.connecting="{Binding ShowConnectionCancelInHeader}"
+                  Classes.inCall="{Binding DirectMessages?.HasCall, TargetNullValue=False, FallbackValue=False}">
+              <Grid ColumnDefinitions="*,Auto" Classes="conversationContext" Classes.connecting="{Binding ShowConnectionCancelInHeader}">
+                <TextBlock Text="{loc:Text {Binding ChatContextText}}"
+                           FontSize="{DynamicResource RokatSecondaryFontSize}" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource RokatMutedBrush}"
+                           ToolTip.Tip="{loc:Text {Binding ChatContextText}}">
+                  <TextBlock.IsVisible>
+                    <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                      <Binding Path="Voice?.Video?.IsViewerExpanded" TargetNullValue="True" />
+                      <Binding Path="!IsDirectMessagesOpen" />
+                      <Binding Path="!ShowVoiceRoomWorkspace" />
+                    </MultiBinding>
+                  </TextBlock.IsVisible>
+                </TextBlock>
+                <Button Grid.Column="1" Command="{Binding CancelServerConnectionCommand}"
+                        Content="{loc:Text UiCancelConnection}" IsVisible="{Binding ShowConnectionCancelInHeader}" />
+              </Grid>
+              <Grid Grid.Row="1" IsVisible="{Binding DirectMessages?.HasCall, TargetNullValue=False, FallbackValue=False}">
+                <chat1:DirectCallBar DataContext="{Binding DirectMessages}"
+                                     IsVisible="{Binding !IsCallConversationOpen, FallbackValue=False}" />
+              </Grid>
+              <Grid Grid.Row="2" IsVisible="{Binding HasChat}">
+                <ContentControl x:Name="ConversationContentHost" HorizontalContentAlignment="Stretch"
+                                VerticalContentAlignment="Stretch" IsVisible="{Binding ShowChannelConversation}" />
+                <voice1:VoiceRoomView DataContext="{Binding SelectedVoiceRoom}"
+                                      IsVisible="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).ShowVoiceRoomWorkspace}" />
+              </Grid>
+              <Grid Grid.Row="2" ColumnDefinitions="11*,9*" RowDefinitions="Auto,Auto" VerticalAlignment="Center"
+                    IsVisible="{Binding ShowWorkspaceIllustration}">
+                <Grid.Styles>
+                  <Style Selector="brand|StartupOrbit#WorkspaceIllustration">
+                    <Setter Property="Scene" Value="WorkspaceWelcome" />
+                    <Setter Property="Grid.Column" Value="1" />
+                    <Setter Property="HorizontalAlignment" Value="Right" />
+                    <Setter Property="Height" Value="288" />
+                  </Style>
+                  <Style Selector="brand|StartupOrbit#WorkspaceIllustration.connecting">
+                    <Setter Property="Scene" Value="WorkspaceConnecting" />
+                    <Setter Property="Grid.Column" Value="0" />
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                    <Setter Property="HorizontalAlignment" Value="Center" />
+                    <Setter Property="Width" Value="284" />
+                    <Setter Property="Height" Value="128" />
+                  </Style>
+                </Grid.Styles>
+                <brand:StartupOrbit x:Name="WorkspaceIllustration" Classes.connecting="{Binding ShowConnectionPlaceholder}"
+                                    MaxWidth="640" VerticalAlignment="Center" />
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="2" HorizontalAlignment="Center" Spacing="14"
+                            Margin="0,14,0,0" IsVisible="{Binding ShowConnectionPlaceholder}">
+                  <TextBlock Text="{loc:Text UiConnecting}" FontSize="20" FontWeight="SemiBold"
+                             HorizontalAlignment="Center" />
+                  <Button Command="{Binding CancelServerConnectionCommand}" Content="{loc:Text UiCancelConnection}"
+                          HorizontalAlignment="Center" />
+                </StackPanel>
+                <StackPanel Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="370"
+                            Margin="24,0,8,0" Spacing="14" IsVisible="{Binding ShowWelcomeWorkspace}">
+                  <TextBlock Text="{loc:Text UiWelcome}" FontSize="{DynamicResource RokatPageTitleSize}"
+                             FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{loc:Text ShellWelcomeDetails}" Foreground="{DynamicResource RokatMutedBrush}"
+                             IsVisible="{Binding ShowWelcomeDetails}" TextWrapping="Wrap" />
+                  <Button x:Name="WelcomeServersToggle" Classes="accent" IsVisible="{Binding !IsAddingServer}"
+                          Command="{Binding OpenAddServerCommand}"
+                          HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <LucideIcon Kind="Server" Size="18" />
+                      <TextBlock Text="{loc:Text UiAddServer}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button x:Name="WelcomeDiscoveryButton" Classes="quiet" IsVisible="{Binding !IsAddingServer}" Click="OnDiscoverServers"
+                          HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <LucideIcon Kind="Search" Size="18" />
+                      <TextBlock Text="{loc:Text DiscoveryTitle}" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+              </Grid>
+            </Grid>
+          </Border>
+        </Grid>
+        <GridSplitter x:Name="ParticipantsSplitter" Grid.Column="3" Grid.RowSpan="2" Width="8" Background="Transparent"
+                      ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" />
+        <shell3:PanelRevealHost x:Name="ParticipantsRevealHost" Grid.Column="4" Grid.RowSpan="2"
+                                HorizontalAlignment="Right" RevealFromRight="True" ZIndex="10" IsVisible="False"
+                                OpenRequested="OnShowParticipants">
+          <Border Classes="rokatPanel" Padding="0">
+            <Grid>
+              <Grid Classes="panelCollapseEdge" HorizontalAlignment="Left" ZIndex="1"
+                    Classes.splitterHovered="{Binding #ParticipantsSplitter.IsPointerOver}">
+                <Button x:Name="ParticipantsCollapseButton" Classes="quiet panelCollapseHandle" Click="OnHideParticipants"
+                        Command="{Binding HideParticipantsPanelCommand}"
+                        ToolTip.Tip="{loc:Text ShellHideParticipants}">
+                  <LucideIcon Kind="ChevronRight" />
+                </Button>
+                <LucideIcon Classes="panelExpandHint" Kind="ChevronLeft" />
+              </Grid>
+              <ContentControl x:Name="ParticipantsContentHost" HorizontalContentAlignment="Stretch"
+                              VerticalContentAlignment="Stretch" Button.Click="OnProfileTargetClick" />
+            </Grid>
+          </Border>
+        </shell3:PanelRevealHost>
+      </Grid>
+      <Grid x:Name="FullPageSurface" RowDefinitions="Auto,*" IsVisible="{Binding IsHeaderWorkspaceOpen}"
+            Classes.backdropCovered="{Binding IsChatCovered}" shell2:ModalBackground.IsCovered="{Binding IsChatCovered}">
+        <Grid IsVisible="{Binding DirectMessages?.HasCall, TargetNullValue=False, FallbackValue=False}">
+          <chat1:DirectCallBar x:Name="FullPageCallBar" DataContext="{Binding DirectMessages}" Margin="0,0,0,8"
+                               IsVisible="{Binding !IsCallConversationOpen, FallbackValue=False}"
+                               Button.Click="OnFullPageCallAction" />
+        </Grid>
+        <Border Grid.Row="1" Classes="rokatPanel" Padding="0" IsVisible="{Binding ShowNewsWorkspace}">
+          <ContentControl x:Name="NewsWorkspaceHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Border>
+        <Border Grid.Row="1" Classes="rokatPanel chatPanel" Padding="0" IsVisible="{Binding ShowDirectMessagesWorkspace}">
+          <ContentControl x:Name="DirectMessagesWorkspaceHost" DataContext="{Binding DirectMessages}"
+                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        </Border>
+        <ContentControl x:Name="DiscoveryWorkspaceHost" Grid.Row="1" IsVisible="{Binding IsDiscoveryOpen}"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        <ContentControl x:Name="CatalogPanel" Grid.Row="1" IsVisible="{Binding IsCatalogOpen}"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+        <Border x:Name="SettingsPanel" Grid.Row="1" Classes="rokatPanel" Padding="0"
+                IsVisible="{Binding IsSettingsOpen}">
+          <ContentControl x:Name="SettingsContentHost" HorizontalContentAlignment="Stretch"
+                          VerticalContentAlignment="Stretch" />
+        </Border>
+      </Grid>
+      <servers1:ServerSetupView
+        IsVisible="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).ShowServerSetup}"
+        DataContext="{Binding ServerSetup}" />
+      <ui:StatusStack x:Name="WindowNotifications">
+        <ui:StatusCard x:Name="DirectCallErrorBanner" Text="{Binding DirectMessages?.CallError}" IsError="True"
+                       EventKey="{Binding DirectMessages?.CallErrorEvent}"
+                       DismissCommand="{Binding DirectMessages?.DismissCallErrorCommand}" />
+        <ui:StatusCard Category="Ordinary" Text="{loc:Text {Binding Voice?.BotMediaWarning}}" IsInformational="True"
+                       EventKey="{Binding Voice?.BotMediaWarning}"
+                       IsActive="{Binding Voice?.HasBotMediaWarning, TargetNullValue=False}" />
+        <ui:StatusCard Category="Ordinary" IsInformational="{Binding !IsNetworkQuotaUrgent}"
+                       IsError="{Binding IsNetworkQuotaUrgent}" DismissCommand="{Binding DismissNetworkQuotaCommand}"
+                       Text="{loc:Text {Binding NetworkQuotaNotice}}" EventKey="{Binding NetworkQuotaNotice}">
+          <ui:StatusCard.Actions>
+            <Button Command="{Binding OpenNetworkStorageCommand}"
+                    Content="{loc:Text NetworkOwnerOpenStorage}" />
+          </ui:StatusCard.Actions>
+        </ui:StatusCard>
+        <ui:StatusCard x:Name="RecoveryCodeToast" Category="Ordinary" IsInformational="True" IsActive="{Binding ShowCodeOffer, FallbackValue=False}"
+                       EventKey="{Binding RecoveryCodeOfferKey}"
+                       Text="{loc:Text ProfileSaveCodeTitle}" Description="{loc:Text ProfileSaveCodeHelp}"
+                       DismissCommand="{Binding DismissCodeOfferCommand}">
+          <ui:StatusCard.Actions>
+            <WrapPanel ItemSpacing="8" LineSpacing="6">
+              <Button Classes="accent" Command="{Binding RevealRecoveryCodeCommand}" Content="{loc:Text ProfileRestoreShowCode}" />
+              <Button Classes="quiet" Command="{Binding DismissCodeOfferCommand}" Content="{loc:Text UiLater}" />
+            </WrapPanel>
+          </ui:StatusCard.Actions>
+        </ui:StatusCard>
+        <ui:StatusCard Category="Ordinary" IsInformational="{Binding !IsNetworkNoticeError}"
+                       IsError="{Binding IsNetworkNoticeError}"
+                       Text="{loc:Text {Binding NetworkNotice}}" EventKey="{Binding NetworkNotice}"
+                       DismissCommand="{Binding DismissNetworkNoticeCommand}">
+          <ui:StatusCard.Actions>
+            <Button Command="{Binding OpenNetworkSettingsCommand}"
+                    Content="{loc:Text NetworkOpenSettings}" />
+          </ui:StatusCard.Actions>
+        </ui:StatusCard>
+        <ui:StatusCard x:Name="VoiceErrorBanner" IsError="True" IsActive="{Binding ShowVoiceErrorBanner}"
+                       Text="{loc:Text {Binding Voice?.ErrorText}}" EventKey="{Binding Voice?.ErrorText}" />
+        <ui:StatusCard IsError="True"
+                       Text="{loc:Text {Binding Voice?.Video?.ErrorText}}" EventKey="{Binding Voice?.Video?.ErrorText}" />
+        <ui:StatusCard x:Name="QuickNotificationErrorBanner" IsError="True"
+                       Text="{loc:Text {Binding QuickNotificationError}}" EventKey="{Binding QuickNotificationError}" />
+        <ui:StatusCard IsError="True"
+                       Text="{loc:Text {Binding ServerProfileDeletionError}}" EventKey="{Binding ServerProfileDeletionError}" />
+        <ui:StatusCard
+                       Text="{loc:Text {Binding ServerProfileDeletionSuccess}}" EventKey="{Binding ServerProfileDeletionSuccess}" />
+        <ui:StatusCard
+                       Text="{loc:Text {Binding VoiceAdminStatus}}" EventKey="{Binding VoiceAdminStatus}"
+                       IsPending="{Binding IsVoiceAdminPending}" IsError="{Binding IsVoiceAdminError}"
+                       DismissCommand="{Binding DismissVoiceAdminStatusCommand}" />
+      </ui:StatusStack>
+      <ui:NotificationHost />
+      <Border Classes="modalBackdrop" IsVisible="{Binding IsChatCovered}" />
+      <Border animation:UiMotion.IsShown="{Binding IsChatCovered}" animation:UiMotion.Effect="Fade"
+              Background="{DynamicResource RokatOverlayBrush}" />
+      <video1:StreamViewerHost x:Name="StreamPreviewHost" DataContext="{Binding Voice?.Video}"
+                               shell2:ModalBackground.IsCovered="{Binding $parent[Window].((shell:MainWindowViewModel)DataContext).IsChatCovered}"
+                               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8">
+        <video1:StreamViewerHost.IsVisible>
+          <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+            <Binding Path="!$parent[Window].((shell:MainWindowViewModel)DataContext).IsSettingsOpen" />
+            <Binding Path="!$parent[Window].((shell:MainWindowViewModel)DataContext).IsCatalogOpen" />
+            <Binding Path="!$parent[Window].((shell:MainWindowViewModel)DataContext).DirectMessages?.ShowInlineCallScreen"
+                     TargetNullValue="True" FallbackValue="True" />
+          </MultiBinding>
+        </video1:StreamViewerHost.IsVisible>
+      </video1:StreamViewerHost>
+      <Border x:Name="ServerPanel" Classes="rokatPanel"
+              KeyboardNavigation.TabNavigation="Cycle"
+              Padding="0" Width="440" HorizontalAlignment="Left" VerticalAlignment="Stretch"
+              animation:UiMotion.IsShown="{Binding IsServerPanelOpen}"
+              animation:UiMotion.Effect="Left">
+        <Border.Styles>
+          <StyleInclude Source="avares://Rokat.Desktop/Themes/ServerPanel.axaml" />
+        </Border.Styles>
+        <Grid RowDefinitions="Auto,*,Auto">
+          <Border Classes="serverPanelHeader">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+              <StackPanel Spacing="4" VerticalAlignment="Center">
+                <TextBlock Classes="serverPanelTitle" Text="{loc:Text {Binding ServerPanelTitle}}"
+                           IsVisible="{Binding !ShowSetupConnection}" />
+                <TextBlock Classes="serverPanelTitle" Text="{loc:Text {Binding SetupConnectionTitle}}"
+                           IsVisible="{Binding ShowSetupConnection}" />
+                <TextBlock Classes="settingsHelp" Text="{Binding ServerPanelIdentity}"
+                           TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"
+                           ToolTip.Tip="{Binding ServerPanelIdentity}">
+                  <TextBlock.IsVisible>
+                    <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                      <Binding Path="IsServerConnectionPanelVisible" />
+                      <Binding Path="!ShowServerPanelDetails" />
+                      <Binding Path="ServerPanelIdentity" Converter="{x:Static appConverters:TextValuePresenceConverter.Instance}" />
+                    </MultiBinding>
+                  </TextBlock.IsVisible>
+                </TextBlock>
+              </StackPanel>
+              <Button x:Name="ServerPanelActionsButton" Grid.Column="1" Classes="quiet iconButton" VerticalAlignment="Top"
+                      ToolTip.Tip="{loc:Text ServerPanelActions}">
+                <Button.IsVisible>
+                  <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                    <Binding Path="IsServerConnectionPanelVisible" />
+                    <Binding Path="ServerPanelHasActions" />
+                  </MultiBinding>
+                </Button.IsVisible>
+                <LucideIcon Kind="Ellipsis" Size="18" />
+                <Button.Flyout>
+                  <MenuFlyout Placement="BottomEdgeAlignedRight">
+                    <MenuItem Header="{loc:Text ChangeServerAddress}" Command="{Binding ChangeServerAddressCommand}"
+                              IsVisible="{Binding ServerPanelTargetsSavedServer}" />
+                    <MenuItem Header="{loc:Text CopyServerLink}" Command="{Binding DisplayedServerDetails.CopyConnectionLinkCommand}">
+                      <MenuItem.IsVisible>
+                        <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                          <Binding Path="ShowSetupConnection" />
+                          <Binding Path="ServerPanelHasConnectionDetails" />
+                        </MultiBinding>
+                      </MenuItem.IsVisible>
+                      <MenuItem.Icon><LucideIcon Kind="Copy" Size="16" /></MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Classes="danger" Header="{loc:Text RemoveServer}" Command="{Binding RemoveContextCommand}"
+                              IsVisible="{Binding ServerPanelTargetsSavedServer}">
+                      <MenuItem.Icon><LucideIcon Kind="Trash" Size="16" /></MenuItem.Icon>
+                    </MenuItem>
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top"
+                          IsVisible="{Binding ShowServerPanelDetails}">
+                <TextBlock x:Name="ServerPanelVersion" Text="{loc:Text {Binding DisplayedServerDetails.VersionText}}" Classes="settingsHelp"
+                           IsVisible="{Binding DisplayedServerDetails.HasVersion}" VerticalAlignment="Center"
+                           MaxWidth="100" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{loc:Text {Binding DisplayedServerDetails.VersionText}}" />
+                <Button x:Name="ServerPanelCopyButton" Command="{Binding DisplayedServerDetails.CopyConnectionLinkCommand}" Classes="quiet iconButton"
+                        IsVisible="{Binding DisplayedServerDetails.HasInfo}" ToolTip.Tip="{loc:Text CopyServerLink}">
+                  <LucideIcon Kind="Copy" Size="16" />
+                </Button>
+              </StackPanel>
+              <ToggleButton Grid.Column="3" Classes="iconButton quiet" VerticalAlignment="Top"
+                            IsChecked="{Binding IsServerPanelOpen}"
+                            ToolTip.Tip="{loc:Text UiClose}">
+                <LucideIcon Kind="X" Size="18" />
+              </ToggleButton>
+            </Grid>
+          </Border>
+          <ScrollViewer Grid.Row="1" x:Name="ServerPanelScroll" HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Hidden">
+            <StackPanel Margin="20,0,20,20">
+              <StackPanel x:Name="ServerDetailsSection" Classes="serverPanelForm"
+                          animation:UiMotion.IsShown="{Binding !IsAddingServer}" animation:UiMotion.Effect="Fade">
+                <loading:LoadingSkeleton Rows="3">
+                  <loading:LoadingSkeleton.IsVisible>
+                    <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                      <Binding Path="IsViewingServerInformation" />
+                      <Binding Path="DisplayedServerDetails.IsInitialLoading" />
+                    </MultiBinding>
+                  </loading:LoadingSkeleton.IsVisible>
+                </loading:LoadingSkeleton>
+                <TextBlock Classes="contentError" Text="{loc:Text ServerInformationUnavailable}">
+                  <TextBlock.IsVisible>
+                    <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                      <Binding Path="IsViewingServerInformation" />
+                      <Binding Path="DisplayedServerDetails.LoadFailed" />
+                    </MultiBinding>
+                  </TextBlock.IsVisible>
+                </TextBlock>
+                <ContentControl x:Name="ServerDetailsContentHost" IsVisible="{Binding ShowServerPanelDetails}" />
+              </StackPanel>
+              <StackPanel x:Name="AddServerSection" Classes="serverPanelForm"
+                          animation:UiMotion.IsShown="{Binding IsAddingServer}" animation:UiMotion.Effect="Fade">
+                <ContentControl Content="{Binding AddServerForm}" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <StackPanel x:Name="ServerConnectionActions" Grid.Row="2" Classes="serverPanelForm" Margin="20,14,20,20"
+                      IsVisible="{Binding IsServerConnectionPanelVisible}">
+            <Expander x:Name="ServerPanelDiagnosticDetails" Classes="settingsExpander"
+                      Header="{loc:Text UiDetails}">
+              <Expander.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                  <Binding Path="ServerPanelHasError" />
+                  <Binding Path="!ShowSetupConnection" />
+                  <Binding Path="!IsServerConnecting" />
+                </MultiBinding>
+              </Expander.IsVisible>
+              <Button Classes="quiet serverPanelAction" Content="{loc:Text DiagnosticExportButton}"
+                      Command="{Binding OpenConnectionDiagnosticExportCommand}" />
+            </Expander>
+            <TextBlock x:Name="ServerConnectionHint" Classes="serverPanelHint"
+                       Text="{loc:Text {Binding ServerPanelHint}}"
+                       IsVisible="{Binding ServerPanelHint, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}}" />
+            <TextBlock x:Name="ServerConnectionError" Classes="errorMessage" AutomationProperties.LiveSetting="Polite"
+                       Text="{loc:Text {Binding ServerPanelFeedback}}">
+              <TextBlock.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                  <Binding Path="ServerPanelHasError" />
+                  <Binding Path="!IsServerPanelWaiting" />
+                </MultiBinding>
+              </TextBlock.IsVisible>
+            </TextBlock>
+            <ui:StatusStack>
+              <ui:StatusCard Text="{loc:Text {Binding ServerPanelFeedback}}" EventKey="{Binding ServerPanelFeedback}"
+                             IsInformational="True">
+                <ui:StatusCard.IsActive>
+                  <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                    <Binding Path="IsServerPanelOpen" />
+                    <Binding Path="IsServerConnectionPanelVisible" />
+                    <Binding Path="!ServerPanelHasError" />
+                    <Binding Path="!IsServerPanelWaiting" />
+                  </MultiBinding>
+                </ui:StatusCard.IsActive>
+              </ui:StatusCard>
+            </ui:StatusStack>
+            <ContentControl Content="{Binding ConnectionForm}" IsVisible="{Binding ShowPasswordPrompt}" />
+            <TextBlock Classes="serverPanelHint" Text="{loc:Text SetupConnectionWaitingHelp}">
+              <TextBlock.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                  <Binding Path="ShowSetupPassword" />
+                  <Binding Path="ShowPasswordPrompt" />
+                </MultiBinding>
+              </TextBlock.IsVisible>
+            </TextBlock>
+            <Button Classes="accent serverPanelAction" Command="{Binding ContinueServerConnectionCommand}"
+                    Content="{loc:Text UiCheckAgain}">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                  <Binding Path="ShowSetupConnection" />
+                  <Binding Path="!ShowSetupPassword" />
+                  <Binding Path="!IsServerConnecting" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" IsVisible="{Binding IsServerConnecting}">
+              <StackPanel Spacing="6" VerticalAlignment="Center">
+                <TextBlock Classes="serverPanelHint" Text="{loc:Text ServerState_Checking}" />
+                <ProgressBar IsIndeterminate="True" Height="3" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="quiet serverPanelAction" Command="{Binding CancelServerConnectionCommand}"
+                      Content="{loc:Text UiCancelConnection}" />
+            </Grid>
+            <Button Classes="quiet serverPanelAction" Command="{Binding DisableContextCommand}"
+                    Content="{loc:Text DisconnectServer}">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                  <Binding Path="ServerPanelTargetsSavedServer" />
+                  <Binding Path="ActiveContext?.IsConnected" FallbackValue="False" />
+                  <Binding Path="!ShowSetupConnection" />
+                  <Binding Path="!IsServerConnecting" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+            <ui:StatusStack>
+              <ui:StatusCard Text="{loc:Text {Binding DisplayedServerDetails.CopyLinkStatus}}"
+                             EventKey="{Binding DisplayedServerDetails.CopyLinkStatus}"
+                             IsError="{Binding DisplayedServerDetails.IsCopyLinkError}"
+                             DismissCommand="{Binding DisplayedServerDetails.DismissCopyLinkStatusCommand}">
+                <ui:StatusCard.IsActive>
+                  <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                    <Binding Path="ServerPanelHasConnectionDetails" />
+                    <Binding Path="ShowSetupConnection" />
+                  </MultiBinding>
+                </ui:StatusCard.IsActive>
+              </ui:StatusCard>
+            </ui:StatusStack>
+            <Button x:Name="ServerPanelConnectButton" Classes="accent serverPanelAction"
+                    Command="{Binding ContinueServerConnectionCommand}"
+                    Content="{loc:Text {Binding ServerPanelConnectLabel}}">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+                  <Binding Path="ShowPendingServerConnection" />
+                  <Binding Path="!ShowSetupConnection" />
+                  <Binding Path="!IsServerConnecting" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+          </StackPanel>
+          <ui:NotificationHost x:Name="ServerNotifications" Grid.Row="1" />
+        </Grid>
+      </Border>
+      <Border Grid.ColumnSpan="7" Classes="rokatPanel" Margin="24" Padding="0"
+              HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+              KeyboardNavigation.TabNavigation="Cycle" animation:UiMotion.IsShown="{Binding IsAdministrationOpen}"
+              animation:UiMotion.Effect="Pop">
+        <Grid>
+          <ContentControl Content="{Binding Administration}" HorizontalContentAlignment="Stretch"
+                          VerticalContentAlignment="Stretch" />
+          <ui:NotificationHost x:Name="AdminNotifications" Margin="0,56,0,0" />
+        </Grid>
+      </Border>
+      <Border x:Name="ContextAdministrationPanel" Focusable="True" Grid.ColumnSpan="7"
+              Classes="rokatPanel contextAdminPanel"
+              Classes.compact="{Binding IsCompactAdminAction}"
+              Classes.technicalInfo="{Binding IsAdminTechnicalInfoView}"
+              Margin="24" Padding="0"
+              KeyboardNavigation.TabNavigation="Cycle" animation:UiMotion.IsShown="{Binding IsContextAdminOpen}"
+              animation:UiMotion.Effect="Pop">
+        <Grid>
+          <TransitioningContentControl Content="{Binding AdministrationTarget}" HorizontalContentAlignment="Stretch"
+                                       VerticalContentAlignment="Stretch">
+            <TransitioningContentControl.PageTransition>
+              <animation:NothingPageTransition />
+            </TransitioningContentControl.PageTransition>
+          </TransitioningContentControl>
+          <ui:NotificationHost x:Name="ContextAdminNotifications" Margin="0,48,0,0" />
+        </Grid>
+      </Border>
+    </Grid>
+
+  </Grid>
+  <shell1:UnsavedChangesView x:Name="UnsavedChangesOverlay" IsVisible="False" DataContext="{Binding UnsavedChanges}" />
+  </Panel>
+</Window>

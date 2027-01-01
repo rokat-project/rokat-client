@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:lucide="using:Lucide.Avalonia"
+             x:Class="Rokat.Desktop.Controls.StatusCard" x:DataType="ui:StatusCard"
+             Focusable="False">
+  <Border Classes="notificationSurface">
+    <Grid RowDefinitions="Auto,Auto">
+      <Grid Margin="14,7,6,7" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto"
+            ColumnSpacing="{DynamicResource RokatUiSpacing}">
+        <Panel Height="36" VerticalAlignment="Top">
+          <lucide:LucideIcon x:Name="ResultIcon" Kind="CircleCheck" Size="18"
+                             Foreground="{DynamicResource RokatSuccessBrush}" />
+          <lucide:LucideIcon x:Name="InfoIcon" Kind="Info" Size="18"
+                             Foreground="{DynamicResource RokatAccentTextBrush}" />
+          <lucide:LucideIcon x:Name="ErrorIcon" Kind="CircleExclamationPoint" Size="18"
+                             Foreground="{DynamicResource RokatErrorBrush}" />
+          <lucide:LucideIcon x:Name="PendingIcon" Kind="LoaderCircle" Size="18"
+                             Foreground="{DynamicResource RokatAccentTextBrush}" />
+        </Panel>
+        <TextBlock x:Name="Message" Grid.Column="1" VerticalAlignment="Center"
+                   FontSize="{DynamicResource RokatUiFontSize}" FontWeight="Medium"
+                   TextWrapping="Wrap" Foreground="{DynamicResource RokatTextBrush}" />
+        <StackPanel x:Name="Body" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                    Margin="0,0,8,6" Spacing="{DynamicResource RokatUiSpacing}">
+          <TextBlock x:Name="Details" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                     TextWrapping="Wrap" Foreground="{DynamicResource RokatMutedBrush}" />
+          <ContentControl x:Name="ActionHost" HorizontalContentAlignment="Stretch" />
+        </StackPanel>
+        <Button Grid.Column="2" x:Name="CloseButton" Classes="notificationDismiss" Click="OnClose"
+                VerticalAlignment="Top" ToolTip.Tip="{loc:Text UiClose}">
+          <lucide:LucideIcon Kind="X" Size="16" Foreground="{DynamicResource RokatMutedBrush}" />
+        </Button>
+      </Grid>
+      <Border Grid.Row="1" x:Name="Countdown" Classes="notificationCountdown" />
+      <ProgressBar Grid.Row="1" x:Name="PendingProgress" Height="3" MinHeight="0" IsVisible="False"
+                   IsIndeterminate="True" IsHitTestVisible="False" Foreground="{DynamicResource RokatAccentBrush}" />
+    </Grid>
+  </Border>
+</UserControl>

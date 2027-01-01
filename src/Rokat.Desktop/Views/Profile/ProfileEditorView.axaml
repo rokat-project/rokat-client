@@ -1,0 +1,334 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:profile="clr-namespace:Rokat.Desktop.ViewModels.Profile"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Models.Profile"
+             xmlns:vm2="clr-namespace:Rokat.Desktop.Views.Profile"
+             xmlns:presentation="clr-namespace:Rokat.Desktop.Infrastructure.Presentation"
+             xmlns:shell="clr-namespace:Rokat.Desktop.Views.Shell"
+             xmlns:shell1="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Profile.ProfileEditorView" x:DataType="profile:ProfileEditorViewModel"
+             Container.Name="profileEditor" Container.Sizing="Width">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Rokat.Desktop/Views/Profile/PresenceOptionTemplate.axaml" />
+        <ResourceInclude Source="avares://Rokat.Desktop/Views/Profile/ProfilePreviewTemplates.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="TextBox.profileNameInvalid">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatErrorBrush}" />
+    </Style>
+    <Style Selector="Grid.profileLinkEditor &gt; TextBox.profileLinkUrl">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Button.profileSwatch">
+      <Setter Property="Width" Value="36" /><Setter Property="Height" Value="36" />
+      <Setter Property="MinHeight" Value="36" /><Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="BorderThickness" Value="2" /><Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                  BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.profileSwatch.selected">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatTextBrush}" />
+    </Style>
+    <Style Selector="Button.profileSwatch:pointerover">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatMutedBrush}" />
+    </Style>
+    <Style Selector="Button.profileSwatch:pressed">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatTextBrush}" />
+    </Style>
+    <Style Selector="Button.profileSwatch:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.profileSwatch:disabled">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatDisabledBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatDisabledBrush}" />
+    </Style>
+    <Style Selector="Grid.profileIdentity &gt; StackPanel.profilePresence">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="ContentControl.compactProfilePreview">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <ContainerQuery Name="profileEditor" Query="max-width:780">
+      <Style Selector="ScrollViewer#ProfileFormScroll">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="ScrollViewer#ProfilePreview">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="ContentControl.compactProfilePreview">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="profileEditor" Query="max-width:530">
+      <Style Selector="Grid.profileSaveActions &gt; TextBlock">
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+      </Style>
+      <Style Selector="Grid.profileSaveActions &gt; Button">
+        <Setter Property="Grid.Row" Value="1" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="profileForm" Query="max-width:490">
+      <Style Selector="Grid.profileIdentity &gt; StackPanel">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.profileIdentity &gt; StackPanel.profilePresence">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Margin" Value="0,16,0,0" />
+        <Setter Property="Grid.Column" Value="0" />
+      </Style>
+      <Style Selector="Grid.profileLinkEditor &gt; TextBox">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.profileLinkEditor &gt; TextBox.profileLinkUrl">
+        <Setter Property="Margin" Value="0,12,0,0" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Grid RowDefinitions="*,Auto" HorizontalAlignment="Stretch">
+    <Grid x:Name="ProfileColumns" MaxWidth="{DynamicResource RokatProfileSettingsMaxWidth}" ColumnSpacing="{DynamicResource RokatUiLargeSpacing}">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" MaxWidth="{StaticResource RokatSettingsGroupMaxWidth}" />
+        <ColumnDefinition Width="316" />
+      </Grid.ColumnDefinitions>
+      <ScrollViewer x:Name="ProfileFormScroll" Container.Name="profileForm" Container.Sizing="Width" HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Hidden" Padding="0,0,0,12"
+                    BringIntoViewOnFocusChange="False" presentation:ScrollFocus.BringIntoViewOnNonPointerFocus="True">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="{StaticResource RokatSettingsGroupMaxWidth}" />
+          </Grid.ColumnDefinitions>
+        <StackPanel Classes="settingsPage settingsGroups">
+          <ContentControl Classes="compactProfilePreview" Content="{Binding}"
+                          ContentTemplate="{StaticResource CompactProfilePreviewTemplate}" />
+          <StackPanel Spacing="{DynamicResource RokatUiLargeSpacing}" IsEnabled="{Binding !IsBusy}">
+            <GroupBox Classes="settingsGroup" Header="{loc:Text ProfileBasics}">
+              <StackPanel Classes="settingsField">
+                <Grid Classes="profileIdentity" ColumnDefinitions="1.3*,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="16" RowSpacing="0">
+                  <StackPanel Classes="settingsField">
+                    <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{loc:Text ProfileName}" FontWeight="SemiBold" />
+                      <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #DisplayNameInput}" />
+                    </Grid>
+                    <TextBox x:Name="DisplayNameInput" Text="{Binding DisplayName, Mode=TwoWay}" MaxLength="128"
+                             Classes.profileNameInvalid="{Binding HasDisplayNameError}" />
+                    <TextBlock Classes="errorMessage" Text="{loc:Text {Binding Error}}"
+                               AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap"
+                               IsVisible="{Binding HasDisplayNameError}" />
+                  </StackPanel>
+                  <StackPanel Classes="settingsField profilePresence">
+                    <TextBlock Text="{loc:Text ProfilePresence}" FontWeight="SemiBold" />
+                    <ComboBox ItemsSource="{Binding PresenceSelector?.Options}"
+                              SelectedItem="{Binding PresenceSelector?.SelectedOption, Mode=TwoWay}"
+                              IsEnabled="{Binding !PresenceSelector?.IsBusy, TargetNullValue=True}" HorizontalAlignment="Stretch"
+                              ItemTemplate="{StaticResource PresenceOptionTemplate}" />
+                    <ui:StatusStack>
+                      <ui:StatusCard Text="{loc:Text {Binding PresenceSelector?.Error}}" IsError="True"
+                                     EventKey="{Binding PresenceSelector?.Error}"
+                                     IsActive="{Binding PresenceSelector?.HasError, TargetNullValue=False}" />
+                    </ui:StatusStack>
+                  </StackPanel>
+                </Grid>
+                <StackPanel Classes="settingsField">
+                  <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Text ProfileCustomStatus}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #CustomStatusInput}"
+                               IsVisible="{Binding #CustomStatusInput.IsKeyboardFocusWithin}" />
+                  </Grid>
+                  <TextBox x:Name="CustomStatusInput" Text="{Binding CustomStatus, Mode=TwoWay}" MaxLength="80"
+                           PlaceholderText="{loc:Text ProfileCustomStatusPlaceholder}" />
+                </StackPanel>
+                <StackPanel Classes="settingsField">
+                  <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Text ProfileAboutMe}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="{Binding AboutMeCount}" Classes="characterCount"
+                               Tag="{Binding #AboutMeInput}" IsVisible="{Binding #AboutMeInput.IsKeyboardFocusWithin}" />
+                  </Grid>
+                  <TextBox x:Name="AboutMeInput" Text="{Binding AboutMe, Mode=TwoWay}" MaxLength="300"
+                           AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80"
+                           PlaceholderText="{loc:Text ProfileAboutMePlaceholder}" />
+                </StackPanel>
+              </StackPanel>
+            </GroupBox>
+            <GroupBox Classes="settingsGroup" Header="{loc:Text UiAppearance}">
+              <StackPanel Spacing="12">
+                <vm2:ProfileMediaFields />
+                <StackPanel Classes="settingsField" IsVisible="{Binding !HasBanner}">
+                  <TextBlock Text="{loc:Text ProfileAccentColor}" FontWeight="SemiBold" />
+                  <WrapPanel>
+                    <ItemsControl ItemsSource="{Binding AccentChoices}" Margin="0,0,12,8" VerticalAlignment="Bottom">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <StackPanel Orientation="Horizontal" Spacing="7" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm1:ProfileAccentChoice">
+                          <Button Classes="profileSwatch" Classes.selected="{Binding IsSelected}"
+                                  Background="{Binding Color}"
+                                  Command="{Binding $parent[vm2:ProfileEditorView].((profile:ProfileEditorViewModel)DataContext).SetAccentCommand}"
+                                  CommandParameter="{Binding Color}"
+                                  ToolTip.Tip="{loc:Text {Binding Label}}">
+                            <Border Width="20" Height="20" CornerRadius="{DynamicResource ControlCornerRadius}"
+                                    Background="{DynamicResource RokatWindowBrush}" IsVisible="{Binding IsSelected}">
+                              <LucideIcon Kind="Check" Size="16" Foreground="{DynamicResource RokatTextBrush}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ColorPicker Color="{Binding AccentColor, Mode=TwoWay, Converter={x:Static appConverters:ColorPickerHexConverter.Opaque}, ConverterParameter=#6755CA}"
+                                 IsAlphaEnabled="False"
+                                 IsAlphaVisible="False" IsColorPaletteVisible="False" Width="42" MinHeight="36"
+                                 CornerRadius="{DynamicResource ControlCornerRadius}" Margin="0,0,8,8"
+                                 VerticalAlignment="Bottom" ToolTip.Tip="{loc:Text ProfileCustomColor}" />
+                  </WrapPanel>
+                </StackPanel>
+              </StackPanel>
+            </GroupBox>
+            <GroupBox Classes="settingsGroup" Header="{loc:Text UiLinks}">
+              <StackPanel Classes="settingsField">
+                <Grid Classes="settingsLabel" ColumnDefinitions="*,Auto">
+                  <StackPanel Classes="settingsDescription">
+                    <TextBlock Text="{loc:Text ProfileLinksShortHint}" Classes="settingsHelp" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{DynamicResource RokatUiSpacing}">
+                    <Button x:Name="AddProfileLinkButton" Classes="profileHeaderAction" IsVisible="{Binding CanAddLink}"
+                            Command="{Binding AddLinkCommand}" Click="OnEditProfileLinkButtonClick"
+                            ToolTip.Tip="{loc:Text ProfileAddLink}">
+                      <LucideIcon Kind="Plus" Size="18" />
+                    </Button>
+                    <Button x:Name="CancelProfileLinkEditButton" Classes="profileHeaderAction"
+                            IsVisible="{Binding EditingLink, Converter={x:Static ObjectConverters.IsNotNull}}"
+                            Command="{Binding CancelLinkEditCommand}" CommandParameter="{Binding EditingLink}"
+                            Click="OnCancelProfileLinkEditButtonClick"
+                            ToolTip.Tip="{loc:Text Cancel}">
+                      <LucideIcon Kind="X" Size="18" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+                <ItemsControl x:Name="ProfileLinksList" ItemsSource="{Binding Links}"
+                              IsVisible="{Binding Links.Count}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm1:ProfileLinkEditorItem">
+                      <Border Classes="profileLinkRow reorderRow">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{DynamicResource RokatUiSpacing}">
+                          <Border Classes="reorderHandle" Width="36" MinHeight="36"
+                                  Background="Transparent" Cursor="SizeAll" Focusable="True"
+                                  PointerPressed="OnLinkHandlePressed" KeyDown="OnLinkHandleKeyDown"
+                                  ToolTip.Tip="{loc:Text ProfileLinkDrag}">
+                            <LucideIcon Kind="GripVertical" Size="17" Foreground="{DynamicResource RokatMutedBrush}"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                          <Grid Grid.Column="1" ColumnDefinitions="*,Auto"
+                                ColumnSpacing="{DynamicResource RokatUiSpacing}" IsVisible="{Binding !IsEditing}">
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                              <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding Url}" Classes="settingsHelp" TextWrapping="Wrap"
+                                         MaxLines="2" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Url}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2"
+                                        VerticalAlignment="Center">
+                              <Button x:Name="EditProfileLinkButton" Classes="iconButton quiet"
+                                      Command="{Binding $parent[vm2:ProfileEditorView].((profile:ProfileEditorViewModel)DataContext).EditLinkCommand}"
+                                      CommandParameter="{Binding}" Click="OnEditProfileLinkButtonClick"
+                                      ToolTip.Tip="{loc:Text ProfileLinkEdit}">
+                                <LucideIcon Kind="Pencil" Size="17" />
+                              </Button>
+                              <Button Classes="iconButton quiet"
+                                      Command="{Binding $parent[vm2:ProfileEditorView].((profile:ProfileEditorViewModel)DataContext).RemoveLinkCommand}"
+                                      CommandParameter="{Binding}"
+                                      ToolTip.Tip="{loc:Text ProfileLinkRemove}">
+                                <LucideIcon Kind="Trash" Size="17" />
+                              </Button>
+                            </StackPanel>
+                          </Grid>
+                          <Grid Grid.Column="1" IsVisible="{Binding IsEditing}"
+                                Classes="profileLinkEditor" ColumnDefinitions="2*,3*" RowDefinitions="Auto,Auto,Auto"
+                                ColumnSpacing="{DynamicResource RokatSettingsFieldSpacing}">
+                            <TextBox Classes="profileLinkLabel" x:Name="LabelInput"
+                                     Text="{Binding Label, Mode=TwoWay}" MaxLength="64"
+                                     PlaceholderText="{loc:Text ProfileLinkLabel}"
+                                     KeyDown="OnProfileLinkEditorKeyDown">
+                              <TextBox.InnerRightContent>
+                                <TextBlock Classes="characterCount" Tag="{Binding #LabelInput}" Margin="0,0,8,0" />
+                              </TextBox.InnerRightContent>
+                            </TextBox>
+                            <TextBox Classes="profileLinkUrl" x:Name="UrlInput"
+                                     Text="{Binding Url, Mode=TwoWay}" MaxLength="1400"
+                                     PlaceholderText="{loc:Text ProfileLinkUrl}"
+                                     KeyDown="OnProfileLinkEditorKeyDown">
+                              <TextBox.InnerRightContent>
+                                <TextBlock Classes="characterCount" Tag="{Binding #UrlInput}" Margin="0,0,8,0" />
+                              </TextBox.InnerRightContent>
+                            </TextBox>
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{loc:Text {Binding UrlError}}"
+                                       Classes="errorMessage" TextWrapping="Wrap" IsVisible="{Binding ShowUrlError}" />
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{loc:Text ProfileLinkLabelInvalid}"
+                                       Classes="errorMessage" TextWrapping="Wrap" IsVisible="{Binding ShowLabelError}" />
+                          </Grid>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </GroupBox>
+          </StackPanel>
+        </StackPanel>
+        </Grid>
+      </ScrollViewer>
+      <ScrollViewer x:Name="ProfilePreview" Grid.Column="1" VerticalScrollBarVisibility="Hidden"
+                    HorizontalScrollBarVisibility="Disabled">
+        <ContentControl Content="{Binding}" HorizontalContentAlignment="Stretch"
+                        ContentTemplate="{StaticResource ProfilePreviewTemplate}" />
+      </ScrollViewer>
+    </Grid>
+    <ProgressBar VerticalAlignment="Bottom" IsIndeterminate="True" IsVisible="{Binding IsBusy}"
+                 IsHitTestVisible="False" Height="3" MinHeight="0" />
+    <Border Grid.Row="1" MaxWidth="{DynamicResource RokatProfileSettingsMaxWidth}" Padding="0,0,0,8">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="errorMessage" Text="{loc:Text {Binding Error}}"
+                   IsVisible="{Binding HasOtherValidationError}" />
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding Error}}" IsError="True" IsActive="{Binding !ErrorIsValidation}"
+                         EventKey="{Binding Error}" DismissCommand="{Binding DismissErrorCommand}" />
+          <ui:StatusCard Text="{loc:Text {Binding Status}}" EventKey="{Binding Status}"
+                         DismissCommand="{Binding DismissStatusCommand}" />
+        </ui:StatusStack>
+        <Border Classes="settingsSaveBar" Padding="12,10"
+                IsVisible="{Binding $parent[shell:SettingsView].((shell1:MainWindowViewModel)DataContext).HasProfileDraft}">
+          <Grid Classes="profileSaveActions" ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="10">
+            <TextBlock Text="{loc:Text UiUnsavedChanges}" Classes="settingsHelp" VerticalAlignment="Center" />
+            <Button x:Name="DiscardProfileChangesButton" Grid.Column="1" Classes="quiet" Content="{loc:Text UiDiscardChanges}"
+                    IsEnabled="{Binding $parent[shell:SettingsView].((shell1:MainWindowViewModel)DataContext).CanEditProfileSettings}"
+                    Command="{Binding $parent[shell:SettingsView].((shell1:MainWindowViewModel)DataContext).DiscardProfileSettingsCommand}" />
+            <Button Grid.Column="2" Classes="accent" Content="{loc:Text UiSave}"
+                    IsEnabled="{Binding $parent[shell:SettingsView].((shell1:MainWindowViewModel)DataContext).CanSaveProfileSettings}"
+                    Command="{Binding $parent[shell:SettingsView].((shell1:MainWindowViewModel)DataContext).SaveProfileSettingsCommand}" />
+          </Grid>
+        </Border>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

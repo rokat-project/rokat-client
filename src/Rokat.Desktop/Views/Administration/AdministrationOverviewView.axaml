@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="using:Rokat.Desktop.ViewModels.Administration"
+             xmlns:models="using:Rokat.Desktop.Models.Administration"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             xmlns:views="using:Rokat.Desktop.Views.Administration"
+             xmlns:servers="using:Rokat.Desktop.Controls.Servers"
+             xmlns:brand="using:Rokat.Desktop.Controls.Brand"
+             xmlns:profile="using:Rokat.Desktop.Controls.Profile"
+             xmlns:art="using:Rokat.Desktop.Models.Servers"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationOverviewView"
+             x:DataType="administration:AdministrationViewModel">
+  <ScrollViewer Classes="settingsContent" HorizontalScrollBarVisibility="Disabled"
+                Container.Name="settingsBody" Container.Sizing="Width">
+    <StackPanel Classes="settingsPage settingsBlocks">
+      <Border Classes="settingsCard" Padding="0" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,Auto">
+          <Grid MinHeight="172" Background="{DynamicResource RokatSelectedBrush}" ClipToBounds="True">
+            <Grid DataContext="{Binding BannerPreview}" x:DataType="art:IServerArtwork" IsHitTestVisible="False">
+              <Border Background="{Binding CoverColor, Converter={x:Static converters:ServerCoverBrushConverter.Background}}"
+                      IsVisible="{Binding HasSolidCover}" />
+              <brand:BrandDotField Classes="header" IsVisible="{Binding ShowDefaultCoverDots}" />
+              <Viewbox Height="172" Stretch="UniformToFill" IsVisible="{Binding HasCover}" ClipToBounds="True">
+                <profile:ProfileMediaView Width="960" Height="320" Content="{Binding CoverContent}"
+                    Crop="{Binding CoverCrop}" HoverOnly="True" />
+              </Viewbox>
+            </Grid>
+            <Border>
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+                  <GradientStop Color="#C4090C19" Offset="0" />
+                  <GradientStop Color="#95090C19" Offset="0.48" />
+                  <GradientStop Color="#18090C19" Offset="1" />
+                </LinearGradientBrush>
+              </Border.Background>
+            </Border>
+            <Grid Margin="28,22" ColumnDefinitions="Auto,*" ColumnSpacing="18" VerticalAlignment="Center">
+              <Border Width="70" Height="70" CornerRadius="10" ClipToBounds="True"
+                      Background="{DynamicResource RokatAccentBrush}" VerticalAlignment="Center">
+                <Grid>
+                  <TextBlock Text="{Binding AppearancePreviewInitials}" FontSize="{DynamicResource RokatPageTitleSize}"
+                             FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                             Foreground="{DynamicResource RokatAccentForegroundBrush}"
+                             IsVisible="{Binding !BannerPreview.HasBanner}" />
+                  <servers:ServerBannerImage DataContext="{Binding BannerPreview}" />
+                </Grid>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                <TextBlock Text="{Binding ServerName}" Classes="pageTitle" TextWrapping="Wrap" MaxLines="3"
+                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource RokatImageOverlayForegroundBrush}" />
+                <WrapPanel ItemSpacing="10" LineSpacing="4">
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource RokatSuccessBrush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Text AdminOverviewOnline}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                             Foreground="{DynamicResource RokatImageOverlayForegroundBrush}" />
+                  <TextBlock Text="{Binding ServerVersion, StringFormat='·   Rokat {0}'}"
+                             IsVisible="{Binding ServerVersion, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                             FontSize="{DynamicResource RokatSecondaryFontSize}"
+                             Foreground="{DynamicResource RokatImageOverlayForegroundBrush}" />
+                </WrapPanel>
+              </StackPanel>
+            </Grid>
+          </Grid>
+          <UniformGrid Grid.Row="1" Rows="1" Margin="0,16" IsVisible="{Binding HasFullAccess}">
+            <Border>
+              <Grid Classes="adminStat" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="UsersRound" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Classes="adminStatValue" Text="{Binding ProfileCount}" />
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text UiParticipants}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Border BorderThickness="1,0,0,0" BorderBrush="{DynamicResource RokatBorderBrush}">
+              <Grid Classes="adminStat" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Hash" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Classes="adminStatValue" Text="{Binding ChannelCount}" />
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text UiChannels}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Border BorderThickness="1,0,0,0" BorderBrush="{DynamicResource RokatBorderBrush}" IsVisible="{Binding CanManageRoles}">
+              <Grid Classes="adminStat" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Shield" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                  <TextBlock Classes="adminStatValue" Text="{Binding RoleCount}" />
+                  <TextBlock Classes="settingsHelp" Text="{loc:Text UiRoles}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </UniformGrid>
+        </Grid>
+      </Border>
+      <StackPanel Classes="settingsField">
+        <TextBlock Text="{loc:Text UiConnection}" Classes="sectionTitle" />
+        <Border Classes="settingsCard">
+          <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <Grid Classes="adminRowTitle" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <LucideIcon Kind="Link2" Size="17" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Classes="settingsDescription settingsCopy">
+                <TextBlock Text="{loc:Text AdminParticipantsGeneralLink}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminOverviewPassword}" Classes="settingsHelp" IsVisible="{Binding PasswordRequired}" />
+                <TextBlock Text="{loc:Text AdminOverviewOpen}" Classes="settingsHelp" IsVisible="{Binding !PasswordRequired}" />
+              </StackPanel>
+            </Grid>
+            <Button Classes="adminRowAction accent" VerticalAlignment="Center" Command="{Binding CopyConnectionLinkCommand}"
+                    IsVisible="{Binding CanManageConnectionLinks}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="Copy" Size="16" VerticalAlignment="Center" />
+                <TextBlock Text="{loc:Text UiCopyLink}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Border>
+      </StackPanel>
+      <StackPanel Classes="settingsField" IsVisible="{Binding CanViewAudit}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Text="{loc:Text AdminOverviewRecent}" Classes="sectionTitle" TextWrapping="Wrap" />
+          <TextBlock Grid.Column="1" Classes="settingsHelp" VerticalAlignment="Center"
+                     Text="{loc:Text AdminToday}" IsVisible="{Binding RecentActionsAreToday}" />
+        </Grid>
+        <Border Classes="settingsCard">
+          <Panel>
+            <TextBlock Text="{loc:Text AdminFormsUxNoAudit}" Classes="settingsHelp"
+                       IsVisible="{Binding !HasRecentActions}" />
+            <ItemsControl Classes="adminTable" ItemsSource="{Binding RecentActions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:AdministrationAuditItem">
+                  <views:AdministrationAuditRow />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Panel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

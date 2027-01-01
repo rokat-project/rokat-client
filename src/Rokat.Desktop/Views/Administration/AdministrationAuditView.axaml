@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Administration"
+             xmlns:views="using:Rokat.Desktop.Views.Administration"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationAuditView" x:DataType="administration:AdministrationAuditViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+  </UserControl.Styles>
+  <ScrollViewer Classes="settingsContent" IsEnabled="{Binding CanEdit}"
+                HorizontalScrollBarVisibility="Disabled"
+                Container.Name="auditBody" Container.Sizing="Width">
+    <StackPanel Classes="settingsPage" Spacing="{DynamicResource RokatSettingsFieldSpacing}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AdminAuditTitle}" ToolTip.Tip="{loc:Text AdminAuditHelp}" />
+        <TextBlock Grid.Column="1" Classes="settingsHelp" Text="{loc:Text {Binding AuditResultsSummary}}"
+                   VerticalAlignment="Center" />
+      </Grid>
+      <Grid Classes="adminWorkspaceHeader auditFilters" ColumnDefinitions="1.55*,*,1.45*" RowDefinitions="Auto,Auto,Auto">
+        <StackPanel Classes="auditAction" VerticalAlignment="Center">
+          <ComboBox ItemsSource="{Binding AuditActions}" SelectedItem="{Binding SelectedAuditAction}"
+                    HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="local1:AdministrationFilterOption">
+                <TextBlock Text="{loc:Text {Binding Name}}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Classes="auditPeriod" VerticalAlignment="Center">
+          <ComboBox ItemsSource="{Binding AuditPeriods}" SelectedItem="{Binding AuditPeriod}"
+                    HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="local1:AdministrationFilterOption">
+                <TextBlock Text="{loc:Text {Binding Name}}" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+        <StackPanel Classes="auditSearch">
+          <TextBox Text="{Binding AuditSearch}" PlaceholderText="{loc:Text AdminSearchAudit}" />
+        </StackPanel>
+      </Grid>
+      <Button Content="{loc:Text UiResetFilters}" Classes="quiet" Command="{Binding ClearAuditFiltersCommand}"
+              IsVisible="{Binding HasAuditFilters}" HorizontalAlignment="Left" />
+      <Border Classes="adminWorkspaceEmpty" IsVisible="{Binding ShowEmptyState}">
+        <TextBlock Text="{loc:Text {Binding AuditEmptyDescription}}" Classes="settingsHelp" />
+      </Border>
+      <Border Classes="settingsCard" IsVisible="{Binding HasAudit}"
+              Container.Name="settingsBody" Container.Sizing="Width">
+        <ItemsControl Classes="adminTable" ItemsSource="{Binding FilteredAudit}" loading:LoadingState.IsLoading="{Binding IsBusy}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel CacheLength="0.5" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="local1:AdministrationAuditItem">
+              <views:AdministrationAuditRow />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+  <UserControl.Styles>
+    <Style Selector="Grid.auditFilters &gt; StackPanel.auditPeriod">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <Style Selector="Grid.auditFilters &gt; StackPanel.auditSearch">
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+    <ContainerQuery Name="auditBody" Query="max-width:740">
+      <Style Selector="Grid.auditFilters &gt; StackPanel.auditPeriod">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="Grid.auditFilters &gt; StackPanel.auditSearch">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="auditBody" Query="max-width:540">
+      <Style Selector="Grid.auditFilters &gt; StackPanel.auditAction">
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+      </Style>
+      <Style Selector="Grid.auditFilters &gt; StackPanel.auditPeriod">
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.ColumnSpan" Value="3" />
+      </Style>
+      <Style Selector="Grid.auditFilters &gt; StackPanel.auditSearch">
+        <Setter Property="Grid.Row" Value="2" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+</UserControl>

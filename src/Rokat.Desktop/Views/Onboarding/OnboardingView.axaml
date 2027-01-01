@@ -1,0 +1,420 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:media="using:Rokat.Desktop.Controls.Profile"
+             xmlns:brand="clr-namespace:Rokat.Desktop.Controls.Brand"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:onboarding="clr-namespace:Rokat.Desktop.ViewModels.Onboarding"
+             xmlns:setup="using:Rokat.Desktop.Views.Onboarding"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             x:Class="Rokat.Desktop.Views.Onboarding.OnboardingView"
+             x:DataType="onboarding:OnboardingViewModel">
+  <UserControl.Styles>
+    <Style Selector="Grid#ProfileLayout">
+      <Setter Property="Margin" Value="24,12,24,32" />
+    </Style>
+    <Style Selector="StackPanel#PageContent">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="brand|StartupOrbit">
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="Grid#ProfileLayout.profileFlow > brand|StartupOrbit">
+      <Setter Property="Height" Value="164" />
+    </Style>
+    <Style Selector="Grid#ProfileLayout.wide.profileFlow > brand|StartupOrbit">
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+      <Setter Property="Height" Value="264" />
+      <Setter Property="Margin" Value="0,0,20,0" />
+    </Style>
+    <Style Selector="Grid#ProfileLayout.wide.profileFlow > StackPanel#PageContent">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Grid.ColumnSpan" Value="1" />
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Margin" Value="20,0,12,0" />
+    </Style>
+    <Style Selector="StackPanel#WelcomePage, StackPanel#WizardPage">
+      <Setter Property="MaxWidth" Value="530" />
+    </Style>
+    <Style Selector="StackPanel#WizardPage">
+      <Setter Property="Spacing" Value="14" />
+    </Style>
+    <Style Selector="StackPanel#ProfileForm">
+      <Setter Property="Spacing" Value="18" />
+    </Style>
+    <Style Selector="StackPanel#Steps">
+      <Setter Property="Margin" Value="0,24,0,0" />
+    </Style>
+    <Style Selector="Grid.profileFlow StackPanel#WizardPage, Grid.profileFlow StackPanel#WelcomePage">
+      <Setter Property="MaxWidth" Value="448" />
+    </Style>
+    <Style Selector="TextBlock.setupTitle">
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Grid.profileFlow TextBlock.setupTitle">
+      <Setter Property="FontSize" Value="32" />
+      <Setter Property="TextAlignment" Value="Left" />
+    </Style>
+    <Style Selector="TextBlock.setupDescription">
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.profileFlow TextBlock.setupDescription">
+      <Setter Property="TextAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Grid#ProfileLayout:not(.profileFlow) > brand|StartupOrbit.compactStartup">
+      <Setter Property="Height" Value="112" />
+    </Style>
+    <Style Selector="TextBlock.startupHeading">
+      <Setter Property="FontSize" Value="{DynamicResource RokatStartupTitleSize}" />
+    </Style>
+    <Style Selector="TextBlock.startupHeading.compactStartup">
+      <Setter Property="FontSize" Value="{DynamicResource RokatPageTitleSize}" />
+    </Style>
+    <Style Selector="StackPanel.startupWelcome">
+      <Setter Property="Spacing" Value="18" />
+    </Style>
+    <Style Selector="StackPanel.startupWelcome.compactStartup">
+      <Setter Property="Spacing" Value="10" />
+    </Style>
+    <Style Selector="Button.profileChoice">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="16,15" />
+      <Setter Property="Background" Value="{DynamicResource RokatInputBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    </Style>
+    <Style Selector="Button.profileChoice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.profileChoice TextBlock.onboardingHelp">
+      <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+    </Style>
+    <Style Selector="WrapPanel#WizardActions">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Grid.profileFlow WrapPanel#WizardActions">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Margin" Value="0,4,0,0" />
+    </Style>
+    <Style Selector="Grid.profileFlow Button#WizardNextButton">
+      <Setter Property="MinWidth" Value="124" />
+    </Style>
+    <Style Selector="Grid#ProfileLayout.profileFlow.compactStartup">
+      <Setter Property="Margin" Value="24,10,24,12" />
+      <Style Selector="^:not(.wide) > brand|StartupOrbit">
+        <Setter Property="Height" Value="116" />
+      </Style>
+      <Style Selector="^ TextBlock.setupTitle">
+        <Setter Property="FontSize" Value="26" />
+      </Style>
+      <Style Selector="^ StackPanel#WizardPage">
+        <Setter Property="Spacing" Value="8" />
+      </Style>
+      <Style Selector="^ StackPanel#ProfileForm">
+        <Setter Property="Spacing" Value="10" />
+      </Style>
+      <Style Selector="^ Button.profileChoice">
+        <Setter Property="Padding" Value="12,10" />
+      </Style>
+      <Style Selector="^ StackPanel#Steps">
+        <Setter Property="Margin" Value="0,12,0,0" />
+      </Style>
+    </Style>
+    <Style Selector="Border.startupStep">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="3" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="{DynamicResource RokatBorderBrush}" />
+    </Style>
+    <Style Selector="Border.startupStep.current">
+      <Setter Property="Width" Value="22" />
+      <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer x:Name="PageScroll" Classes="formScroll">
+    <Grid MinHeight="{Binding #PageScroll.Viewport.Height}">
+      <Grid x:Name="ProfileLayout" VerticalAlignment="Center" MaxWidth="1060"
+            ColumnDefinitions="*,1.12*" RowDefinitions="Auto,Auto" Classes.profileFlow="{Binding IsProfileFlow}">
+        <brand:StartupOrbit x:Name="StartupIllustration" Scene="{Binding OrbitScene}" VerticalAlignment="Center" />
+        <StackPanel x:Name="PageContent" VerticalAlignment="Center">
+          <StackPanel x:Name="WelcomePage" IsVisible="{Binding IsWelcome}"
+                      HorizontalAlignment="Stretch" Classes="startupWelcome" Margin="0,6,0,0">
+            <TextBlock x:Name="WelcomeHeading" Text="{loc:Text UiWelcome}" Classes="startupHeading"
+                       IsVisible="{Binding ShowWelcomeActions}" FontWeight="SemiBold" HorizontalAlignment="Center"
+                       TextAlignment="Center" TextWrapping="Wrap" />
+            <StackPanel Spacing="8" HorizontalAlignment="Center" IsVisible="{Binding ShowWelcomeActions}">
+              <Button x:Name="StartButton" Classes="accent" Command="{Binding NextCommand}" IsDefault="True"
+                      HorizontalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <TextBlock Text="{loc:Text UiCreateProfile}" />
+                  <LucideIcon Kind="ArrowRight" Size="16" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="ExistingProfileButton" Classes="quiet" Command="{Binding OpenProfileRecoveryCommand}" IsVisible="{Binding CanImportNewProfile}"
+                      HorizontalAlignment="Center">
+                <TextBlock Text="{loc:Text OnboardingExistingProfile}" TextAlignment="Center" TextWrapping="Wrap" />
+              </Button>
+            </StackPanel>
+            <StackPanel IsVisible="{Binding ShowNetworkRecovery}" Spacing="12">
+              <StackPanel IsVisible="{Binding NetworkImported}" Spacing="8">
+              <ItemsControl ItemsSource="{Binding ExistingProfiles}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="shell:ImportedProfileConnection">
+                    <StackPanel Spacing="5" Margin="0,6">
+                      <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" />
+                      <TextBlock Text="{Binding Status}" Classes="onboardingHelp" />
+                      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding NeedsRetry}">
+                        <TextBox Text="{Binding Password}" PasswordChar="●"
+                                 PlaceholderText="{loc:Text ProfileServerPasswordHint}" Width="220" />
+                        <Button Content="{loc:Text UiRetry}"
+                                Command="{Binding $parent[ItemsControl].DataContext.RetryExistingProfileCommand}"
+                                CommandParameter="{Binding}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+                <Button x:Name="ContinueProfileButton" Classes="accent" Content="{loc:Text OnboardingExistingProfileContinue}"
+                        Command="{Binding ContinueAfterNetworkRestoreCommand}" HorizontalAlignment="Right" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding !NetworkImported}" Spacing="12">
+              <TextBlock Text="{loc:Text UiProfileRecoveryTitle}" Classes="setupTitle" />
+              <StackPanel Spacing="8" IsVisible="{Binding !HasNetworkPreview}" IsEnabled="{Binding !IsBusy}">
+                <TextBlock Text="{loc:Text ProfileRestoreSimpleHint}" Classes="onboardingHelp" TextWrapping="Wrap" Margin="0,0,0,8" />
+                <TextBlock Classes="serverPanelLabel" Text="{loc:Text UiServerAddress}" />
+                <TextBox x:Name="NetworkAddressInput" Text="{Binding NetworkAddress}" MaxLength="2048"
+                         PlaceholderText="rokat://connect?…" />
+                <TextBlock Classes="serverPanelLabel" Text="{loc:Text NetworkRecoveryCode}" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox x:Name="NetworkCodeInput" Text="{Binding NetworkCode}" MaxLength="128" PasswordChar="●" RevealPassword="{Binding ShowNetworkCode}" />
+                  <ToggleButton Grid.Column="1" Classes="quiet" IsChecked="{Binding ShowNetworkCode, Mode=TwoWay}"
+                                ToolTip.Tip="{loc:Text ProfileRestoreShowCode}">
+                    <Panel>
+                      <LucideIcon Kind="Eye" Size="18" IsVisible="{Binding !ShowNetworkCode}" />
+                      <LucideIcon Kind="EyeOff" Size="18" IsVisible="{Binding ShowNetworkCode}" />
+                    </Panel>
+                  </ToggleButton>
+                </Grid>
+              </StackPanel>
+              <TextBlock Classes="errorMessage" Text="{loc:Text {Binding Error}}"
+                         AutomationProperties.LiveSetting="Polite"
+                         IsVisible="{Binding HasFormError}" />
+              <StackPanel Spacing="10" IsVisible="{Binding HasNetworkPreview}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                  <Border Width="48" Height="48" CornerRadius="24" ClipToBounds="True">
+                    <Panel>
+                      <Border Background="{DynamicResource RokatAccentTextBrush}" IsVisible="{Binding #RecoveryAvatar.ShowFallback}">
+                        <LucideIcon Kind="UserRound" Size="24" Foreground="{DynamicResource RokatInsetBrush}"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                      </Border>
+                      <media:ProfileMediaView x:Name="RecoveryAvatar" Content="{Binding NetworkAvatar}" Crop="{Binding NetworkAvatarCrop}"
+                                              IsVisible="{Binding HasNetworkAvatar}" />
+                    </Panel>
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding NetworkPreview}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding NetworkSource}" Classes="onboardingHelp" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Text="{loc:Text NetworkRestoreWarning}" Classes="onboardingHelp" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button x:Name="ImportZipButton" Classes="quiet" IsVisible="{Binding !HasNetworkPreview}"
+                      Command="{Binding ImportProfileCommand}" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <LucideIcon Kind="FileArchive" Size="16" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Text OnboardingImport}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Panel Height="3">
+                <ProgressBar Height="3" MinHeight="0" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+              </Panel>
+              <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="8" Margin="0,8,0,0">
+                <Button Classes="quiet" Command="{Binding ToggleNetworkRecoveryCommand}" Content="{loc:Text UiBack}" />
+                <Button Classes="accent" IsDefault="True" IsVisible="{Binding !HasNetworkPreview}" IsEnabled="{Binding !IsBusy}"
+                        Command="{Binding FindNetworkProfileCommand}" Content="{loc:Text NetworkRestoreCheck}" />
+                <Button x:Name="NetworkImportButton" Classes="accent" IsDefault="True" IsVisible="{Binding HasNetworkPreview}"
+                        Command="{Binding ImportNetworkProfileCommand}" Content="{loc:Text UiRestoreProfile}" />
+              </WrapPanel>
+              </StackPanel>
+            </StackPanel>
+
+            <ui:StatusStack>
+              <ui:StatusCard Text="{loc:Text {Binding Error}}" IsError="True" EventKey="{Binding Error}"
+                             IsActive="{Binding !HasFormError}" DismissCommand="{Binding DismissErrorCommand}" />
+            </ui:StatusStack>
+          </StackPanel>
+          <StackPanel x:Name="WizardPage" IsVisible="{Binding !IsWelcome}" HorizontalAlignment="Stretch">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:Text {Binding Heading}}" Classes="pageTitle setupTitle"/>
+              <TextBlock Text="{loc:Text {Binding Description}}" Classes="onboardingHelp setupDescription"/>
+            </StackPanel>
+            <Grid IsVisible="{Binding IsProfileSetup}" IsEnabled="{Binding !IsBusy}" Margin="0,6,0,0">
+              <StackPanel x:Name="ProfileForm" DataContext="{Binding ProfileEditor}" IsEnabled="{Binding !IsBusy}">
+                <setup:ProfileSetupCard />
+                <StackPanel Classes="settingsField">
+                  <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Text ProfileName}" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ProfileNameInput}" />
+                  </Grid>
+                  <TextBox x:Name="ProfileNameInput" Text="{Binding DisplayName, Mode=TwoWay}" MaxLength="128" MinHeight="44"
+                           PlaceholderText="{loc:Text OnboardingNamePlaceholder}" />
+                </StackPanel>
+                <TextBlock Classes="errorMessage" Text="{loc:Text {Binding Error}}"
+                           AutomationProperties.LiveSetting="Polite"
+                           IsVisible="{Binding ErrorIsValidation}" />
+                <ui:StatusStack>
+                  <ui:StatusCard Text="{loc:Text {Binding Error}}" IsError="True" EventKey="{Binding Error}"
+                                 IsActive="{Binding !ErrorIsValidation}" DismissCommand="{Binding DismissErrorCommand}" />
+                </ui:StatusStack>
+              </StackPanel>
+            </Grid>
+            <StackPanel Classes="onboardingPage" IsVisible="{Binding IsImport}" IsEnabled="{Binding !IsBusy}">
+              <Button x:Name="ChooseArchiveButton" Classes="profileChoice" Command="{Binding ImportProfileCommand}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                  <LucideIcon Kind="FileArchive" Size="22" Foreground="{DynamicResource RokatAccentTextBrush}" />
+                  <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock Text="{loc:Text OnboardingChooseArchive}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ArchiveFileName}" Classes="onboardingHelp" IsVisible="{Binding RecoveryArchiveSelected}"
+                               TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" ToolTip.Tip="{Binding ArchivePath}" />
+                  </StackPanel>
+                  <LucideIcon Grid.Column="2" Kind="FolderOpen" Size="18" />
+                </Grid>
+              </Button>
+              <StackPanel IsVisible="{Binding IsRecovery}">
+                <TextBlock Text="{loc:Text OnboardingReplaceWarning}" Classes="onboardingHelp"
+                           IsVisible="{Binding RecoveryArchiveSelected}"/>
+              </StackPanel>
+              <StackPanel Classes="onboardingPage" IsVisible="{Binding IsArchivePasswordRequired}">
+                <StackPanel Classes="settingsField">
+                  <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Text ProfilePasswordLabel}"/>
+                    <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #PasswordInput}"/>
+                  </Grid>
+                  <TextBox x:Name="PasswordInput" Text="{Binding Password, Mode=TwoWay}" PasswordChar="●"
+                           RevealPassword="{Binding RevealPassword}" MaxLength="1024"
+                           PlaceholderText="{loc:Text ProfilePasswordLabel}"/>
+                </StackPanel>
+                <CheckBox IsChecked="{Binding RevealPassword}" Content="{loc:Text OnboardingShowPassword}"/>
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Classes="onboardingPage" IsVisible="{Binding IsConnection}" IsEnabled="{Binding !IsBusy}">
+              <StackPanel Classes="settingsField">
+                <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:Text OnboardingLink}"/>
+                  <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ConnectionLinkInput}"/>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBox x:Name="ConnectionLinkInput" Text="{Binding ConnectionLink, Mode=TwoWay}"
+                           PlaceholderText="{loc:Text OnboardingLink}" MaxLength="8192"/>
+                  <Button Grid.Column="1" Classes="iconButton" Command="{Binding PasteLinkCommand}"
+                          VerticalAlignment="Stretch"
+                          ToolTip.Tip="{loc:Text UiPasteFromClipboard}">
+                    <LucideIcon Kind="ClipboardPaste" Size="16" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+              <StackPanel Classes="settingsField" IsVisible="{Binding ShowParticipation}">
+                <TextBlock Text="{Binding ConnectionPreview?.Name}" Classes="sectionTitle" TextWrapping="Wrap" />
+                <Expander x:Name="ParticipationDisclosure" Classes="settingsExpander"
+                          Header="{loc:Text {Binding ParticipationTitle}}">
+                  <StackPanel Spacing="8">
+                    <StackPanel Spacing="4" IsVisible="{Binding OffersProfileSync}">
+                      <CheckBox IsChecked="{Binding SyncProfileOnLogin, Mode=TwoWay}">
+                        <TextBlock Text="{loc:Text NetworkUserSync}" TextWrapping="Wrap"/>
+                      </CheckBox>
+                      <TextBlock Text="{loc:Text ServerNetworkProfileData}" Classes="settingsHelp" TextWrapping="Wrap"/>
+                      <TextBlock Text="{loc:Text ServerNetworkPrivacy}" Classes="settingsHelp" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <StackPanel Spacing="4" IsVisible="{Binding OffersRecommendations}">
+                      <CheckBox IsChecked="{Binding ParticipateOnLogin, Mode=TwoWay}">
+                        <TextBlock Text="{loc:Text NetworkUserRecommendations}" TextWrapping="Wrap"/>
+                      </CheckBox>
+                      <TextBlock Text="{loc:Text ServerNetworkRecommendationsData}" Classes="settingsHelp" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <TextBlock Text="{loc:Text ServerNetworkPublicationEnabled}" TextWrapping="Wrap"
+                               IsVisible="{Binding OffersPublication}"/>
+                  </StackPanel>
+                </Expander>
+              </StackPanel>
+              <StackPanel Classes="settingsField" IsVisible="{Binding ShowServerPassword}">
+                <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:Text UiSharedServerPassword}"/>
+                  <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ServerPasswordInput}"/>
+                </Grid>
+                <TextBox x:Name="ServerPasswordInput" Text="{Binding ServerPassword, Mode=TwoWay}"
+                         PasswordChar="●" MaxLength="1024" PlaceholderText="{loc:Text UiSharedServerPassword}"/>
+              </StackPanel>
+              <TextBlock Text="{loc:Text ConnectionError_ServerSetupRequired}" TextWrapping="Wrap"
+                         IsVisible="{Binding IsWaitingForServerSetup}" />
+            </StackPanel>
+            <StackPanel Classes="onboardingPage" IsVisible="{Binding IsProtection}" IsEnabled="{Binding !IsBusy}">
+              <StackPanel IsVisible="{Binding ShowProtectionFields}" Classes="onboardingPage">
+                <StackPanel Classes="settingsField">
+                  <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Text ProfilePasswordLabel}"/>
+                    <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ProtectionPasswordInput}"/>
+                  </Grid>
+                  <TextBox x:Name="ProtectionPasswordInput" Text="{Binding Password, Mode=TwoWay}" PasswordChar="●"
+                           RevealPassword="{Binding RevealPassword}" MaxLength="1024"
+                           PlaceholderText="{loc:Text ProfilePasswordLabel}"/>
+                </StackPanel>
+                <StackPanel Classes="settingsField">
+                  <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{loc:Text ProfilePasswordConfirm}"/>
+                    <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #ProtectionConfirmationInput}"/>
+                  </Grid>
+                  <TextBox x:Name="ProtectionConfirmationInput" Text="{Binding Confirmation, Mode=TwoWay}"
+                           PasswordChar="●" RevealPassword="{Binding RevealPassword}" MaxLength="1024"
+                           PlaceholderText="{loc:Text ProfilePasswordConfirm}"/>
+                </StackPanel>
+                <CheckBox IsChecked="{Binding RevealPassword}" Content="{loc:Text OnboardingShowPassword}"/>
+              </StackPanel>
+              <TextBlock Text="{loc:Text OnboardingProtectionReady}" IsVisible="{Binding HasProfilePassword}"
+                         Classes="onboardingHelp"/>
+            </StackPanel>
+            <TextBlock x:Name="ErrorText" Classes="errorMessage" Text="{loc:Text {Binding Error}}"
+                       AutomationProperties.LiveSetting="Polite"
+                       IsVisible="{Binding HasFormError}" />
+            <ui:StatusStack>
+              <ui:StatusCard Text="{loc:Text {Binding Error}}" IsError="True" EventKey="{Binding Error}"
+                             IsActive="{Binding !HasFormError}" DismissCommand="{Binding DismissErrorCommand}" />
+            </ui:StatusStack>
+            <Panel Height="3">
+              <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="3" MinHeight="0"
+                           animation:UiMotion.Smooth="True"/>
+            </Panel>
+            <WrapPanel x:Name="WizardActions" ItemSpacing="8" LineSpacing="8" IsEnabled="{Binding !ProfileEditor.IsBusy}">
+              <Button Classes="quiet" Content="{loc:Text UiBack}" Command="{Binding BackCommand}"
+                      IsVisible="{Binding CanGoBack}"/>
+              <Button Classes="quiet" Content="{loc:Text {Binding SkipLabel}}" Command="{Binding SkipCommand}"
+                      IsVisible="{Binding CanSkip}"/>
+              <Button Classes="quiet" Content="{loc:Text OnboardingProtectProfile}" Command="{Binding ChooseProtectionCommand}"
+                      IsVisible="{Binding CanChooseProtection}"/>
+              <Panel IsVisible="{Binding ShowWizardNext}">
+                <Button x:Name="WizardNextButton" Classes="accent" Content="{loc:Text {Binding NextLabel}}"
+                        Command="{Binding NextCommand}" IsVisible="{Binding !IsConnecting}" IsDefault="True"/>
+                <Button Classes="quiet" Content="{loc:Text UiCancelConnection}"
+                        Command="{Binding CancelServerConnectionCommand}" IsVisible="{Binding IsConnecting}"/>
+              </Panel>
+              <StackPanel IsVisible="{Binding IsRecovery}">
+                <Button Classes="danger" Content="{loc:Text OnboardingReplaceProfile}"
+                        Command="{Binding RestoreExistingProfileCommand}" IsVisible="{Binding RecoveryArchiveSelected}"/>
+              </StackPanel>
+            </WrapPanel>
+          </StackPanel>
+          <StackPanel x:Name="Steps" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="5"
+                      IsVisible="{Binding ShowSteps}">
+            <Border Classes="startupStep" Classes.current="{Binding IsWelcome}" />
+            <Border Classes="startupStep" Classes.current="{Binding IsProfileSetup}" />
+            <Border Classes="startupStep" Classes.current="{Binding IsConnection}" />
+            <Border Classes="startupStep" Classes.current="{Binding IsProtection}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

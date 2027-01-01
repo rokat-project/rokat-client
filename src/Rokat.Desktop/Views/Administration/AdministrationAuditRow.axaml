@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:models="using:Rokat.Desktop.Models.Administration"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationAuditRow"
+             x:DataType="models:AdministrationAuditItem">
+  <Border Classes="adminTableRow">
+    <Expander Classes="settingsExpander" IsExpanded="{Binding IsExpanded, Mode=TwoWay}"
+              BorderThickness="0" Background="{DynamicResource RokatClearBrush}" Padding="46,10,8,2">
+      <Expander.Header>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,2">
+          <Border Classes="adminEventIcon">
+            <LucideIcon Kind="{Binding ActionKey, Converter={x:Static converters:AdministrationIconConverters.AuditActionToIcon}}"
+                        Size="17" Foreground="{DynamicResource RokatAccentTextBrush}" />
+          </Border>
+          <Grid Grid.Column="1" Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <StackPanel Classes="adminRowTitle settingsDescription">
+              <TextBlock Text="{loc:Text {Binding Headline}}" Classes="settingsTitle" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text {Binding Summary}}" Classes="settingsHelp" TextWrapping="Wrap" />
+            </StackPanel>
+            <TextBlock Classes="adminRowValue settingsHelp" Text="{loc:Text {Binding ShortTime}}" VerticalAlignment="Center"
+                       ToolTip.Tip="{loc:Text {Binding CreatedAt}}" />
+          </Grid>
+        </Grid>
+      </Expander.Header>
+      <StackPanel Spacing="4">
+        <TextBlock Text="{loc:Text {Binding OtherChanges}}" Classes="settingsTitle" TextWrapping="Wrap"
+                   IsVisible="{Binding HasMoreChanges}" />
+        <TextBlock Text="{loc:Text {Binding ActorLine}}" Classes="settingsHelp" TextWrapping="Wrap" />
+        <TextBlock Text="{loc:Text {Binding TargetLine}}" Classes="settingsHelp" TextWrapping="Wrap"
+                   IsVisible="{Binding HasTarget}" />
+        <TextBlock Text="{loc:Text {Binding CreatedAt}}" Classes="settingsHelp" TextWrapping="Wrap" />
+      </StackPanel>
+    </Expander>
+  </Border>
+</UserControl>

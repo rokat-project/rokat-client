@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:brand="using:Rokat.Desktop.Controls.Brand"
+             xmlns:servers="using:Rokat.Desktop.Controls.Servers"
+             xmlns:avaloniaConverters="using:Avalonia.Data.Converters"
+             x:Class="Rokat.Desktop.Controls.Servers.ServerTabAnchorIcon"
+             x:Name="AnchorIcon" x:DataType="servers:ServerTabAnchorIcon">
+  <Grid Width="30" Height="30">
+    <brand:BrandMark Width="30" Height="30" IsVisible="{Binding !#ServerIconFrame.IsVisible}" />
+    <Border x:Name="ServerIconFrame" CornerRadius="4" ClipToBounds="True" Width="28" Height="28"
+            Background="{DynamicResource RokatPanelBrush}">
+      <Border.IsVisible>
+        <MultiBinding Converter="{x:Static avaloniaConverters:BoolConverters.And}">
+          <MultiBinding.FallbackValue>
+            <x:Boolean>False</x:Boolean>
+          </MultiBinding.FallbackValue>
+          <Binding Path="#AnchorIcon.Connected" />
+          <Binding Path="#AnchorIcon.Artwork?.HasBanner" />
+        </MultiBinding>
+      </Border.IsVisible>
+      <servers:ServerBannerImage DataContext="{Binding #AnchorIcon.Artwork}" />
+    </Border>
+  </Grid>
+</UserControl>

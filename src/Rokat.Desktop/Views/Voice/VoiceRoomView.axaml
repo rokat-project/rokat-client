@@ -1,0 +1,204 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:voice="using:Rokat.Desktop.Models.Voice"
+             xmlns:shell="using:Rokat.Desktop.Views.Shell"
+             xmlns:shellVm="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:profile="using:Rokat.Desktop.Controls.Profile"
+             xmlns:appearance="clr-namespace:Rokat.Desktop.Infrastructure.Appearance"
+             xmlns:voiceControls="using:Rokat.Desktop.Controls.Voice"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             x:Class="Rokat.Desktop.Views.Voice.VoiceRoomView"
+             x:DataType="voice:VoiceChannelItem" Container.Name="voiceRoom" Container.Sizing="Width">
+  <UserControl.Styles>
+    <Style Selector="Grid.roomLayout">
+      <Setter Property="Margin" Value="20" />
+      <Setter Property="RowSpacing" Value="16" />
+    </Style>
+    <Style Selector="Grid.roomLayout.compact">
+      <Setter Property="Margin" Value="20,4" />
+      <Setter Property="RowSpacing" Value="8" />
+    </Style>
+    <ContainerQuery Name="voiceRoom" Query="max-width:510">
+      <Style Selector="TextBlock.directoryLabel">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+    <Style Selector="Border.voiceParticipantTile">
+      <Setter Property="Background" Value="{DynamicResource RokatChatSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="Border.voiceParticipantTile.speaking">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatSuccessBrush}" />
+    </Style>
+    <Style Selector="Button.streamPreviewAction">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Grid.screenPreview:pointerover Button.streamPreviewAction, Button.streamPreviewAction:focus-visible">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid x:Name="RoomLayout" Classes="roomLayout" RowDefinitions="Auto,*">
+    <StackPanel Spacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+        <LucideIcon Kind="{Binding IconKind}" Size="20"
+                    Foreground="{DynamicResource RokatAccentTextBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding Name}" ToolTip.Tip="{Binding Name}"
+                   FontSize="{DynamicResource RokatPageTitleSize}"
+                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                   VerticalAlignment="Center" />
+        <Border Grid.Column="2" IsVisible="{Binding HasWorkspaceParticipantCount}"
+                ToolTip.Tip="{loc:Text {Binding CountDescription}}" VerticalAlignment="Center">
+          <TextBlock Text="{loc:Text {Binding WorkspaceParticipantCount}}"
+                     FontSize="{DynamicResource RokatSecondaryFontSize}" />
+        </Border>
+        <Button Grid.Column="3" Padding="8,4" VerticalAlignment="Center"
+                IsVisible="{Binding !$parent[shell:MainWindow].ParticipantDirectory.IsExpanded, FallbackValue=False}"
+                Command="{Binding $parent[shell:MainWindow].ParticipantDirectory.ExpandCommand}"
+                ToolTip.Tip="{loc:Text ShellShowParticipants}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <LucideIcon Kind="UsersRound" Size="16" VerticalAlignment="Center" />
+            <TextBlock Classes="directoryLabel" Text="{loc:Text ShellServerParticipants}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <DockPanel IsVisible="{Binding ShowWorkspaceStatus}">
+        <Border Classes="busySpinner" Classes.spinning="{Binding IsJoining}" IsVisible="{Binding IsJoining}"
+                Classes.motionAllowed="{DynamicResource RokatMotionEnabled}" Width="18" Height="18"
+                Margin="0,0,8,0" RenderTransformOrigin="50%,50%" VerticalAlignment="Center">
+          <Border.RenderTransform>
+            <RotateTransform />
+          </Border.RenderTransform>
+          <LucideIcon Kind="LoaderCircle" Size="18" />
+        </Border>
+        <TextBlock Text="{loc:Text {Binding WorkspaceStatus}}" Foreground="{DynamicResource RokatMutedBrush}"
+                   TextWrapping="Wrap" VerticalAlignment="Center" />
+      </DockPanel>
+      <StackPanel Spacing="8" IsVisible="{Binding HasJoinError}">
+        <TextBlock Classes="contentError" Text="{loc:Text {Binding JoinError}}" />
+        <Button Classes="accent" HorizontalAlignment="Center" Content="{loc:Text UiRetryConnection}"
+                IsVisible="{Binding CanRetryJoin}"
+                Command="{Binding $parent[Window].((shellVm:MainWindowViewModel)DataContext).JoinVoiceChannelCommand}"
+                CommandParameter="{Binding Summary}" />
+      </StackPanel>
+    </StackPanel>
+
+    <Grid Grid.Row="1">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="True">
+        <ItemsControl ItemsSource="{Binding Participants}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <voiceControls:AdaptiveVoiceTilePanel HorizontalAlignment="Center"
+                                                   ViewportHeight="{Binding $parent[ScrollViewer].Viewport.Height}" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="voice:VoiceChannelMemberItem">
+              <Border Classes="voiceParticipantTile" Classes.speaking="{Binding IsSpeaking}"
+                      ClipToBounds="True">
+                <Grid RowDefinitions="*,Auto">
+                  <Grid Grid.Row="0" ClipToBounds="True">
+                    <Grid Classes="screenPreview" IsVisible="{Binding HasScreenStream}" Background="{DynamicResource RokatInsetBrush}">
+                      <Image Source="{Binding ScreenStreamPreview.VoiceRoomPreviewImage}" Stretch="Uniform" />
+                      <Border IsVisible="{Binding ScreenStreamPreview.VoiceRoomPreviewImage, Converter={x:Static converters:ObjectConverters.IsNull}, FallbackValue=True}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                          <LucideIcon Kind="MonitorPlay" Size="24"
+                                      Foreground="{DynamicResource RokatMutedBrush}"
+                                      HorizontalAlignment="Center" />
+                          <TextBlock Text="{loc:Text VideoPreviewPending}"
+                                     Classes="settingsHelp" TextAlignment="Center" />
+                        </StackPanel>
+                      </Border>
+                      <Button Classes="viewerAction iconButton streamPreviewAction"
+                              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
+                              IsVisible="{Binding CanWatch, FallbackValue=False}"
+                              Command="{Binding $parent[Window].((shellVm:MainWindowViewModel)DataContext).WatchParticipantStreamCommand}"
+                              CommandParameter="{Binding}"
+                              ToolTip.Tip="{loc:Text {Binding WatchLabel}}">
+                        <LucideIcon Kind="Maximize" Size="16" />
+                      </Button>
+                    </Grid>
+                    <Viewbox Margin="8" Stretch="Uniform" StretchDirection="DownOnly"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"
+                             IsVisible="{Binding !HasScreenStream}">
+                      <Grid Width="132" Height="132">
+                        <Ellipse Fill="{Binding Avatar.Background}" />
+                        <profile:ProfileMediaView Content="{Binding Avatar.Content}"
+                                                  FallbackImage="{Binding Avatar.Image}"
+                                                  Crop="{Binding Avatar.Crop}"
+                                                  HoverOnly="True"
+                                                  IsLoading="{Binding Avatar.IsLoading}"
+                                                  loading:LoadingState.Kind="Avatar"
+                                                  ClipToBounds="True">
+                          <profile:ProfileMediaView.Clip>
+                            <EllipseGeometry Rect="0,0,132,132" />
+                          </profile:ProfileMediaView.Clip>
+                        </profile:ProfileMediaView>
+                        <TextBlock Text="{loc:Text {Binding Initials}}"
+                                   IsVisible="{Binding !Avatar.HasImageOrLoading}" Foreground="{Binding Avatar.FallbackForeground}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   FontSize="42" FontWeight="SemiBold" />
+                      </Grid>
+                    </Viewbox>
+                    <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="12"
+                            Background="{DynamicResource RokatMediaOverlayBrush}"
+                            CornerRadius="{DynamicResource ControlCornerRadius}"
+                            Padding="8,4" IsVisible="{Binding HasScreenStream}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Width="7" Height="7" CornerRadius="4"
+                                Background="{DynamicResource RokatErrorBrush}"
+                                VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Text UiScreenSharing}"
+                                   Foreground="{DynamicResource RokatMediaTextBrush}"
+                                   FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                   FontWeight="SemiBold" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+
+                  <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" MinHeight="38" Margin="12,0">
+                    <TextBlock Text="{loc:Text {Binding DisplayName}}" VerticalAlignment="Center"
+                               appearance:RoleNicknameColor.Value="{Binding Nickname.Color}"
+                               FontSize="{DynamicResource RokatChatAuthorFontSize}"
+                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{loc:Text {Binding DisplayName}}" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <TextBlock Text="{loc:Text UiYou}" Foreground="{DynamicResource RokatMutedBrush}"
+                                 FontSize="{DynamicResource RokatSecondaryFontSize}" IsVisible="{Binding IsLocalUser}" />
+                      <TextBlock Text="{loc:Text VoiceRoomSpeaking}" Foreground="{DynamicResource RokatSuccessBrush}"
+                                 FontSize="{DynamicResource RokatSecondaryFontSize}" IsVisible="{Binding IsSpeaking}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8"
+                                VerticalAlignment="Center">
+                      <LucideIcon Kind="MicOff" Size="16"
+                                  Foreground="{DynamicResource RokatMutedBrush}"
+                                  IsVisible="{Binding IsMicrophoneMuted}"
+                                  ToolTip.Tip="{loc:Text {Binding MicrophoneStateText}}" />
+                      <LucideIcon Kind="HeadphoneOff" Size="16"
+                                  Foreground="{DynamicResource RokatMutedBrush}"
+                                  IsVisible="{Binding IsDeafened}"
+                                  ToolTip.Tip="{loc:Text VoiceParticipantDeafened}" />
+                    </StackPanel>
+                  </Grid>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+
+      <StackPanel Classes="emptyState" IsVisible="{Binding ShowEmptyWorkspace}">
+        <LucideIcon Kind="UsersRound" />
+        <TextBlock Text="{loc:Text VoiceRoomEmpty}" />
+      </StackPanel>
+
+    </Grid>
+  </Grid>
+</UserControl>

@@ -1,0 +1,303 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Views.Chat"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             xmlns:ui="clr-namespace:Rokat.Desktop.Controls"
+             xmlns:audio="clr-namespace:Rokat.Desktop.Controls.Audio"
+             xmlns:files="clr-namespace:Rokat.Desktop.Controls.Files"
+             x:Class="Rokat.Desktop.Views.Chat.ChatFeatureComposerView" x:DataType="chat:TextChatViewModel">
+  <UserControl.Styles>
+    <Style Selector="TextBox.invalid">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatErrorBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid>
+    <Border IsVisible="{Binding IsPollComposerOpen}" Background="{DynamicResource RokatOverlayBrush}"
+            PointerPressed="OnPollBackdropPressed" />
+    <Grid Margin="16">
+      <Border IsVisible="{Binding IsPollComposerOpen}" Background="{DynamicResource RokatPanelBrush}"
+              BorderBrush="{DynamicResource RokatBorderBrush}"
+              BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="16" MaxWidth="600"
+              MaxHeight="620" VerticalAlignment="Center" HorizontalAlignment="Stretch"
+              KeyboardNavigation.TabNavigation="Cycle" KeyDown="OnPollKeyDown" ZIndex="1">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{DynamicResource RokatSettingsSectionSpacing}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <LucideIcon Kind="List" Size="20" Foreground="{DynamicResource RokatAccentBrush}"
+                        VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{loc:Text PollCreate}" Classes="sectionTitle" />
+              <TextBlock Text="{loc:Text ComposerSessionHint}" Classes="settingsHelp" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="iconButton quiet" Command="{Binding CancelPollComposerCommand}"
+                    AutomationProperties.Name="{loc:Text UiClose}"
+                    IsEnabled="{Binding !IsCreatingPoll}"
+                    ToolTip.Tip="{loc:Text UiClose}">
+              <LucideIcon Kind="X" Size="16" />
+            </Button>
+          </Grid>
+          <ScrollViewer Grid.Row="1" Classes="formScroll" HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto" AllowAutoHide="False" IsEnabled="{Binding !IsPollDraftDiscardRequested}">
+            <StackPanel Spacing="12" IsEnabled="{Binding !IsCreatingPoll}" Margin="0,0,16,0">
+              <StackPanel Classes="settingsField" Spacing="10">
+                <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:Text PollQuestion}" Classes="sectionCaption" />
+                  <TextBlock Grid.Column="1" Classes="quiet" HorizontalAlignment="Right" Text="{Binding PollDraft.QuestionCount}"
+                             FontSize="{DynamicResource RokatSecondaryFontSize}" IsVisible="{Binding PollDraft.ShowQuestionCount, FallbackValue=False}" />
+                </Grid>
+                <TextBox x:Name="PollQuestionInput" Text="{Binding PollDraft.Question, FallbackValue={x:Null}}"
+                         Classes.invalid="{Binding PollDraft.HasQuestionError, FallbackValue=False}"
+                         PlaceholderText="{loc:Text PollQuestionPlaceholder}" TextWrapping="Wrap"
+                         AcceptsReturn="True" MinHeight="42" MaxHeight="140" />
+                <TextBlock Text="{loc:Text {Binding PollDraft.QuestionErrorText}}" Classes="errorMessage"
+                           IsVisible="{Binding PollDraft.HasQuestionError, FallbackValue=False}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{loc:Text PollOptions}" Classes="sectionCaption" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{loc:Text {Binding PollDraft.OptionCountText}}" Classes="quiet"
+                             FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
+                </Grid>
+                <ItemsControl x:Name="PollOptions" ItemsSource="{Binding PollDraft?.Options}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local1:PollDraftOptionItem">
+                      <Border Classes="pollOptionRow" Margin="0,0,0,6">
+                        <StackPanel Spacing="3">
+                          <TextBlock Classes="quiet" HorizontalAlignment="Right" Text="{Binding CharacterCount}"
+                                     FontSize="{DynamicResource RokatSecondaryFontSize}"
+                                     IsVisible="{Binding ShowCharacterCount}" />
+                          <TextBox x:Name="TextInput" Text="{Binding Text}" PlaceholderText="{loc:Text PollOption}"
+                                   Classes.invalid="{Binding HasError}" TextWrapping="Wrap" MaxHeight="100"
+                                   KeyDown="OnPollOptionKeyDown">
+                            <TextBox.InnerLeftContent>
+                              <Border Classes="reorderHandle" Background="Transparent" Cursor="SizeAll" Focusable="True"
+                                      PointerPressed="OnOptionHandlePressed" KeyDown="OnOptionHandleKeyDown"
+                                      AutomationProperties.Name="{loc:Text PollDragOption}"
+                                      ToolTip.Tip="{loc:Text PollDragOption}">
+                                <LucideIcon Kind="GripVertical" Size="17" Foreground="{DynamicResource RokatMutedBrush}"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              </Border>
+                            </TextBox.InnerLeftContent>
+                            <TextBox.InnerRightContent>
+                              <Button Classes="iconButton quiet"
+                                      Command="{Binding $parent[chat1:ChatFeatureComposerView].((chat:TextChatViewModel)DataContext).PollDraft?.RemoveOptionCommand}"
+                                      CommandParameter="{Binding}"
+                                       AutomationProperties.Name="{loc:Text PollRemoveOption}"
+                                      IsVisible="{Binding $parent[chat1:ChatFeatureComposerView].((chat:TextChatViewModel)DataContext).PollDraft.CanRemoveOption, FallbackValue=False}"
+                                      ToolTip.Tip="{loc:Text PollRemoveOption}">
+                                <LucideIcon Kind="X" Size="14" />
+                              </Button>
+                            </TextBox.InnerRightContent>
+                          </TextBox>
+                          <TextBlock Text="{loc:Text {Binding ErrorText}}" Classes="errorMessage"
+                                     IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="quiet" Padding="2,4" Click="OnAddPollOption" Command="{Binding PollDraft?.AddOptionCommand}"
+                        IsEnabled="{Binding PollDraft.CanAddOption, FallbackValue=False}" HorizontalAlignment="Left">
+                  <StackPanel Orientation="Horizontal" Spacing="8" TextElement.Foreground="{DynamicResource RokatAccentTextBrush}">
+                    <LucideIcon Kind="Plus" Size="16" /><TextBlock Text="{loc:Text PollAddOption}" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <Border Height="1" Background="{DynamicResource RokatBorderBrush}" />
+              <StackPanel Spacing="10">
+                <ToggleSwitch Classes="settingsSwitch" Content="{loc:Text PollMultiple}"
+                              IsChecked="{Binding PollDraft.Multiple, FallbackValue=False}" />
+                <ToggleSwitch Classes="settingsSwitch" Content="{loc:Text PollAnonymous}"
+                              IsChecked="{Binding PollDraft.Anonymous, FallbackValue=False}" />
+              </StackPanel>
+              <Expander x:Name="PollSettings" Classes="settingsExpander" Background="Transparent"
+                        BorderThickness="0" Padding="0,12,0,0" MaxWidth="Infinity">
+                <Expander.Header>
+                  <Grid ColumnDefinitions="Auto,*,*" ColumnSpacing="8">
+                    <LucideIcon Kind="SlidersHorizontal" Size="16" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{loc:Text PollSettingsTitle}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="2" Text="{loc:Text {Binding PollDraft.SettingsSummary}}"
+                               Foreground="{DynamicResource RokatMutedBrush}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                               TextWrapping="Wrap" TextAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                </Expander.Header>
+                <StackPanel Spacing="10">
+                  <ToggleSwitch Classes="settingsSwitch" Content="{loc:Text PollAllowChange}"
+                                IsChecked="{Binding PollDraft.AllowChange, FallbackValue=False}" />
+                  <ToggleSwitch Classes="settingsSwitch" Content="{loc:Text PollAllowWithdrawal}"
+                                IsChecked="{Binding PollDraft.AllowWithdrawal, FallbackValue=False}" />
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{loc:Text PollResultsVisibility}" Classes="sectionCaption" />
+                    <ComboBox SelectedIndex="{Binding PollDraft.ResultsMode, FallbackValue=-1}" HorizontalAlignment="Stretch">
+                      <ComboBoxItem Content="{loc:Text PollResultsImmediately}" />
+                      <ComboBoxItem Content="{loc:Text PollResultsAfterVote}" />
+                      <ComboBoxItem Content="{loc:Text PollResultsAfterClose}" />
+                    </ComboBox>
+                  </StackPanel>
+                  <Border Classes="settingsDisclosure" Classes.expanded="{Binding PollDraft.HasDeadline, FallbackValue=False}">
+                    <StackPanel>
+                      <StackPanel Spacing="6">
+                        <TextBlock Text="{loc:Text PollDeadline}" Classes="sectionCaption" />
+                        <ComboBox x:Name="PollDeadlineMode" SelectedIndex="{Binding PollDraft.DeadlineMode, FallbackValue=-1}" HorizontalAlignment="Stretch"
+                                  SelectionChanged="OnPollDeadlineSelectionChanged">
+                          <ComboBoxItem Content="{loc:Text PollNoDeadline}" />
+                          <ComboBoxItem Content="{loc:Text PollAfterDuration}" />
+                          <ComboBoxItem Content="{loc:Text PollAtDate}" />
+                        </ComboBox>
+                      </StackPanel>
+                      <settings:SettingsReveal IsExpanded="{Binding PollDraft.HasDuration, FallbackValue=False}" Gap="8"
+                                               SizeChanged="OnPollDeadlineSizeChanged">
+                        <StackPanel Spacing="8">
+                          <Border Classes="settingsDisclosure" Classes.expanded="{Binding PollDraft.HasCustomDuration, FallbackValue=False}">
+                            <StackPanel>
+                              <ComboBox x:Name="PollDurationPreset" SelectedIndex="{Binding PollDraft.DurationPresetIndex, FallbackValue=-1}"
+                                        SelectionChanged="OnPollDeadlineSelectionChanged"
+                                        HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="{loc:Text UiFifteenMinutes}" />
+                                <ComboBoxItem Content="{loc:Text PollDuration30Minutes}" />
+                                <ComboBoxItem Content="{loc:Text UiOneHour}" />
+                                <ComboBoxItem Content="{loc:Text PollDuration6Hours}" />
+                                <ComboBoxItem Content="{loc:Text PollDuration12Hours}" />
+                                <ComboBoxItem Content="{loc:Text UiOneDay}" />
+                                <ComboBoxItem Content="{loc:Text UiOneWeek}" />
+                                <ComboBoxItem Content="{loc:Text UiCustomDuration}" />
+                              </ComboBox>
+                              <settings:SettingsReveal IsExpanded="{Binding PollDraft.HasCustomDuration, FallbackValue=False}" Gap="8"
+                                                       SizeChanged="OnPollDeadlineSizeChanged">
+                                <Grid x:Name="PollCustomDuration" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                  <NumericUpDown Value="{Binding PollDraft.DurationMinutes, FallbackValue={x:Null}}" Minimum="1" Maximum="35791394"
+                                                 FormatString="0" />
+                                  <TextBlock Grid.Column="1" Text="{loc:Text PollMinutes}" VerticalAlignment="Center" />
+                                </Grid>
+                              </settings:SettingsReveal>
+                            </StackPanel>
+                          </Border>
+                        </StackPanel>
+                      </settings:SettingsReveal>
+                      <settings:SettingsReveal IsExpanded="{Binding PollDraft.HasDate, FallbackValue=False}" Gap="8"
+                                               SizeChanged="OnPollDeadlineSizeChanged">
+                        <StackPanel x:Name="PollClosingDate" Spacing="5">
+                          <CalendarDatePicker SelectedDate="{Binding PollDraft.CalendarCloseDate, FallbackValue={x:Null}}"
+                                              SelectedDateFormat="Short"
+                                              HorizontalAlignment="Stretch" />
+                          <TextBlock Text="{loc:Text PollClosingTime}" Classes="sectionCaption" />
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <NumericUpDown Value="{Binding PollDraft.CloseHour, FallbackValue={x:Null}}" Minimum="0" Maximum="23" FormatString="00"
+                                           Width="64"
+                                           ShowButtonSpinner="False" TextAlignment="Center"
+                                           ToolTip.Tip="{loc:Text PollHours}" />
+                            <TextBlock Text=":" VerticalAlignment="Center" />
+                            <NumericUpDown Value="{Binding PollDraft.CloseMinute, FallbackValue={x:Null}}" Minimum="0" Maximum="59"
+                                           FormatString="00"
+                                           Width="64"
+                                           ShowButtonSpinner="False" TextAlignment="Center"
+                                           ToolTip.Tip="{loc:Text PollMinutes}" />
+                          </StackPanel>
+                          <TextBlock Text="{Binding PollDraft?.TimeZoneLabel}"
+                                     Foreground="{DynamicResource RokatMutedBrush}"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+                      </settings:SettingsReveal>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Expander>
+            </StackPanel>
+          </ScrollViewer>
+          <Grid Grid.Row="2" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+            <Border Height="1" Background="{DynamicResource RokatBorderBrush}" />
+            <TextBlock Grid.Row="1" Text="{loc:Text {Binding PollErrorText}}" Classes="errorMessage" TextWrapping="Wrap"
+                       IsVisible="{Binding HasPollError}" />
+            <Grid Grid.Row="2" ColumnDefinitions="Auto,*" ColumnSpacing="8" IsEnabled="{Binding !IsCreatingPoll}">
+              <Button x:Name="DiscardPollDraftButton" Classes="iconButton quiet" Command="{Binding RequestPollDraftDiscardCommand}"
+                      BorderThickness="1" BorderBrush="{DynamicResource RokatBorderBrush}"
+                      AutomationProperties.Name="{loc:Text DraftDiscard}"
+                      ToolTip.Tip="{loc:Text DraftDiscard}" IsVisible="{Binding HasOpenPollChanges}"
+                      VerticalAlignment="Bottom">
+                <LucideIcon Kind="Trash" Size="18" />
+              </Button>
+              <WrapPanel Grid.Column="1" Classes="settingsActions" HorizontalAlignment="Right">
+                <Button Classes="accent" Command="{Binding CreatePollCommand}" IsEnabled="{Binding CanCreatePoll}"
+                        IsVisible="{Binding !IsPollDraftDiscardRequested}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <LucideIcon Kind="Send" Size="16" /><TextBlock Text="{loc:Text PollPublish}" />
+                  </StackPanel>
+                </Button>
+                <Button x:Name="CancelPollDiscardButton" Classes="quiet" Content="{loc:Text Cancel}"
+                        Command="{Binding CancelPollDraftDiscardCommand}" IsVisible="{Binding IsPollDraftDiscardRequested}" />
+                <Button Classes="danger" Content="{loc:Text DraftDiscardConfirm}"
+                        Command="{Binding ConfirmPollDraftDiscardCommand}" IsVisible="{Binding IsPollDraftDiscardRequested}" />
+              </WrapPanel>
+            </Grid>
+            <ProgressBar Grid.Row="2" IsVisible="{Binding IsCreatingPoll}" IsIndeterminate="True" Height="3" MinHeight="0"
+                         VerticalAlignment="Bottom" IsHitTestVisible="False" />
+          </Grid>
+        </Grid>
+      </Border>
+      <Border x:Name="VoiceComposerPanel" IsVisible="{Binding ShowVoiceComposer}" IsHitTestVisible="{Binding !IsPollComposerOpen}"
+              Background="{DynamicResource RokatPopupBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+              BorderThickness="1"
+              CornerRadius="{DynamicResource ControlCornerRadius}" Padding="14" MaxWidth="480"
+              VerticalAlignment="Bottom" HorizontalAlignment="Stretch">
+        <ScrollViewer Classes="formScroll">
+          <StackPanel Spacing="8">
+            <Border IsVisible="{Binding ShowVoiceRecording}" Background="{DynamicResource RokatInsetBrush}"
+                    CornerRadius="{DynamicResource ControlCornerRadius}" Padding="12">
+              <StackPanel Spacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <LucideIcon Kind="Mic" Size="18" Foreground="{DynamicResource RokatErrorBrush}" />
+                  <TextBlock Text="{loc:Text {Binding VoiceRecordingTime}}" />
+                  <TextBlock Text="{loc:Text VoiceMessageEncoding}" IsVisible="{Binding IsVoiceProcessing}" />
+                </StackPanel>
+                <Panel Height="8">
+                  <audio:MicrophoneLevelMeter Level="{Binding VoiceRecordingLevel}" Maximum="100" Height="8"
+                                              IsVisible="{Binding IsVoiceRecording}" />
+                  <ProgressBar IsVisible="{Binding IsVoiceProcessing}" IsIndeterminate="True" Height="3" MinHeight="0" />
+                </Panel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Classes="accent" Content="{loc:Text VoiceMessageStop}"
+                          Command="{Binding StopVoiceRecordingCommand}" IsVisible="{Binding IsVoiceRecording}" />
+                  <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelVoiceRecordingCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <StackPanel IsVisible="{Binding HasVoiceDraft}" Spacing="6">
+              <TextBlock Text="{loc:Text ComposerSessionHint}" Classes="settingsHelp" />
+              <files:FileVideoPlayerView IsAudio="True" IsVoiceMessage="True"
+                                         FileName="{loc:Text {Binding VoiceDraftLabel}}"
+                                         DurationMilliseconds="{Binding VoiceDraftDurationMilliseconds}"
+                                         FileSize="{Binding VoiceDraftSize}" OpenSource="{Binding VoiceDraftSource}"
+                                         IsAccessAllowed="{Binding VoiceDraftAccessAllowed}" MaxWidth="440"
+                                         HorizontalAlignment="Left" />
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !ShowVoiceSending}">
+                <Button Classes="accent" Content="{loc:Text VoiceMessageSend}"
+                        Command="{Binding SendVoiceMessageCommand}" IsEnabled="{Binding CanSendVoiceMessage}" />
+                <Button Classes="quiet" Content="{loc:Text VoiceMessageDiscard}"
+                        Command="{Binding RequestVoiceDraftDiscardCommand}" IsVisible="{Binding !IsVoiceDraftDiscardRequested}" />
+              </StackPanel>
+              <StackPanel Spacing="6" IsVisible="{Binding IsVoiceDraftDiscardRequested}">
+                <TextBlock Text="{loc:Text DraftDiscardConfirm}" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding CancelVoiceDraftDiscardCommand}" />
+                  <Button Classes="danger" Content="{loc:Text DraftDiscardConfirm}" Command="{Binding ConfirmVoiceDraftDiscardCommand}" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+            <Grid IsVisible="{Binding ShowVoiceSending}" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <ProgressBar Value="{Binding VoiceSendProgress}" Minimum="0" Maximum="100" Height="4" MinHeight="0"
+                           VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="quiet" Content="{loc:Text Cancel}"
+                      Command="{Binding CancelVoiceSendCommand}" />
+            </Grid>
+            <ui:StatusStack>
+              <ui:StatusCard Text="{loc:Text {Binding VoiceMessageError}}" IsError="True"
+                             EventKey="{Binding VoiceMessageError}"
+                             DismissCommand="{Binding DismissVoiceMessageErrorCommand}" />
+            </ui:StatusStack>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

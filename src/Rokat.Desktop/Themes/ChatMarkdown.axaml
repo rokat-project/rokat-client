@@ -1,0 +1,5 @@
+<Styles xmlns="https://github.com/avaloniaui">
+  <Style Selector="ScrollViewer.markdownHorizontalScroll">
+    <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+  </Style>
+</Styles>

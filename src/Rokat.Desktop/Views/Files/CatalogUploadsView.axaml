@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:files="clr-namespace:Rokat.Desktop.ViewModels.Files"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Models.Files"
+             x:Class="Rokat.Desktop.Views.Files.CatalogUploadsView" x:DataType="files:CatalogUploadsViewModel">
+  <ItemsControl ItemsSource="{Binding Transfers}">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="vm1:FileUploadRow">
+        <Grid>
+          <StackPanel IsVisible="{Binding ShowCompactFailure}" Spacing="3" Margin="0,0,0,4">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="5">
+              <TextBlock Text="{loc:Text {Binding Name}}" TextTrimming="CharacterEllipsis"
+                         ToolTip.Tip="{loc:Text {Binding Name}}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="quiet compactTransferAction" Command="{Binding ResumeCommand}"
+                      AutomationProperties.Name="{loc:Text {Binding ResumeLabel}}"
+                      IsVisible="{Binding ShowResume}" ToolTip.Tip="{loc:Text {Binding ResumeLabel}}">
+                <LucideIcon Kind="RotateCw" Size="14" />
+              </Button>
+              <Button Grid.Column="2" Classes="quiet compactTransferAction" Command="{Binding CancelCommand}"
+                      AutomationProperties.Name="{loc:Text {Binding CancelLabel}}"
+                      IsVisible="{Binding CanCancel}" ToolTip.Tip="{loc:Text {Binding CancelLabel}}">
+                <LucideIcon Kind="X" Size="14" />
+              </Button>
+              <Button Grid.Column="3" Classes="quiet compactTransferAction" Command="{Binding DiscardCommand}"
+                      AutomationProperties.Name="{loc:Text {Binding DiscardLabel}}"
+                      IsVisible="{Binding CanDiscard}" ToolTip.Tip="{loc:Text {Binding DiscardLabel}}">
+                <LucideIcon Kind="X" Size="14" />
+              </Button>
+            </Grid>
+            <TextBlock Text="{loc:Text {Binding TransferStatus}}" TextWrapping="Wrap"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}"
+                       Foreground="{DynamicResource RokatMutedBrush}" />
+          </StackPanel>
+          <Border Background="{DynamicResource RokatInsetBrush}"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8,6" Margin="0,0,0,4"
+                  IsVisible="{Binding ShowTransferControls}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <LucideIcon Kind="Upload" Size="18" Foreground="{DynamicResource RokatMutedBrush}"
+                          VerticalAlignment="Top" Margin="0,3,0,0" />
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Text="{loc:Text {Binding Name}}" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{loc:Text {Binding Name}}" />
+                <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}" IsVisible="{Binding ShowProgress}"
+                             Height="{DynamicResource RokatMeterTrackHeight}" />
+                <TextBlock Text="{loc:Text {Binding TransferStatus}}"
+                           FontSize="{DynamicResource RokatSecondaryFontSize}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource RokatMutedBrush}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top">
+                <Button Command="{Binding ResumeCommand}" IsVisible="{Binding ShowResume}"
+                        Classes="quiet" Padding="6,4" MinHeight="26" Content="{loc:Text {Binding ResumeLabel}}" />
+                <Button Command="{Binding PauseCommand}" IsVisible="{Binding CanPause}"
+                        Classes="quiet" Padding="6,4" MinHeight="26" Content="{loc:Text UiPause}" />
+                <Button Command="{Binding CancelCommand}" IsVisible="{Binding CanCancel}"
+                        Classes="quiet" Padding="6,4" MinHeight="26" Content="{loc:Text Cancel}" />
+                <Button Command="{Binding DiscardCommand}" IsVisible="{Binding CanDiscard}"
+                        Classes="quiet" Padding="6,4" MinHeight="26" Content="{loc:Text UiCatalogTransferRemove}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

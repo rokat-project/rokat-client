@@ -1,0 +1,218 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:files="using:Rokat.Client.Core.Files"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Views.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:ui="clr-namespace:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Chat.MessageComposerView" x:DataType="chat:MessageComposerViewModel">
+  <StackPanel Spacing="6">
+    <Border x:Name="ReplyComposer" animation:UiMotion.IsShown="{Binding HasReplyTarget}" animation:UiMotion.Effect="Up"
+            Padding="10,8"
+            CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource RokatInsetBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{loc:Text {Binding ReplyTargetText}}" FontSize="{DynamicResource RokatChatSmallFontSize}"
+                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                   Foreground="{DynamicResource RokatMutedBrush}" />
+        <Button Grid.Column="1" Classes="iconButton quiet"
+                Command="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).CancelReplyCommand}"
+                ToolTip.Tip="{loc:Text CancelReply}">
+          <LucideIcon Kind="X" Size="16" />
+        </Button>
+      </Grid>
+    </Border>
+    <TextBlock Text="{loc:Text {Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).ComposeStatusText}}"
+               FontSize="{DynamicResource RokatChatSmallFontSize}"
+               IsVisible="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).ComposeStatusText, Converter={x:Static appConverters:TextValuePresenceConverter.Instance}}"
+               Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+    <ui:StatusStack AboveComposer="True">
+      <ui:StatusCard Text="{loc:Text {Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).AttachmentErrorText}}"
+                     EventKey="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).AttachmentErrorText}"
+                     DismissCommand="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).DismissAttachmentErrorCommand}"
+                     IsError="True" />
+      <ui:StatusCard x:Name="AttachmentSelectionCard" Text="{loc:Text {Binding AttachmentSelection.Summary}}"
+                     Description="{Binding AttachmentSelection.AddedFileName}"
+                     IsError="{Binding AttachmentSelectionHasErrors}"
+                     EventKey="{Binding AttachmentSelection}"
+                     DismissCommand="{Binding DismissAttachmentSelectionCommand}">
+        <ui:StatusCard.Actions>
+          <ItemsControl ItemsSource="{Binding AttachmentSelection.Rejections}"
+                        IsVisible="{Binding AttachmentSelection.Rejections.Count, FallbackValue=False}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="loc:TextValue">
+                <TextBlock Text="{loc:Text {Binding}}" FontSize="{DynamicResource RokatChatSmallFontSize}"
+                           Foreground="{DynamicResource RokatErrorBrush}" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ui:StatusCard.Actions>
+      </ui:StatusCard>
+    </ui:StatusStack>
+    <ScrollViewer MaxHeight="136" Classes="formScroll"
+                  IsVisible="{Binding DraftAttachments.Count}">
+      <StackPanel Spacing="4">
+        <ItemsControl IsVisible="{Binding DraftAttachments.Count}" ItemsSource="{Binding DraftAttachments}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="files:FileAttachmentDraft">
+              <Border animation:UiMotion.Effect="Up" Background="{DynamicResource RokatInsetBrush}"
+                      CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8,4" Margin="0,0,0,4">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                  <TextBlock Text="{loc:Text {Binding FileName}}" TextTrimming="CharacterEllipsis"
+                             ToolTip.Tip="{loc:Text {Binding FileName}}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{loc:Text {Binding SizeText}}" VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Classes="iconButton quiet"
+                          Command="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).RemoveDraftAttachmentCommand}"
+                          CommandParameter="{Binding DraftId}"
+                          ToolTip.Tip="{loc:Text UiRemoveFile}">
+                    <LucideIcon Kind="X" Size="13" />
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+    <Panel Classes="composerFrameHost"
+           IsVisible="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).CanCompose}">
+      <Popup x:Name="MentionPopup" PlacementTarget="{Binding #Composer}" Placement="TopEdgeAlignedLeft"
+             VerticalOffset="-6" IsLightDismissEnabled="False">
+        <Border Background="{DynamicResource RokatPopupBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+                BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="6">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{loc:Text MentionSuggestionsTitle}" FontWeight="SemiBold" Margin="6,2" />
+            <TextBlock x:Name="MentionNoResults" Text="{loc:Text ChatMentionNoResults}" IsVisible="False"
+                       Foreground="{DynamicResource RokatMutedBrush}" Margin="6,2" />
+            <ListBox x:Name="MentionSuggestions" MaxHeight="216" Focusable="False" Background="Transparent"
+                     BorderThickness="0">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Focusable" Value="False" /><Setter Property="MinHeight" Value="36" />
+                  <Setter Property="Padding" Value="8,6" />
+                  <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+                </Style>
+              </ListBox.Styles>
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="chat:MentionSuggestionItem">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <TextBlock Text="{Binding Mention}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{loc:Text {Binding KindText}}"
+                               Foreground="{DynamicResource RokatMutedBrush}"
+                               FontSize="{DynamicResource RokatChatSmallFontSize}" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock Text="{loc:Text MentionNotificationHint}"
+                       FontSize="{DynamicResource RokatChatSmallFontSize}"
+                       Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" Margin="6,2" />
+          </StackPanel>
+        </Border>
+      </Popup>
+      <Border Classes="composerFrame" CornerRadius="{DynamicResource ControlCornerRadius}"
+              Background="{DynamicResource RokatInputBrush}" BorderThickness="1" Padding="8,6" MinHeight="56">
+        <StackPanel Spacing="4">
+          <Border IsVisible="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).IsMassMentionConfirmationVisible}"
+                  Background="{DynamicResource RokatInsetBrush}" Padding="10,8"
+                  CornerRadius="{DynamicResource ControlCornerRadius}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:Text ChatMassMentionConfirm}" TextWrapping="Wrap" />
+              <WrapPanel HorizontalAlignment="Right">
+                <Button Classes="quiet" Content="{loc:Text Cancel}"
+                        Command="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).CancelMassMentionCommand}" />
+                <Button Classes="accent" Content="{loc:Text ChatSendToAll}"
+                        Command="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).ConfirmMassMentionCommand}" />
+              </WrapPanel>
+            </StackPanel>
+          </Border>
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Button Classes="iconButton quiet composerAction"
+                    IsVisible="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).HasComposerActions}"
+                    ToolTip.Tip="{loc:Text ComposerActions}"
+                    VerticalAlignment="Bottom" Margin="0,0,0,3">
+              <LucideIcon Kind="Plus" Size="20" />
+              <Button.Flyout>
+                <MenuFlyout Placement="TopEdgeAlignedLeft">
+                  <MenuItem Header="{loc:Text BotCommands}"
+                            Command="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).OpenBotCommandsCommand}"
+                            IsVisible="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).CanUseBotCommands}">
+                    <MenuItem.Icon>
+                      <LucideIcon Kind="Bot" Size="17" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{loc:Text ChooseFile}"
+                            Click="OnPickMessageAttachments"
+                            IsVisible="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).CanAttachFiles}">
+                    <MenuItem.Icon>
+                      <LucideIcon Kind="FileUp" Size="17" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{loc:Text {Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).PollComposerLabel}}"
+                            Command="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).OpenPollComposerCommand}"
+                            IsVisible="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).CanCreatePoll}">
+                    <MenuItem.Icon>
+                      <LucideIcon Kind="List" Size="17" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                  <MenuItem Header="{loc:Text VoiceMessageRecord}"
+                            Command="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).RecordVoiceMessageCommand}"
+                            IsVisible="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).CanRecordVoiceMessage}">
+                    <MenuItem.Icon>
+                      <LucideIcon Kind="Mic" Size="17" />
+                    </MenuItem.Icon>
+                  </MenuItem>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <chat1:ServerEmojiTextBox x:Name="Composer" Grid.Column="1" Classes="chatComposer"
+                     Catalog="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).ServerEmojis, FallbackValue={x:Null}}"
+                     IsEnabled="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).CanCompose}"
+                     Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}"
+                     PlaceholderText="{loc:Text {Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).ComposerPlaceholder}}"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap" ClearSelectionOnLostFocus="False" MinHeight="42" MaxHeight="140"
+                     MaxLength="4000" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     Padding="8,10" Background="Transparent"
+                     BorderThickness="0" />
+            <Button x:Name="EmojiButton" Grid.Column="2" Classes="iconButton quiet composerAction"
+                    Click="OnShowComposerEmojiPicker"
+                    IsEnabled="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).CanCompose}"
+                    ToolTip.Tip="{loc:Text EmojiPickerTitle}"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,0,3">
+              <LucideIcon Kind="FaceSlightlySmiling" Size="20" />
+            </Button>
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" Margin="8,0,0,2"
+                IsVisible="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).ShowRecognizedMentions}">
+            <TextBlock Text="{loc:Text ChatRecognizedMentionsTitle}" VerticalAlignment="Center"
+                       Foreground="{DynamicResource RokatMutedBrush}" FontSize="{DynamicResource RokatChatSmallFontSize}" />
+            <ItemsControl Grid.Column="1"
+                          ItemsSource="{Binding $parent[local1:TextChatView].((chat:TextChatViewModel)DataContext).RecognizedMentions}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <Border Classes="unreadBadge" Background="{DynamicResource RokatSurfaceBrush}"
+                          CornerRadius="{DynamicResource ControlCornerRadius}" Padding="5,0" Margin="0,0,4,0">
+                    <TextBlock Text="{Binding}" Foreground="{DynamicResource RokatAccentTextBrush}"
+                               FontSize="{DynamicResource RokatChatSmallFontSize}" TextTrimming="CharacterEllipsis"
+                               MaxWidth="150" ToolTip.Tip="{Binding}" />
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Grid>
+        </StackPanel>
+      </Border>
+      <Border Classes="composerFocus" CornerRadius="{DynamicResource ControlCornerRadius}" BorderThickness="2"
+              IsHitTestVisible="False" />
+    </Panel>
+  </StackPanel>
+</UserControl>

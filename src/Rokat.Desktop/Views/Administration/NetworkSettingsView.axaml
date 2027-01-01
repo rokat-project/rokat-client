@@ -1,0 +1,209 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:loading="using:Rokat.Desktop.Controls.Loading"
+             xmlns:servers="using:Rokat.Desktop.Views.Servers"
+             xmlns:settings="using:Rokat.Desktop.Controls.Settings"
+             xmlns:measurements="using:Rokat.Desktop.Controls.Measurements"
+             xmlns:admin="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.NetworkSettingsView"
+             x:DataType="admin:NetworkSettingsViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="StackPanel.quotaAlert LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource RokatWarningBrush}" />
+    </Style>
+    <Style Selector="StackPanel.quotaAlert.critical LucideIcon">
+      <Setter Property="Foreground" Value="{DynamicResource RokatDangerBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <Grid>
+    <Panel IsVisible="{Binding !HasSnapshot}" Margin="24">
+      <loading:LoadingSkeleton IsVisible="{Binding IsLoading}" Rows="3" />
+      <StackPanel Spacing="8" VerticalAlignment="Center"
+                  IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Classes="contentError" Text="{Binding Error}" />
+        <Button Content="{loc:Text UiRetryLoading}" Command="{Binding LoadCommand}" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Panel>
+    <ScrollViewer Classes="settingsContent" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasSnapshot}"
+                  Container.Name="settingsBody" Container.Sizing="Width">
+      <StackPanel Classes="settingsPage settingsBlocks" IsEnabled="{Binding CanEdit}">
+        <StackPanel Classes="settingsField">
+          <TextBlock Classes="sectionTitle" Text="{loc:Text NetworkUserParticipation}" />
+          <Border Classes="settingsCard">
+            <StackPanel Classes="settingsRows">
+              <ToggleSwitch Classes="settingsSwitch"
+                            IsChecked="{Binding IsEnabled}">
+                <StackPanel Classes="settingsDescription settingsCopy">
+                  <TextBlock Classes="settingsTitle" Text="{loc:Text UiRokatNetwork}" />
+                </StackPanel>
+              </ToggleSwitch>
+              <StackPanel Classes="settingsRows" IsEnabled="{Binding IsEnabled}">
+                <Border Classes="settingsRule" />
+                <ToggleSwitch Classes="settingsSwitch"
+                              IsChecked="{Binding Profiles}">
+                  <StackPanel Classes="settingsDescription settingsCopy">
+                    <TextBlock Classes="settingsTitle" Text="{loc:Text AdminNetworkProfiles}" />
+                    <TextBlock Classes="settingsHelp" Text="{loc:Text AdminNetworkProfilesHelp}" />
+                  </StackPanel>
+                </ToggleSwitch>
+                <Border Classes="settingsRule" />
+                <ToggleSwitch Classes="settingsSwitch"
+                              IsChecked="{Binding Recommendations}">
+                  <StackPanel Classes="settingsDescription settingsCopy">
+                    <TextBlock Classes="settingsTitle" Text="{loc:Text AdminNetworkRecommendations}" />
+                    <TextBlock Classes="settingsHelp" Text="{loc:Text AdminNetworkRecommendationsHelp}" />
+                  </StackPanel>
+                </ToggleSwitch>
+                <Border Classes="settingsRule" />
+                <ToggleSwitch Classes="settingsSwitch"
+                              IsChecked="{Binding Publication}">
+                  <StackPanel Classes="settingsDescription settingsCopy">
+                    <TextBlock Classes="settingsTitle" Text="{loc:Text AdminNetworkPublication}" />
+                    <TextBlock Classes="settingsHelp" Text="{loc:Text AdminNetworkPublicationHelp}" />
+                  </StackPanel>
+                </ToggleSwitch>
+              </StackPanel>
+              <TextBlock Text="{loc:Text NetworkAdminPasswordWarning}" Classes="settingsHelp"
+                         IsVisible="{Binding HasPassword}" TextWrapping="Wrap" />
+              <TextBlock Text="{loc:Text NetworkAdminProfilesOnPassword}" Classes="settingsHelp"
+                         IsVisible="{Binding ShowProtectedProfileHelp}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel Classes="settingsField">
+          <TextBlock Classes="sectionTitle" Text="{loc:Text AdminNetworkStorage}" />
+          <Border Classes="settingsCard">
+            <StackPanel Classes="settingsRows">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="{Binding StorageSummary}" Classes="settingsTitle" />
+                <TextBlock Grid.Column="1" Text="{Binding StoragePercent}" Classes="settingsHelp" VerticalAlignment="Center" />
+              </Grid>
+              <Panel>
+                <measurements:SegmentedTrack Classes="adminMeter" Maximum="{Binding StorageScale}"
+                    Value="{Binding UsedBytes}" ActiveBrush="{DynamicResource RokatAccentTextBrush}" />
+                <measurements:SegmentedTrack Classes="adminMeter" Maximum="{Binding StorageScale}"
+                    Value="{Binding ProfileBytes}" InactiveBrush="{DynamicResource RokatClearBrush}"
+                    ActiveBrush="{DynamicResource RokatAccentBrush}" />
+              </Panel>
+              <WrapPanel ItemSpacing="20" LineSpacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource RokatAccentBrush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding ProfileUsageText}" Classes="settingsHelp" />
+                  <TextBlock Text="{Binding ProfileSizeText}" Classes="settingsHelp" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" ToolTip.Tip="{loc:Text NetworkRecommendationUsageHelp}">
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource RokatAccentTextBrush}" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding RecommendationUsageText}" Classes="settingsHelp" />
+                  <TextBlock Text="{Binding RecommendationSizeText}" Classes="settingsHelp" />
+                </StackPanel>
+              </WrapPanel>
+              <StackPanel Classes="quotaAlert" Classes.critical="{Binding IsStorageCritical}"
+                          IsVisible="{Binding HasStorageWarning}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                  <LucideIcon Kind="TriangleExclamationPoint" Size="16" VerticalAlignment="Top" Margin="0,2,0,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding StorageWarning}" TextWrapping="Wrap" />
+                </Grid>
+              </StackPanel>
+              <Border Classes="settingsRule" />
+              <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <StackPanel Classes="adminRowTitle settingsDescription">
+                  <TextBlock Text="{loc:Text AdminNetworkQuota}" Classes="settingsTitle" />
+                  <TextBlock Text="{Binding RetentionText}" Classes="settingsHelp" />
+                </StackPanel>
+                <StackPanel Classes="adminRowDetails" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding CommittedLimit}" IsVisible="{Binding !IsQuotaEditing}" VerticalAlignment="Center" />
+                  <Button x:Name="EditQuotaButton" Classes="iconButton quiet"
+                          VerticalAlignment="Center" Command="{Binding ToggleQuotaEditorCommand}"
+                          ToolTip.Tip="{loc:Text NetworkAdminQuotaEdit}">
+                    <Panel>
+                      <LucideIcon Kind="Pencil" Size="16" IsVisible="{Binding !IsQuotaEditing}" />
+                      <LucideIcon Kind="ChevronUp" Size="16" IsVisible="{Binding IsQuotaEditing}" />
+                    </Panel>
+                  </Button>
+                </StackPanel>
+              </Grid>
+              <StackPanel Spacing="8" IsVisible="{Binding IsQuotaEditing}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" MaxWidth="300" HorizontalAlignment="Left">
+                  <settings:DraftNumberInput x:Name="NetworkQuotaInput" AllowFraction="True" Value="{Binding Quota.Value, Mode=TwoWay}"
+                                            Width="164" />
+                  <ComboBox Grid.Column="1" IsEnabled="{Binding !Quota.HasError}" SelectedIndex="{Binding Quota.UnitIndex, Mode=TwoWay}">
+                    <ComboBoxItem Content="{loc:Text NetworkUnitMegabytes}" />
+                    <ComboBoxItem Content="{loc:Text NetworkUnitGigabytes}" />
+                  </ComboBox>
+                </Grid>
+                <TextBlock Text="{loc:Text NetworkAdminQuotaInvalid}" Classes="errorMessage" IsVisible="{Binding Quota.HasError}" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Text NetworkAdminQuotaHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding QuotaText}" Classes="settingsHelp" TextWrapping="Wrap" />
+              </StackPanel>
+              <TextBlock Text="{loc:Text NetworkUsageNewSettings}" IsVisible="{Binding IsDraftOutdated}"
+                         Classes="settingsHelp" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <StackPanel Classes="settingsField" IsVisible="{Binding ShowCard}">
+          <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+            <TextBlock Text="{loc:Text NetworkAdminPublication}" Classes="adminRowTitle sectionTitle" VerticalAlignment="Center" />
+            <Button Classes="adminRowAction" Content="{loc:Text NetworkAdminConfigureCard}"
+                    Command="{Binding ToggleCardDetailsCommand}" VerticalAlignment="Center" />
+          </Grid>
+          <Border Classes="settingsCard">
+            <StackPanel Classes="settingsField">
+              <TextBlock Text="{Binding CardStatus}" Classes="settingsHelp" TextWrapping="Wrap"
+                         IsVisible="{Binding !IsCardDetailsVisible}" />
+              <StackPanel IsVisible="{Binding IsCardDetailsVisible}" Spacing="8">
+                <TextBlock Text="{Binding AddressStatus}" Classes="settingsHelp" TextWrapping="Wrap" />
+                <TextBlock Text="{loc:Text NetworkAdminPublicAddressHelp}" Classes="settingsHelp" TextWrapping="Wrap" />
+                <servers:NetworkPublicationEditorView DataContext="{Binding Card}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+        <ui:StatusStack>
+          <ui:StatusCard Text="{Binding Error}" EventKey="{Binding ErrorEvent}" IsError="True" IsActive="{Binding !IsConfirmationVisible}" />
+        </ui:StatusStack>
+        <WrapPanel Classes="settingsActions" IsVisible="{Binding HasChanges}" HorizontalAlignment="Right">
+          <Button Classes="quiet" Content="{loc:Text UiDiscardChanges}" Command="{Binding ResetChangesCommand}"
+                  IsEnabled="{Binding CanEdit}" />
+          <Button x:Name="SaveButton" Classes="accent" Content="{loc:Text UiSave}" Command="{Binding SaveCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border IsVisible="{Binding IsConfirmationVisible}" Background="{DynamicResource RokatOverlayBrush}"
+            Padding="20" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+      <Border Classes="adminConfirmation" MaxWidth="520" MaxHeight="320" Background="{DynamicResource RokatPanelBrush}">
+        <Grid RowDefinitions="*,Auto" RowSpacing="12">
+          <ScrollViewer Grid.Row="0" Classes="formScroll">
+            <StackPanel Classes="settingsField">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="{Binding ConfirmationTitle}" Classes="settingsTitle" TextWrapping="Wrap" />
+                <Button x:Name="CloseConfirmationButton" Grid.Column="1" Classes="iconButton quiet"
+                        Command="{Binding CancelConfirmationCommand}" IsEnabled="{Binding CanDismissConfirmation}"
+                        ToolTip.Tip="{loc:Text UiClose}">
+                  <LucideIcon Kind="X" Size="18" />
+                </Button>
+              </Grid>
+              <TextBlock Text="{Binding ConfirmationConsequences}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Error}" Classes="errorMessage" TextWrapping="Wrap"
+                         IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </ScrollViewer>
+          <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+            <Button x:Name="CancelConfirmationButton" Content="{loc:Text Cancel}" Command="{Binding CancelConfirmationCommand}"
+                    IsEnabled="{Binding CanDismissConfirmation}" />
+            <Button Grid.Column="1" x:Name="ConfirmNetworkButton" Classes="danger" HorizontalAlignment="Right"
+                    Command="{Binding ConfirmSaveCommand}" IsEnabled="{Binding CanCommit}" IsVisible="{Binding !NeedsConflictRefresh}">
+              <TextBlock Text="{Binding ConfirmationButtonText}" TextWrapping="Wrap" />
+            </Button>
+            <Button Grid.Column="1" x:Name="RetryConflictRefreshButton" HorizontalAlignment="Right"
+                    Command="{Binding RetryConflictRefreshCommand}" IsVisible="{Binding NeedsConflictRefresh}">
+              <TextBlock Text="{loc:Text UiRetryLoading}" TextWrapping="Wrap" />
+            </Button>
+          </Grid>
+        </Grid>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,349 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:settings="using:Rokat.Desktop.Controls.Settings"
+        xmlns:measurements="clr-namespace:Rokat.Desktop.Controls.Measurements">
+  <Style Selector="ScrollViewer[(Container.Name)=settingsBody], Border[(Container.Name)=settingsBody], Grid[(Container.Name)=settingsBody], StackPanel[(Container.Name)=settingsBody]">
+    <Setter Property="settings:SettingsWidth.TrackBody" Value="True" />
+  </Style>
+  <Style Selector="Border.adminNavigation Button.settingsTab">
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="Padding" Value="8,7,10,7" />
+  </Style>
+  <Style Selector="Border.adminNavigation Button.settingsTab.current:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+  <Style Selector="Border.adminNavigation Button.settingsTab.current LucideIcon">
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+  <Style Selector="Border.adminInset">
+    <Setter Property="Padding" Value="32,24,32,32" />
+  </Style>
+  <Style Selector="Border.adminInsetHeader">
+    <Setter Property="Padding" Value="32,24,32,0" />
+  </Style>
+  <Style Selector="Border.adminTabStrip">
+    <Setter Property="Padding" Value="32,0" />
+  </Style>
+  <Style Selector="WrapPanel.adminTabs">
+    <Setter Property="ItemSpacing" Value="{DynamicResource RokatUiSpacing}" />
+    <Setter Property="LineSpacing" Value="4" />
+  </Style>
+  <!-- The surrounding settings card already provides the outer inset of the first and last rows. -->
+  <Style Selector="ItemsControl.adminTable:not(ItemsControl[ItemCount=0])">
+    <Setter Property="Margin" Value="0,-12" />
+  </Style>
+  <Style Selector="Border.adminTableRow">
+    <Setter Property="Padding" Value="0,12" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector="ItemsControl.adminTable &gt; ContentPresenter:nth-child(1) Border.adminTableRow">
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Border.adminRoleColor">
+    <Setter Property="Width" Value="8" />
+    <Setter Property="Height" Value="8" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style Selector="Border.adminEventIcon">
+    <Setter Property="Width" Value="34" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="CornerRadius" Value="17" />
+    <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.adminEventIcon &gt; LucideIcon">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+  <Style Selector="Grid.adminStat">
+    <Setter Property="ColumnSpacing" Value="12" />
+    <Setter Property="Margin" Value="24,0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Grid.adminStat &gt; LucideIcon">
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Size" Value="22" />
+  </Style>
+  <Style Selector="Grid.adminStat TextBlock.adminStatValue">
+    <Setter Property="FontSize" Value="{DynamicResource RokatPageTitleSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector=".compactAdminStats Grid.adminStat">
+    <Setter Property="Margin" Value="10,0" />
+    <Setter Property="ColumnSpacing" Value="6" />
+  </Style>
+  <Style Selector=".compactAdminStats Grid.adminStat &gt; LucideIcon">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+  <Style Selector=".compactAdminStats Grid.adminStat TextBlock.adminStatValue">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSectionTitleSize}" />
+  </Style>
+  <Style Selector=":is(UserControl).adminActionDialog Border.settingsHeader">
+    <Setter Property="Padding" Value="22,20,22,0" />
+  </Style>
+  <Style Selector=":is(UserControl).adminActionDialog ScrollViewer.settingsContent">
+    <Setter Property="Padding" Value="22" />
+  </Style>
+  <Style Selector="Border.adminActionFooter">
+    <Setter Property="Padding" Value="22,14" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector="Border.adminActionIcon">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="Border.adminActionIcon &gt; LucideIcon">
+    <Setter Property="Size" Value="20" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.adminActionIcon.destructive &gt; LucideIcon">
+    <Setter Property="Foreground" Value="{DynamicResource RokatDangerBrush}" />
+  </Style>
+  <Style Selector="Border.adminConfirmation">
+    <Setter Property="MaxWidth" Value="560" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="{DynamicResource RokatSettingsCardPadding}" />
+    <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style
+      Selector="Border.adminActionFooter Button.danger:not(:disabled), Border.adminConfirmation Button.danger:not(:disabled)">
+    <Setter Property="Background" Value="{DynamicResource RokatDangerBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatDangerForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatDangerBrush}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style
+      Selector="Border.adminActionFooter Button.danger:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter, Border.adminConfirmation Button.danger:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatDangerBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatDangerForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatDangerBrush}" />
+  </Style>
+  <Style
+      Selector="Border.adminActionFooter Button.danger:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter, Border.adminConfirmation Button.danger:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatDangerForegroundBrush}" />
+  </Style>
+  <Style
+      Selector="Border.adminActionFooter Button.danger:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter, Border.adminConfirmation Button.danger:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatDangerBrush}" />
+  </Style>
+  <Style
+      Selector="Border.adminActionFooter Button.danger:focus-visible /template/ ContentPresenter#PART_ContentPresenter, Border.adminConfirmation Button.danger:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+  <Styles.Resources>
+    <!-- Own the row template so Fluent and Rokat do not animate competing hover colours. -->
+    <ControlTheme x:Key="AdminWorkspaceRowTheme" TargetType="Button">
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter x:Name="PART_ContentPresenter"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Padding="{TemplateBinding Padding}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                            RecognizesAccessKey="True" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+  </Styles.Resources>
+  <Style Selector="Border.adminHeaderLoading.spinning.motionAllowed">
+    <Style.Animations>
+      <Animation Duration="0:0:1.2" IterationCount="infinite">
+        <KeyFrame Cue="0%">
+          <Setter Property="RotateTransform.Angle" Value="0" />
+        </KeyFrame>
+        <KeyFrame Cue="100%">
+          <Setter Property="RotateTransform.Angle" Value="360" />
+        </KeyFrame>
+      </Animation>
+    </Style.Animations>
+  </Style>
+  <Style Selector="Border.adminSectionActions">
+    <Setter Property="Padding" Value="32,12" />
+    <Setter Property="Background" Value="{DynamicResource RokatChatSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+  <Style Selector="Grid.adminWorkspaceToolbar, Grid.adminWorkspaceHeader">
+    <Setter Property="ColumnSpacing" Value="{DynamicResource RokatSettingsFieldSpacing}" />
+    <Setter Property="RowSpacing" Value="{DynamicResource RokatUiSpacing}" />
+  </Style>
+  <Style Selector=":is(Control).adminContentColumn">
+    <Setter Property="MaxWidth" Value="{StaticResource RokatSettingsGroupMaxWidth}" />
+  </Style>
+  <Style Selector="StackPanel.adminWorkspaceList">
+    <Setter Property="Spacing" Value="{DynamicResource RokatUiSpacing}" />
+  </Style>
+  <Style Selector="Border.adminWorkspaceSection">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="MaxWidth" Value="{StaticResource RokatSettingsGroupMaxWidth}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.adminWorkspaceRow">
+    <Setter Property="Theme" Value="{StaticResource AdminWorkspaceRowTheme}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource RokatChatSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style
+      Selector="Button.adminWorkspaceRow:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+  </Style>
+  <Style Selector="Button.adminWorkspaceRow.current:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+  </Style>
+  <Style Selector="Button.adminWorkspaceRow:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource RokatPressedBrush}" />
+  </Style>
+  <Style Selector="Button.adminWorkspaceRow.adminTableButton">
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="Margin" Value="-6,-4" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="Border.adminWorkspaceIcon">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="Border.adminWorkspaceIcon &gt; LucideIcon">
+    <Setter Property="Size" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.adminWorkspaceEmpty">
+    <Setter Property="Padding" Value="24" />
+    <Setter Property="Background" Value="{DynamicResource RokatChatSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+  </Style>
+  <Style Selector="Border.adminWorkspaceBadge">
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="Background" Value="{DynamicResource RokatSurfaceBrush}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.adminWorkspaceMeta">
+    <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="Border.adminPreviewFrame">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource RokatControlBorderThickness}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+  </Style>
+  <Style Selector="TextBlock.adminAppearanceError">
+    <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+  </Style>
+  <Style Selector="Border.adminListRow">
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="0,12" />
+    <Setter Property="CornerRadius" Value="0" />
+  </Style>
+  <Style Selector="measurements|SegmentedTrack.adminMeter">
+    <Setter Property="Height" Value="{DynamicResource RokatMeterTrackHeight}" />
+    <Setter Property="SegmentWidth" Value="{DynamicResource RokatMeterSegmentWidth}" />
+    <Setter Property="SegmentGap" Value="{DynamicResource RokatMeterSegmentGap}" />
+    <Setter Property="ActiveBrush" Value="{DynamicResource RokatTextBrush}" />
+    <Setter Property="InactiveBrush" Value="{DynamicResource RokatTrackBrush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style
+      Selector="WrapPanel.adminRowActions, Button.adminRowAction, TextBlock.adminRowValue, StackPanel.adminRowDetails">
+    <Setter Property="Grid.Column" Value="1" />
+  </Style>
+  <Style Selector="WrapPanel.adminRowActions">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+  </Style>
+  <Style Selector="Grid.adminFlexibleRow">
+    <Setter Property="ColumnSpacing" Value="{DynamicResource RokatSettingsFieldSpacing}" />
+  </Style>
+  <Style Selector="Button.adminRowAction">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+  </Style>
+  <Style Selector="StackPanel.adminHeaderActions">
+    <Setter Property="Spacing" Value="{DynamicResource RokatUiSpacing}" />
+  </Style>
+  <Style Selector=":is(UserControl).stackedAdminFooter Grid.adminSaveFooter">
+    <Setter Property="RowSpacing" Value="{DynamicResource RokatUiSpacing}" />
+  </Style>
+  <Style Selector=":is(UserControl).stackedAdminFooter Grid.adminSaveFooter &gt; StackPanel.adminRowTitle">
+    <Setter Property="Grid.ColumnSpan" Value="2" />
+  </Style>
+  <Style Selector=":is(UserControl).stackedAdminFooter Grid.adminSaveFooter &gt; WrapPanel.adminRowActions">
+    <Setter Property="Grid.Column" Value="0" />
+    <Setter Property="Grid.Row" Value="1" />
+    <Setter Property="Grid.ColumnSpan" Value="2" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector=".stackedAdminRows Grid.adminFlexibleRow">
+    <Setter Property="RowSpacing" Value="{DynamicResource RokatUiSpacing}" />
+  </Style>
+  <Style Selector=".stackedAdminRows Grid.adminRowTitle, .stackedAdminRows StackPanel.adminRowTitle, .stackedAdminRows TextBlock.adminRowTitle">
+    <Setter Property="Grid.ColumnSpan" Value="2" />
+  </Style>
+  <Style
+      Selector=".stackedAdminRows WrapPanel.adminRowActions, .stackedAdminRows Button.adminRowAction, .stackedAdminRows TextBlock.adminRowValue, .stackedAdminRows StackPanel.adminRowDetails">
+    <Setter Property="Grid.Column" Value="0" />
+    <Setter Property="Grid.Row" Value="1" />
+    <Setter Property="Grid.ColumnSpan" Value="2" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings Border.adminInset">
+    <Setter Property="Padding" Value="24,24,24,32" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings Border.adminInsetHeader">
+    <Setter Property="Padding" Value="24,24,24,0" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings Border.adminTabStrip">
+    <Setter Property="Padding" Value="24,0" />
+  </Style>
+  <Style Selector=":is(UserControl).narrowSettings Border.adminSectionActions">
+    <Setter Property="Padding" Value="24,12" />
+  </Style>
+  <Style Selector=":is(UserControl).compactAdminHeader StackPanel.adminHeaderActions">
+    <Setter Property="Spacing" Value="4" />
+  </Style>
+  <Style Selector=":is(UserControl).compactAdminHeader Button#DraftSectionsButton">
+    <Setter Property="Padding" Value="4,6" />
+  </Style>
+</Styles>

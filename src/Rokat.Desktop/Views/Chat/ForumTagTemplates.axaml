@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:loc="using:Rokat.Desktop.Localization"
+                    xmlns:sys="using:System"
+                    xmlns:chat="clr-namespace:Rokat.Desktop.Views.Chat">
+  <ItemsPanelTemplate x:Key="ForumTagWrapPanelTemplate">
+    <WrapPanel />
+  </ItemsPanelTemplate>
+  <DataTemplate x:Key="ForumSelectedTagTemplate" x:DataType="sys:String">
+    <Button Classes="forumTag selected"
+            Command="{Binding $parent[chat:ForumTagChoices].ItemCommand}"
+            CommandParameter="{Binding}" ToolTip.Tip="{loc:Text ForumRemoveTag}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="5">
+        <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <LucideIcon Grid.Column="1" Kind="X" Size="12" VerticalAlignment="Center" />
+      </Grid>
+    </Button>
+  </DataTemplate>
+  <DataTemplate x:Key="ForumAvailableTagTemplate" x:DataType="sys:String">
+    <Button Classes="forumTag" ToolTip.Tip="{Binding}"
+            Command="{Binding $parent[chat:ForumTagChoices].ItemCommand}"
+            CommandParameter="{Binding}">
+      <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+    </Button>
+  </DataTemplate>
+</ResourceDictionary>

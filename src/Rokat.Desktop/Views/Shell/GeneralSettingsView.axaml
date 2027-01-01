@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:views="using:Rokat.Desktop.Views.Shell"
+             xmlns:profile="using:Rokat.Desktop.ViewModels.Profile"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Shell.GeneralSettingsView" x:DataType="shell:GeneralSettingsViewModel"
+             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="Button.historyDelete">
+      <Setter Property="Foreground" Value="{DynamicResource RokatDangerBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer Classes="settingsContent" HorizontalScrollBarVisibility="Disabled"
+                Container.Name="settingsBody" Container.Sizing="Width">
+    <Grid>
+    <StackPanel Classes="settingsPage">
+      <StackPanel Classes="settingsGroups">
+        <GroupBox x:Name="StartupGroup" Classes="settingsGroup" Header="{loc:Text SettingsStartupGroup}">
+          <StackPanel>
+            <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+              <LucideIcon Kind="Languages" Classes="settingsIcon" />
+              <TextBlock Grid.Column="1" Text="{loc:Text Language}" Classes="settingsTitle" />
+              <ListBox x:Name="LanguagePicker" Grid.Column="2" Classes="settingsChoices" VerticalAlignment="Center"
+                       SelectedIndex="{Binding LanguageIndex, Source={x:Static loc:LocalizationService.Current}, Mode=TwoWay}">
+                <ListBoxItem Content="RU" ToolTip.Tip="Русский" />
+                <ListBoxItem Content="EN" ToolTip.Tip="English" />
+              </ListBox>
+            </Grid>
+            <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding AutoConnectLastServer, Mode=TwoWay}">
+              <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="PlugZap" Classes="settingsIcon" />
+                <TextBlock Grid.Column="1" Text="{loc:Text AutoConnectLastServer}" Classes="settingsTitle" />
+              </Grid>
+            </ToggleSwitch>
+            <ToggleSwitch Classes="settingsSwitch" IsVisible="{Binding IsWindowsStartupSupported}"
+                          IsEnabled="{Binding CanChangeWindowsStartup}"
+                          IsChecked="{Binding LaunchAtWindowsStartup, Mode=OneWay}"
+                          IsCheckedChanged="OnWindowsStartupCheckedChanged">
+              <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Power" Classes="settingsIcon" />
+                <TextBlock Grid.Column="1" Text="{loc:Text WindowsStartup}" Classes="settingsTitle" />
+              </Grid>
+            </ToggleSwitch>
+            <ui:StatusStack>
+              <ui:StatusCard Text="{loc:Text {Binding WindowsStartupStatusText}}" IsError="True"
+                             EventKey="{Binding WindowsStartupStatusText}"
+                             DismissCommand="{Binding DismissWindowsStartupStatusCommand}" />
+            </ui:StatusStack>
+            <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+              <LucideIcon Kind="AppWindow" Classes="settingsIcon" />
+              <TextBlock Grid.Column="1" Text="{loc:Text WindowCloseBehavior}" Classes="settingsTitle"
+                         TextWrapping="Wrap" VerticalAlignment="Center" />
+              <ComboBox x:Name="WindowCloseBehaviorPicker" Grid.Column="2"
+                        ItemsSource="{Binding WindowCloseBehaviorOptions}"
+                        SelectedIndex="{Binding WindowCloseBehaviorIndex, Mode=TwoWay}"
+                        VerticalAlignment="Center" AutomationProperties.Name="{loc:Text WindowCloseBehavior}">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="shell:WindowCloseBehaviorOption">
+                    <TextBlock Text="{loc:Text {Binding Label}}" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+          </StackPanel>
+        </GroupBox>
+        <GroupBox Classes="settingsGroup" Header="{loc:Text SettingsPerformanceGroup}">
+          <StackPanel>
+            <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding PerformanceModeEnabled, Mode=TwoWay}">
+              <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="MemoryStick" Classes="settingsIcon" />
+                <StackPanel Grid.Column="1" Classes="settingsDescription">
+                  <TextBlock Text="{loc:Text PerformanceMode}" Classes="settingsTitle" />
+                  <TextBlock Text="{loc:Text PerformanceModeHint}" Classes="settingsHelp" />
+                </StackPanel>
+              </Grid>
+            </ToggleSwitch>
+            <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding UseCpuScreenProcessing, Mode=TwoWay}">
+              <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Monitor" Classes="settingsIcon" />
+                <StackPanel Grid.Column="1" Classes="settingsDescription">
+                  <TextBlock Text="{loc:Text UseCpuScreenProcessing}" Classes="settingsTitle" />
+                  <TextBlock Text="{loc:Text UseCpuScreenProcessingHint}" Classes="settingsHelp" />
+                </StackPanel>
+              </Grid>
+            </ToggleSwitch>
+            <StackPanel Classes="settingsField">
+              <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+                <LucideIcon Kind="Archive" Classes="settingsIcon" />
+                <StackPanel Grid.Column="1" Classes="settingsDescription">
+                  <TextBlock Text="{loc:Text CacheTitle}" Classes="settingsTitle" />
+                  <TextBlock Text="{loc:Text CacheHint}" Classes="settingsHelp" />
+              </StackPanel>
+              <Button Grid.Column="2" Command="{Binding ClearCacheCommand}" Content="{loc:Text ClearCache}"
+                      VerticalAlignment="Center" />
+              </Grid>
+              <ui:StatusStack>
+                <ui:StatusCard Text="{loc:Text {Binding CacheStatusText}}"
+                               IsError="{Binding CacheStatusIsError}" IsPending="{Binding IsClearingCache}"
+                               EventKey="{Binding CacheStatusText}" DismissCommand="{Binding DismissCacheStatusCommand}" />
+              </ui:StatusStack>
+            </StackPanel>
+          </StackPanel>
+        </GroupBox>
+        <GroupBox Classes="settingsGroup" Header="{loc:Text ProfilePrivacy}">
+          <StackPanel Classes="settingsField" x:DataType="profile:NetworkSettingsViewModel"
+                      DataContext="{Binding $parent[views:SettingsView].((shell:MainWindowViewModel)DataContext).NetworkSettings}">
+            <ToggleSwitch x:Name="RecommendationsSwitch" Classes="settingsSwitch"
+                          IsChecked="{Binding RecommendationsEnabled, Mode=TwoWay}" IsEnabled="{Binding !IsBusy}">
+              <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Compass" Classes="settingsIcon" />
+                <StackPanel Grid.Column="1" Classes="settingsDescription">
+                  <TextBlock Text="{loc:Text NetworkUserRecommendations}" Classes="settingsTitle" />
+                  <TextBlock Text="{loc:Text NetworkUserRecommendationsHelp}" Classes="settingsHelp" />
+                  <TextBlock Text="{loc:Text NetworkUserWithdrawalPending}" Classes="settingsHelp" IsVisible="{Binding IsWithdrawalPending}" />
+                </StackPanel>
+              </Grid>
+            </ToggleSwitch>
+            <ui:StatusStack>
+              <ui:StatusCard Text="{Binding Error}" EventKey="{Binding ErrorEvent}" IsError="True" />
+            </ui:StatusStack>
+          </StackPanel>
+        </GroupBox>
+        <GroupBox Classes="settingsGroup" Header="{loc:Text SettingsPersonalData}">
+          <StackPanel Classes="settingsField">
+            <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*,Auto">
+              <LucideIcon Kind="MessagesSquare" Classes="settingsIcon" />
+              <StackPanel Grid.Column="1" Classes="settingsDescription">
+                <TextBlock Text="{loc:Text DeleteChatsTitle}" Classes="settingsTitle" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="quiet historyDelete" Command="{Binding RequestDeleteChatsCommand}"
+                      IsVisible="{Binding !IsDeleteChatsConfirmationVisible}" Content="{loc:Text SettingsDeleteHistory}"
+                      VerticalAlignment="Center" />
+            </Grid>
+            <Border Classes="adminConfirmation" IsVisible="{Binding IsDeleteChatsConfirmationVisible}">
+              <StackPanel Classes="settingsField">
+                <TextBlock Text="{loc:Text DeleteChatsConfirmation}" TextWrapping="Wrap" />
+                <WrapPanel Classes="settingsActions">
+                  <Button Classes="danger" Content="{loc:Text DeleteChatsConfirm}"
+                          Command="{Binding ConfirmDeleteChatsCommand}" />
+                  <Button Classes="quiet" Content="{loc:Text Cancel}"
+                          Command="{Binding CancelDeleteChatsCommand}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <ui:StatusStack>
+              <ui:StatusCard Text="{loc:Text {Binding DeleteChatsStatusText}}"
+                             IsError="{Binding DeleteChatsStatusIsError}" IsPending="{Binding IsDeletingChats}"
+                             EventKey="{Binding DeleteChatsStatusText}"
+                             DismissCommand="{Binding DismissDeleteChatsStatusCommand}" />
+            </ui:StatusStack>
+          </StackPanel>
+        </GroupBox>
+      </StackPanel>
+    </StackPanel>
+    </Grid>
+
+  </ScrollViewer>
+</UserControl>

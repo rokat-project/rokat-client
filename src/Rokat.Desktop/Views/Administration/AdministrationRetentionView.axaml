@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationRetentionView"
+             x:DataType="administration:AdministrationViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+  </UserControl.Styles>
+  <ScrollViewer Classes="settingsContent" HorizontalScrollBarVisibility="Disabled"
+                Container.Name="settingsBody" Container.Sizing="Width">
+    <StackPanel Classes="settingsPage settingsBlocks" IsEnabled="{Binding CanEdit}">
+      <StackPanel Classes="settingsField">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AdminTabRetention}" />
+        <Border Classes="settingsCard">
+          <StackPanel Classes="settingsRows">
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Classes="adminRowTitle settingsDescription settingsCopy" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text UiMessages}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminStorageMessagesHelp}" Classes="settingsHelp" />
+              </StackPanel>
+              <StackPanel Classes="adminRowDetails" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <NumericUpDown Value="{Binding RetentionDays}" Minimum="0" Maximum="36500"
+                               Width="110" TextAlignment="Right" ShowButtonSpinner="False" FormatString="0" />
+                <TextBlock Text="{loc:Text AdminStorageDayUnit}" Classes="settingsHelp" Width="40" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="settingsRule" />
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Classes="adminRowTitle settingsDescription settingsCopy" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text AdminStorageUsers}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminStorageUsersHelp}" Classes="settingsHelp" />
+              </StackPanel>
+              <StackPanel Classes="adminRowDetails" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <NumericUpDown Value="{Binding UserRetentionDays}" Minimum="0" Maximum="36500"
+                               Width="110" TextAlignment="Right" ShowButtonSpinner="False" FormatString="0" />
+                <TextBlock Text="{loc:Text AdminStorageDayUnit}" Classes="settingsHelp" Width="40" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="settingsRule" />
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Classes="adminRowTitle settingsDescription settingsCopy" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text AdminStorageProfileRetention}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminStorageProfilesHelp}" Classes="settingsHelp" />
+              </StackPanel>
+              <StackPanel Classes="adminRowDetails" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <NumericUpDown Value="{Binding AvatarRetentionDays}" Minimum="0" Maximum="2147483647"
+                               Width="110" TextAlignment="Right" ShowButtonSpinner="False" FormatString="0" />
+                <TextBlock Text="{loc:Text AdminStorageDayUnit}" Classes="settingsHelp" Width="40" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="settingsRule" />
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Classes="adminRowTitle settingsDescription settingsCopy" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text AdminStorageDevices}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminStorageDevicesHelp}" Classes="settingsHelp" />
+              </StackPanel>
+              <StackPanel Classes="adminRowDetails" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <NumericUpDown Value="{Binding DeviceHistoryRetentionDays}" Minimum="1" Maximum="2147483647"
+                               Width="110" TextAlignment="Right" ShowButtonSpinner="False" FormatString="0" />
+                <TextBlock Text="{loc:Text AdminStorageDayUnit}" Classes="settingsHelp" Width="40" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="settingsRule" />
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Classes="adminRowTitle settingsDescription settingsCopy" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text AdminStorageNetworkRetention}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminStorageNetworkRetentionHelp}" Classes="settingsHelp" />
+                <TextBlock Text="{Binding NetworkRetentionReductionText}" Classes="settingsHelp"
+                           IsVisible="{Binding IsNetworkRetentionReduced}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Classes="adminRowDetails" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <NumericUpDown Value="{Binding NetworkRetentionDays}" Minimum="1" Maximum="36500"
+                               Width="110" TextAlignment="Right" ShowButtonSpinner="False" FormatString="0" />
+                <TextBlock Text="{loc:Text AdminStorageDayUnit}" Classes="settingsHelp" Width="40" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="settingsRule" />
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Classes="adminRowTitle settingsDescription settingsCopy" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text AdminStorageLogs}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminStorageLogsHelp}" Classes="settingsHelp" />
+              </StackPanel>
+              <StackPanel Classes="adminRowDetails" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <NumericUpDown Value="{Binding LogRetentionDays}" Minimum="1" Maximum="2147483647"
+                               Width="110" TextAlignment="Right" ShowButtonSpinner="False" FormatString="0" />
+                <TextBlock Text="{loc:Text AdminStorageDayUnit}" Classes="settingsHelp" Width="40" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="settingsRule" />
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Classes="adminRowTitle settingsDescription settingsCopy" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text AdminStorageServiceData}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminStorageServiceDataHelp}" Classes="settingsHelp" />
+              </StackPanel>
+              <StackPanel Classes="adminRowDetails" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <NumericUpDown Value="{Binding ServiceRetentionDays}" Minimum="1" Maximum="2147483647"
+                               Width="110" TextAlignment="Right" ShowButtonSpinner="False" FormatString="0" />
+                <TextBlock Text="{loc:Text AdminStorageDayUnit}" Classes="settingsHelp" Width="40" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Classes="settingsField">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AdminStorageDiskProtection}" />
+        <Border Classes="settingsCard">
+          <StackPanel Classes="settingsRows">
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <StackPanel Classes="adminRowTitle settingsDescription settingsCopy" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Text AdminStorageFreeSpace}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminStorageFreeSpaceHelp}" Classes="settingsHelp" />
+              </StackPanel>
+              <StackPanel Classes="adminRowDetails" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <NumericUpDown Value="{Binding MinimumFreeDiskPercent}" Minimum="1" Maximum="99"
+                               Width="110" TextAlignment="Right" ShowButtonSpinner="False" FormatString="0" />
+                <TextBlock Text="%" Classes="settingsHelp" Width="40" VerticalAlignment="Center" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" IsVisible="{Binding IsDiskSpaceLow}">
+              <LucideIcon Kind="TriangleExclamationPoint" Classes="settingsIcon"
+                          Foreground="{DynamicResource RokatWarningBrush}" />
+              <TextBlock Grid.Column="1" Text="{loc:Text AdminStorageDiskLow}" TextWrapping="Wrap" />
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Classes="settingsField" IsVisible="{Binding SupportsSqliteCompaction}">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AdminStorageMaintenance}" />
+        <Border Classes="settingsCard">
+          <StackPanel Classes="settingsRows">
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <TextBlock Classes="adminRowTitle settingsHelp" Text="{loc:Text AdminSqliteCompactHelp}" MaxWidth="570"
+                         HorizontalAlignment="Left" VerticalAlignment="Center" />
+              <Button Classes="adminRowAction" Content="{loc:Text AdminSqliteCompact}" Command="{Binding CompactSqliteCommand}" />
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

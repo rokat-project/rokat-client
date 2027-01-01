@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="using:Rokat.Desktop.ViewModels.Chat"
+             x:Class="Rokat.Desktop.Views.Chat.DirectMessageSearchView"
+             x:DataType="chat:DirectMessagesViewModel">
+  <Border Classes="rokatPanel" Background="{DynamicResource RokatPanelBrush}"
+          BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1" Padding="16">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBlock Text="{loc:Text DirectMessagesSearch}" FontWeight="SemiBold"
+                   VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Grid.Column="1" Classes="iconButton quiet" Command="{Binding CloseSearchCommand}"
+                ToolTip.Tip="{loc:Text UiClose}">
+          <LucideIcon Kind="X" Size="18" />
+        </Button>
+      </Grid>
+      <TextBox x:Name="SearchInput" Grid.Row="1" Text="{Binding Search, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+               PlaceholderText="{loc:Text DirectMessagesSearch}" MaxLength="200" />
+      <TextBlock Grid.Row="2" Text="{loc:Text {Binding SearchStatus}}" IsVisible="{Binding HasSearchQuery}"
+                 Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+      <ListBox Grid.Row="3" ItemsSource="{Binding SearchResults}" Background="Transparent" BorderThickness="0"
+               Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0" />
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="chat:DirectMessageRow">
+            <Button Classes="quiet" Click="OnResultClick" HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch" Padding="8,10" Margin="0,0,0,6">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{loc:Text {Binding Author}}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding PlainText}" TextWrapping="Wrap" MaxLines="5"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{loc:Text {Binding TimeTooltip}}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                           Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+  </Border>
+</UserControl>

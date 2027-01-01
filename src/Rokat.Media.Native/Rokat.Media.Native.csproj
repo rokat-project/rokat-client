@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64' Or ('$(RuntimeIdentifier)' == '' And '$(OS)' == 'Windows_NT')">
+    <NativeAudioPayload Include="../Rokat.Native.WebRtcApm/runtimes/win-x64/RokatWebRtcApm.dll"
+                        ExpectedHash="EFFCACEF81898315F3A23821AB76D0363971B357052515604B80DF1C7BA2F8BF"/>
+    <NativeAudioPayload Include="../Rokat.Native.WebRtcApm/runtimes/win-x64/webrtc-audio-processing-3-1.dll"
+                        ExpectedHash="F5603C61CCC5E7FB05783704742D3F5CA0FD8246DCEB5B9A8A512CBBABEF67D7"/>
+    <NativeAudioPayload Include="../Rokat.Native.MiniAudio/runtimes/win-x64/RokatMiniAudio.dll"
+                        ExpectedHash="2B4F8C5CBDDBFB2C42C1E18BBAE52BEE2703E9D81FB95C64E9EDFCBF13F7249D"/>
+    <Content Include="@(NativeAudioPayload)"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="../Rokat.Native.WebRtcApm/licenses/**/*" Link="licenses/audio/WebRtc/%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    <Content Include="../Rokat.Native.MiniAudio/licenses/**/*" Link="licenses/audio/MiniAudio/%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <Target Name="VerifyNativeAudioPayload" BeforeTargets="PrepareForBuild" Condition="'@(NativeAudioPayload)' != ''">
+    <GetFileHash Files="@(NativeAudioPayload)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="NativeAudioHash"/>
+    </GetFileHash>
+    <Error Condition="'%(NativeAudioHash.FileHash)' != '%(NativeAudioHash.ExpectedHash)'"
+           Text="Native audio payload checksum mismatch: %(NativeAudioHash.Identity)."/>
+  </Target>
+</Project>

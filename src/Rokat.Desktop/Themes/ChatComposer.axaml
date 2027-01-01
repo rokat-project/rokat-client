@@ -1,0 +1,27 @@
+<Styles xmlns="https://github.com/avaloniaui">
+  <Style Selector="Border.composerFrame">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatInputBorderBrush}" />
+  </Style>
+  <Style Selector="Border.composerFocus">
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Panel.composerFrameHost:focus-within &gt; Border.composerFocus">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style
+    Selector="TextBox.chatComposer /template/ Border, TextBox.chatComposer:pointerover /template/ Border, TextBox.chatComposer:focus-within /template/ Border">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.composerAction">
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style
+    Selector="Button.composerAction:pointerover:not(:disabled), Button.composerAction:focus-visible:not(:disabled)">
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style Selector="TextBox.chatComposer /template/ TextBlock#PART_Placeholder">
+    <Setter Property="TextWrapping" Value="NoWrap" /><Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+</Styles>

@@ -1,0 +1,159 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             x:Class="Rokat.Desktop.Controls.Files.FileVideoPlayerView"
+             MinWidth="240" MinHeight="180" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+  <Panel>
+    <Panel.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+          <ResourceInclude Source="/Themes/FileVideoControls.axaml" />
+        </ResourceDictionary.MergedDictionaries>
+      </ResourceDictionary>
+    </Panel.Resources>
+    <Panel.Styles>
+      <!-- Scoped styles outrank the application's general Button padding, minimum size and presenter borders. -->
+      <Style Selector="Button.fileVideoChrome">
+        <Setter Property="MinWidth" Value="0" /><Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" /><Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+      </Style>
+      <Style Selector="Button.fileVideoAction">
+        <Setter Property="Width" Value="24" /><Setter Property="Height" Value="24" />
+      </Style>
+      <Style Selector="Button.fileVideoChrome.fileAudioStart">
+        <Setter Property="Width" Value="36" /><Setter Property="Height" Value="36" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="Background" Value="{DynamicResource RokatAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource RokatAccentForegroundBrush}" />
+      </Style>
+      <Style Selector="Button.fileAudioStart:pointerover:not(:disabled) /template/ Border#ActionSurface">
+        <Setter Property="Background" Value="{DynamicResource RokatAccentHoverBrush}" />
+      </Style>
+      <Style Selector="Button.fileAudioStart:pressed:not(:disabled) /template/ Border#ActionSurface">
+        <Setter Property="Background" Value="{DynamicResource RokatAccentPressedBrush}" />
+      </Style>
+      <Style Selector="Button.fileVideoChrome.fileAudioCoverStart">
+        <Setter Property="Width" Value="30" /><Setter Property="Height" Value="30" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="Background" Value="{DynamicResource RokatMediaCanvasBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource RokatMediaCanvasTextBrush}" />
+        <Setter Property="Opacity" Value="0.85" />
+      </Style>
+      <Style Selector="Button.fileAudioCoverStart:pointerover:not(:disabled) /template/ Border#ActionSurface">
+        <Setter Property="Opacity" Value="0.95" />
+      </Style>
+      <Style Selector="Button.fileAudioCoverStart:pressed:not(:disabled) /template/ Border#ActionSurface">
+        <Setter Property="Opacity" Value="1" />
+      </Style>
+      <Style Selector="Button.fileVideoStart">
+        <Setter Property="Width" Value="44" /><Setter Property="Height" Value="44" />
+        <Setter Property="CornerRadius" Value="22" /><Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource RokatFloatingBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+      </Style>
+    </Panel.Styles>
+    <Border x:Name="PlayerBorder" CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True"
+            Background="{DynamicResource RokatPanelBrush}" Padding="1" MinHeight="180">
+      <Grid x:Name="PlayerSurface" RowDefinitions="*,52" Focusable="True"
+            Background="{DynamicResource RokatPanelBrush}">
+        <Grid x:Name="VideoCanvas" MinHeight="128" Background="{DynamicResource RokatMediaCanvasBrush}"
+              Tapped="OnCanvasTapped">
+          <loading:LoadingSkeleton Kind="Image" x:Name="PosterPlaceholder" IsVisible="False" />
+          <Image x:Name="VideoImage" Stretch="Uniform" IsHitTestVisible="False" />
+        </Grid>
+        <StackPanel Grid.Row="0" x:Name="StatusPanel" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="16,8"
+                    Spacing="8" MaxWidth="320">
+          <Border x:Name="StatusMessage" IsVisible="False" Background="{DynamicResource RokatFloatingBrush}"
+                  CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10,6">
+            <TextBlock x:Name="StatusText" Foreground="{DynamicResource RokatTextBrush}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}"
+                       TextWrapping="Wrap" TextAlignment="Center" MaxLines="2" />
+          </Border>
+          <Button x:Name="StartButton" Classes="fileVideoChrome fileVideoStart"
+                  Theme="{StaticResource FileVideoPlayButton}" HorizontalAlignment="Center" Click="OnStatusActionClick">
+            <LucideIcon x:Name="StartIcon" Kind="Play" Size="24" />
+          </Button>
+        </StackPanel>
+        <Border Grid.Row="0" x:Name="PlaybackBadge" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
+                Background="{DynamicResource RokatPanelBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+                Padding="8,4" IsVisible="False" IsHitTestVisible="False">
+          <TextBlock x:Name="BadgeText" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                     Foreground="{DynamicResource RokatTextBrush}" />
+        </Border>
+        <Border Grid.Row="0" x:Name="SeekPreview" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="8,0,8,4"
+                Background="{DynamicResource RokatPanelBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+                Padding="8,3" IsVisible="False" IsHitTestVisible="False">
+          <TextBlock x:Name="SeekPreviewText" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                     Foreground="{DynamicResource RokatTextBrush}" />
+        </Border>
+        <Border x:Name="TransportPanel" Grid.Row="1" VerticalAlignment="Stretch" Margin="4" Padding="6,0,6,2"
+                CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource RokatPanelBrush}">
+          <Grid x:Name="TransportLayout" RowDefinitions="18,24" ColumnDefinitions="24,24,*,24,Auto,24"
+                ColumnSpacing="2">
+            <Border x:Name="AudioCoverFrame" Grid.Column="0" Grid.RowSpan="3" Width="56" Height="56"
+                    CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True"
+                    VerticalAlignment="Center" IsVisible="False">
+              <Image x:Name="AudioCoverImage" Stretch="UniformToFill" IsHitTestVisible="False" />
+            </Border>
+            <StackPanel x:Name="AudioNamePanel" Grid.Column="1" Grid.ColumnSpan="2" IsVisible="False"
+                        VerticalAlignment="Center">
+              <TextBlock x:Name="AudioNameText"
+                         FontSize="{DynamicResource RokatSecondaryFontSize}" FontWeight="SemiBold"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="AudioArtistText" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                         Foreground="{DynamicResource RokatMutedBrush}" TextTrimming="CharacterEllipsis"
+                         IsVisible="False" />
+            </StackPanel>
+            <Button Grid.Row="0" x:Name="AudioDownloadButton" Grid.Column="3" Classes="fileVideoChrome fileVideoAction"
+                    Theme="{StaticResource FileVideoButton}"
+                    Height="18" HorizontalAlignment="Right" IsVisible="False" Click="OnAudioDownloadClick"
+                    ToolTip.Tip="{loc:Text UiDownloadOriginal}">
+              <LucideIcon Kind="Download" Size="15" />
+            </Button>
+            <Slider Grid.Column="0" Grid.Row="0" x:Name="SeekSlider" Grid.ColumnSpan="6" Theme="{StaticResource FileVideoSlider}" Minimum="0"
+                    Maximum="1"
+                    ValueChanged="OnSeekChanged" IsEnabled="False" />
+            <Button Grid.Column="0" x:Name="PlayButton" Grid.Row="1" Classes="fileVideoChrome fileVideoAction"
+                    Theme="{StaticResource FileVideoButton}" Click="OnPlayClick">
+              <LucideIcon x:Name="PlayIcon" Kind="Play" Size="16"
+                          Foreground="{Binding Foreground, ElementName=PlayButton}" />
+            </Button>
+            <Button x:Name="StopButton" Grid.Row="1" Grid.Column="1" Classes="fileVideoChrome fileVideoAction"
+                    Theme="{StaticResource FileVideoButton}" Click="OnStopClick"
+                    ToolTip.Tip="{loc:Text FileVideoStop}">
+              <LucideIcon Kind="Square" Size="12" />
+            </Button>
+            <TextBlock x:Name="TimeText" Grid.Row="1" Grid.Column="2"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}" Margin="4,0"
+                       Foreground="{DynamicResource RokatMutedBrush}"
+                       Text="—:—" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="0" Grid.Row="0" x:Name="PlaybackRateButton" Classes="fileVideoChrome" Theme="{StaticResource FileVideoButton}"
+                    IsVisible="False"
+                    Width="40" Height="18" FontSize="{DynamicResource RokatSecondaryFontSize}" Content="1×"
+                    Click="OnPlaybackRateClick"
+                    ToolTip.Tip="{loc:Text VoiceMessagePlaybackRate}" />
+            <Button x:Name="MuteButton" Grid.Row="1" Grid.Column="3" Classes="fileVideoChrome fileVideoAction"
+                    Theme="{StaticResource FileVideoButton}" Click="OnMuteClick">
+              <LucideIcon x:Name="VolumeIcon" Kind="Volume2" Size="15" />
+            </Button>
+            <Slider x:Name="VolumeSlider" Grid.Row="1" Grid.Column="4" Theme="{StaticResource FileVideoSlider}"
+                    Width="56" VerticalAlignment="Center"
+                    Minimum="0" Maximum="100" Value="70" ValueChanged="OnVolumeChanged" SmallChange="5"
+                    LargeChange="10"
+                    ToolTip.Tip="{loc:Text VideoVolume}" />
+            <Button x:Name="FullscreenButton" Grid.Row="1" Grid.Column="5" Classes="fileVideoChrome fileVideoAction"
+                    Theme="{StaticResource FileVideoButton}" Click="OnFullscreenClick">
+              <LucideIcon x:Name="FullscreenIcon" Kind="Maximize" Size="15" />
+            </Button>
+          </Grid>
+        </Border>
+      </Grid>
+    </Border>
+    <!-- The outline is above the clipped media and transport backgrounds. -->
+    <Border CornerRadius="{DynamicResource ControlCornerRadius}" BorderBrush="{DynamicResource RokatBorderBrush}"
+            BorderThickness="1" IsHitTestVisible="False" />
+  </Panel>
+</UserControl>

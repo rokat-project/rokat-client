@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:brand="using:Rokat.Desktop.Controls.Brand"
+             x:Class="Rokat.Desktop.Controls.Brand.BrandDotField"
+             Focusable="False" IsHitTestVisible="False" ClipToBounds="True">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <LinearGradientBrush x:Key="BrandDotFill" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#6543AB" Offset="0" />
+            <GradientStop Color="#2263A8" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="BrandHeaderGlow" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#005B45C8" Offset="0" />
+            <GradientStop Color="#125B45C8" Offset="0.32" />
+            <GradientStop Color="#285B45C8" Offset="0.72" />
+            <GradientStop Color="#322772B7" Offset="1" />
+          </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <LinearGradientBrush x:Key="BrandDotFill" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#B69AFF" Offset="0" />
+            <GradientStop Color="#77C9F6" Offset="1" />
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="BrandHeaderGlow" StartPoint="0%,50%" EndPoint="100%,50%">
+            <GradientStop Color="#007B61FF" Offset="0" />
+            <GradientStop Color="#187B61FF" Offset="0.32" />
+            <GradientStop Color="#507B61FF" Offset="0.72" />
+            <GradientStop Color="#805979DA" Offset="1" />
+          </LinearGradientBrush>
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Border#GlowBackground">
+      <Setter Property="Background">
+        <RadialGradientBrush Center="55%,50%" RadiusX="45%" RadiusY="49%">
+          <GradientStop Color="#167B61FF" Offset="0" />
+          <GradientStop Color="#0B5CC2FF" Offset="0.48" />
+          <GradientStop Color="#005CC2FF" Offset="1" />
+        </RadialGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Border#DotFade">
+      <Setter Property="OpacityMask">
+        <RadialGradientBrush Center="55%,50%" RadiusX="45%" RadiusY="49%">
+          <GradientStop Color="#BFFFFFFF" Offset="0" />
+          <GradientStop Color="#70FFFFFF" Offset="0.55" />
+          <GradientStop Color="#00FFFFFF" Offset="1" />
+        </RadialGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="brand|BrandDotField.header Border#GlowBackground">
+      <Setter Property="Background" Value="{DynamicResource BrandHeaderGlow}" />
+    </Style>
+    <Style Selector="brand|BrandDotField.header Border#DotFade">
+      <Setter Property="OpacityMask">
+        <LinearGradientBrush StartPoint="0%,50%" EndPoint="100%,50%">
+          <GradientStop Color="#00FFFFFF" Offset="0" />
+          <GradientStop Color="#C0FFFFFF" Offset="0.50" />
+          <GradientStop Color="#FFFFFFFF" Offset="1" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+  <Grid>
+    <Border x:Name="GlowBackground" />
+    <Border x:Name="DotFade" Opacity="0.54">
+      <Border Background="{DynamicResource BrandDotFill}">
+        <Border.OpacityMask>
+          <DrawingBrush TileMode="Tile" DestinationRect="0,0,12,12" SourceRect="0,0,12,12">
+            <DrawingBrush.Drawing>
+              <DrawingGroup>
+                <GeometryDrawing Brush="#00000000" Geometry="M0,0 H12 V12 H0 Z" />
+                <GeometryDrawing Brush="White">
+                  <GeometryDrawing.Geometry>
+                    <EllipseGeometry Center="6,6" RadiusX="0.85" RadiusY="0.85" />
+                  </GeometryDrawing.Geometry>
+                </GeometryDrawing>
+              </DrawingGroup>
+            </DrawingBrush.Drawing>
+          </DrawingBrush>
+        </Border.OpacityMask>
+      </Border>
+    </Border>
+  </Grid>
+</UserControl>

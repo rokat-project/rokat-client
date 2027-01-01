@@ -1,0 +1,92 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:servers="clr-namespace:Rokat.Desktop.Models.Servers"
+             xmlns:servers1="clr-namespace:Rokat.Desktop.Controls.Servers"
+             xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:brand="using:Rokat.Desktop.Controls.Brand"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:appConverters="using:Rokat.Desktop.Converters"
+             x:Class="Rokat.Desktop.Views.Servers.ServerIdentityHeader" x:Name="HeaderRoot">
+  <Border DataContext="{Binding #HeaderRoot.Artwork}" x:DataType="servers:IServerArtwork"
+          CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+    <Panel>
+      <servers1:ServerCoverFrame IsVisible="{Binding ShowCoverFrame}">
+        <Grid>
+          <Border Background="{Binding CoverColor, Converter={x:Static appConverters:ServerCoverBrushConverter.Background}}" />
+          <profile:ProfileMediaView Content="{Binding CoverContent}" Crop="{Binding CoverCrop}"
+                                  IsLoading="{Binding IsCoverLoading}" />
+          <Border Background="{DynamicResource RokatPanelBrush}" Opacity="0.65" IsHitTestVisible="False"
+                  IsVisible="{Binding HasCover}" />
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="14" VerticalAlignment="Center">
+            <Border Width="88" Height="88"
+                    CornerRadius="4" ClipToBounds="True"
+                    BorderThickness="4" BorderBrush="{DynamicResource RokatPanelBrush}"
+                    Background="{DynamicResource RokatPanelBrush}">
+              <Grid>
+                <loading:LoadingSkeleton Kind="Image" IsVisible="{Binding IsBannerLoading}" />
+                <servers1:ServerBannerImage />
+                <LucideIcon Kind="Server" Size="40" Foreground="{DynamicResource RokatTextBrush}"
+                            IsVisible="{Binding !HasBanner}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Grid>
+            </Border>
+            <TextBlock Grid.Column="1" Text="{Binding #HeaderRoot.DisplayName}"
+                       FontSize="{DynamicResource RokatPageTitleSize}" FontWeight="SemiBold"
+                       Classes.solidCover="{Binding HasSolidCover}" Classes.empty="{Binding #HeaderRoot.IsNameEmpty}"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding #HeaderRoot.DisplayName}"
+                       VerticalAlignment="Center">
+              <TextBlock.Styles>
+                <Style Selector="TextBlock">
+                  <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+                </Style>
+                <Style Selector="TextBlock.solidCover">
+                  <Setter Property="Foreground" Value="{Binding CoverColor, Converter={x:Static appConverters:ServerCoverBrushConverter.Foreground}}" />
+                </Style>
+                <Style Selector="TextBlock.empty">
+                  <Setter Property="Foreground" Value="{DynamicResource RokatPlaceholderBrush}" />
+                </Style>
+              </TextBlock.Styles>
+            </TextBlock>
+          </Grid>
+        </Grid>
+      </servers1:ServerCoverFrame>
+      <Panel MinHeight="132" Background="{DynamicResource RokatSelectedBrush}"
+             IsVisible="{Binding !ShowCoverFrame}">
+        <Grid ColumnDefinitions="35*,65*" IsHitTestVisible="False">
+          <Grid.IsVisible>
+            <MultiBinding Converter="{x:Static converters:BoolConverters.And}">
+              <Binding Path="#HeaderRoot.ShowBrandDots" />
+              <Binding Path="ShowDefaultCoverDots" />
+            </MultiBinding>
+          </Grid.IsVisible>
+          <brand:BrandDotField Grid.Column="1" Classes="header" />
+        </Grid>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="14">
+          <Border Width="104" Height="104" CornerRadius="4" ClipToBounds="True"
+                  Background="{DynamicResource RokatSelectedBrush}">
+            <Grid>
+              <loading:LoadingSkeleton Kind="Image" IsVisible="{Binding IsBannerLoading}" />
+              <servers1:ServerBannerImage />
+              <LucideIcon Kind="Server" Size="40" Foreground="{DynamicResource RokatTextBrush}"
+                          IsVisible="{Binding !HasBanner}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <TextBlock Grid.Column="1" Text="{Binding #HeaderRoot.DisplayName}"
+                     FontSize="{DynamicResource RokatPageTitleSize}" FontWeight="SemiBold"
+                     Classes.empty="{Binding #HeaderRoot.IsNameEmpty}"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding #HeaderRoot.DisplayName}">
+            <TextBlock.Styles>
+              <Style Selector="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+              </Style>
+              <Style Selector="TextBlock.empty">
+                <Setter Property="Foreground" Value="{DynamicResource RokatPlaceholderBrush}" />
+              </Style>
+            </TextBlock.Styles>
+          </TextBlock>
+        </Grid>
+      </Panel>
+    </Panel>
+  </Border>
+</UserControl>

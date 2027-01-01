@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:vm="using:Rokat.Desktop.ViewModels.Servers"
+             x:Class="Rokat.Desktop.Views.Servers.NetworkPublicationEditorView"
+             x:DataType="vm:NetworkPublicationEditorViewModel">
+  <StackPanel Spacing="8">
+    <TextBlock Text="{loc:Text NetworkAdminCategories}" Classes="settingsTitle" TextWrapping="Wrap" />
+    <ItemsControl ItemsSource="{Binding Choices}">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:NetworkCategoryChoice">
+          <CheckBox Content="{loc:Text {Binding Caption}}" IsChecked="{Binding Selected}"
+                    IsEnabled="{Binding CanSelect}" Margin="0,0,14,2" />
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <TextBlock Text="{Binding CategoriesError}" Classes="settingsHelp" TextWrapping="Wrap"
+               IsVisible="{Binding CategoriesError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock Text="{loc:Text NetworkAdminTags}" Classes="settingsTitle" TextWrapping="Wrap" />
+    <TextBox Text="{Binding Tags}" MaxLength="512" />
+    <TextBlock Text="{Binding TagsError}" Classes="settingsHelp" TextWrapping="Wrap"
+               IsVisible="{Binding TagsError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock Text="{loc:Text NetworkAdminLanguage}" Classes="settingsTitle" TextWrapping="Wrap" />
+    <AutoCompleteBox x:Name="LanguagePicker" ItemsSource="{Binding Languages}"
+                     Text="{Binding LanguageInput, Mode=TwoWay}" ValueMemberBinding="{Binding Caption}"
+                     PlaceholderText="{loc:Text NetworkLanguageHint}" MinimumPrefixLength="1"
+                     ClearSelectionOnLostFocus="False" />
+    <TextBlock Text="{Binding LanguageError}" Classes="settingsHelp" TextWrapping="Wrap"
+               IsVisible="{Binding LanguageError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <TextBlock Text="{loc:Text AdminGeneralDescriptionGroup}" Classes="settingsTitle" TextWrapping="Wrap" />
+    <TextBox x:Name="DescriptionInput" Text="{Binding Description, Mode=TwoWay}" MaxLength="1024"
+             TextWrapping="Wrap" MinHeight="64" />
+    <TextBlock Text="{Binding DescriptionCount}" Classes="settingsHelp" HorizontalAlignment="Right" />
+    <TextBlock Text="{Binding DescriptionError}" Classes="settingsHelp" TextWrapping="Wrap"
+               IsVisible="{Binding DescriptionError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+  </StackPanel>
+</UserControl>

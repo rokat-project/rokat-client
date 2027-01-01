@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             x:Class="Rokat.Desktop.Views.Shell.UpdateNoticesView" x:DataType="shell:UpdateSettingsViewModel"
+             IsVisible="{Binding HasNotices, FallbackValue=False}" VerticalAlignment="Center">
+  <UserControl.Styles>
+    <Style Selector="Button#UpdateIndicator.current">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+    </Style>
+    <Style Selector="LucideIcon.indicator">
+      <Setter Property="Foreground" Value="{DynamicResource RokatWarningBrush}" />
+    </Style>
+    <Style Selector="TextBlock.critical">
+      <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+    </Style>
+    <Style Selector="LucideIcon.product">
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="LucideIcon.critical">
+      <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
+    </Style>
+    <Style Selector="LucideIcon.action">
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+    <Style Selector="LucideIcon.action.busy">
+      <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.product">
+      <Setter Property="MinWidth" Value="55" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.version">
+      <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Styles>
+
+  <Button x:Name="UpdateIndicator" Classes="iconButton" Width="36" Height="36" Padding="5"
+          ToolTip.Tip="{loc:Text {Binding NoticeSummary}}">
+    <LucideIcon Kind="CircleArrowUp" Size="20" StrokeWidth="2" Classes="indicator" />
+    <Button.ContextMenu>
+      <ContextMenu>
+        <MenuItem Header="{loc:Text UpdatesHideClient}" Command="{Binding HideClientCommand}"
+                  IsVisible="{Binding CanHideClient}">
+          <MenuItem.Icon><LucideIcon Kind="EyeOff" Size="16" /></MenuItem.Icon>
+        </MenuItem>
+        <MenuItem Header="{loc:Text UpdatesHideServer}" Command="{Binding HideServerCommand}"
+                  IsVisible="{Binding ShowServerNotice}">
+          <MenuItem.Icon><LucideIcon Kind="EyeOff" Size="16" /></MenuItem.Icon>
+        </MenuItem>
+      </ContextMenu>
+    </Button.ContextMenu>
+    <Button.Flyout>
+      <Flyout Placement="BottomEdgeAlignedRight">
+        <ScrollViewer MinWidth="308" MaxWidth="490" MaxHeight="410" Classes="formScroll">
+          <StackPanel>
+            <Grid x:Name="RecoveryNotice" IsVisible="{Binding ShowRecoveryNotice}"
+                  ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" Margin="6,0,0,0">
+              <LucideIcon Kind="RotateCcw" Size="17" VerticalAlignment="Top" Margin="0,6,0,0" />
+              <TextBlock Grid.Column="1" Classes="settingsHelp" Margin="0,5,0,0"
+                         Text="{loc:Text {Binding RecoveryNotice}}" />
+              <Button Grid.Column="2" Classes="iconButton" VerticalAlignment="Top"
+                      Command="{Binding HideRecoveryCommand}" ToolTip.Tip="{loc:Text UpdatesHideRecovery}">
+                <LucideIcon Kind="X" Size="16" />
+              </Button>
+            </Grid>
+            <Grid x:Name="ClientNotice" IsVisible="{Binding ShowClientNotice}" MinHeight="40"
+                  ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" Margin="6,0,0,0">
+              <LucideIcon Classes="product" Kind="{Binding ClientIcon}" Size="17" />
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="7" IsVisible="{Binding ShowVersions}">
+                  <TextBlock Classes="product" Text="{loc:Text UpdatesClientLabel}" />
+                  <TextBlock Grid.Column="1" Classes="version" Text="{Binding CurrentVersion}" MaxWidth="144" />
+                  <LucideIcon Grid.Column="2" Kind="ArrowRight" Size="15" Classes="product" />
+                  <TextBlock Grid.Column="3" Classes="version" FontWeight="Medium"
+                             Foreground="{DynamicResource RokatTextBrush}" Text="{Binding TargetVersion}" />
+                </Grid>
+                <TextBlock IsVisible="{Binding ShowNoticeMessage}"
+                           Text="{loc:Text {Binding ClientNotice}}" TextWrapping="Wrap" FontWeight="Medium" />
+                <Grid IsVisible="{Binding ShowNoticeProgress}" ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+                  <TextBlock Classes="product" Text="{loc:Text UpdatesDownloadingShort}" />
+                  <TextBlock Classes="version" Grid.Column="1" Text="{Binding Progress, StringFormat={}{0}%}" />
+                  <ProgressBar Value="{Binding Progress}" Grid.Column="2" Height="4" MinWidth="54" VerticalAlignment="Center"
+                               ToolTip.Tip="{loc:Text {Binding Status}}" />
+                </Grid>
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                <Button Classes="iconButton" IsVisible="{Binding ShowNoticeNotes}" Command="{Binding ClientNotesCommand}"
+                        ToolTip.Tip="{loc:Text {Binding ClientNotesTitle}}">
+                  <LucideIcon Kind="FileText" Size="18" />
+                </Button>
+                <Button x:Name="NoticeAction" Classes="iconButton" IsVisible="{Binding ShowNoticeAction}"
+                        Command="{Binding RunNoticeActionCommand}" ToolTip.Tip="{loc:Text {Binding NoticeAction}}">
+                  <LucideIcon Classes="action" Kind="{Binding ActionIcon}" Classes.busy="{Binding IsBusy}" Size="18" />
+                </Button>
+              </StackPanel>
+            </Grid>
+            <Border Height="1" Margin="5,2" Background="{DynamicResource RokatBorderBrush}" IsVisible="{Binding ShowBothNotices}" />
+            <Grid x:Name="ServerNotice" IsVisible="{Binding ShowServerNotice}" MinHeight="40"
+                  ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" Margin="6,0,0,0">
+              <LucideIcon Classes="product" Kind="Server" Size="17" />
+              <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="7" VerticalAlignment="Center">
+                <TextBlock Classes="product" Text="{loc:Text UiServer}" />
+                <TextBlock Grid.Column="1" Classes="version" Text="{Binding ServerVersion}" MaxWidth="160" />
+                <Ellipse Grid.Column="2" Width="3" Height="3" Fill="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="3" Classes="version" Foreground="{DynamicResource RokatWarningBrush}"
+                           Text="{loc:Text UpdatesOutdated}" />
+              </Grid>
+              <Button Grid.Column="2" Classes="iconButton" IsVisible="{Binding ShowServerGuide}" Command="{Binding ServerGuideCommand}"
+                      ToolTip.Tip="{loc:Text UpdatesGuide}" AutomationProperties.Name="{loc:Text UpdatesGuide}">
+                <LucideIcon Kind="BookOpen" Size="18" Foreground="{DynamicResource RokatAccentTextBrush}" />
+              </Button>
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Flyout>
+    </Button.Flyout>
+  </Button>
+</UserControl>

@@ -1,0 +1,64 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:shell="clr-namespace:Rokat.Desktop.Controls.Shell">
+  <Style Selector="shell|PanelRevealHost">
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Width" Duration="{DynamicResource RokatMotionFast}" Easing="CubicEaseOut" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Grid.panelCollapseEdge">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.panelCollapseHandle">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+  </Style>
+  <Style Selector="Button.panelCollapseHandle LucideIcon">
+    <Setter Property="Size" Value="16" />
+    <!-- Keep the chevron centered in the 14 DIP edge with a 2 DIP focus border. -->
+    <Setter Property="Margin" Value="-3,0" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+  </Style>
+  <Style Selector="shell|PanelRevealHost[IsExpanded=True] Grid.panelCollapseEdge:pointerover > Button.panelCollapseHandle, shell|PanelRevealHost[IsExpanded=True] Grid.panelCollapseEdge.splitterHovered > Button.panelCollapseHandle, shell|PanelRevealHost[IsExpanded=True] Button.panelCollapseHandle:focus-visible, shell|PanelRevealHost[IsExpanded=True] Button.panelCollapseHandle:pressed">
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="Button.panelCollapseHandle:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter, Button.panelCollapseHandle:pressed:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+  </Style>
+  <Style Selector="Button.panelCollapseHandle:focus-visible /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="BorderBrush" Value="{DynamicResource RokatFocusBrush}" />
+  </Style>
+  <Style Selector="LucideIcon.panelExpandHint">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Size" Value="12" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+  </Style>
+  <Style Selector="shell|PanelRevealHost[RevealFromRight=True] LucideIcon.panelExpandHint">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="shell|PanelRevealHost[IsExpanded=False] LucideIcon.panelExpandHint">
+    <Setter Property="IsVisible" Value="True" />
+  </Style>
+  <Style Selector="shell|PanelRevealHost:pointerover LucideIcon.panelExpandHint">
+    <Setter Property="Foreground" Value="{DynamicResource RokatTextBrush}" />
+  </Style>
+  <Style Selector="shell|PanelRevealHost:pointerover Border#ChannelRevealEdge LucideIcon, shell|PanelRevealHost:focus-visible Border#ChannelRevealEdge LucideIcon">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Size" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+  </Style>
+</Styles>

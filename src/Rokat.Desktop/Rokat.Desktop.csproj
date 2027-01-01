@@ -1,0 +1,169 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RokatBuildNoise>true</RokatBuildNoise>
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <!-- Use Roslyn for localization resources under both MSBuild runtimes. -->
+    <NeutralLanguage>en</NeutralLanguage>
+    <GenerateSatelliteAssembliesForCore>true</GenerateSatelliteAssembliesForCore>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon>Assets/Brand/rokat.ico</ApplicationIcon>
+    <VlcWindowsX64Enabled>true</VlcWindowsX64Enabled>
+    <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+    <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
+    <DirectMessageCryptoRuntime Condition="'$(DirectMessageCryptoRuntime)' == ''">$(MSBuildProjectDirectory)/../Rokat.Native.DirectMessageCrypto/runtimes/win-x64</DirectMessageCryptoRuntime>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(PublishAot)' == 'true'">
+    <!-- Static graph restore uses the same per-reference AOT properties as the build. -->
+    <RestoreUseStaticGraphEvaluation>true</RestoreUseStaticGraphEvaluation>
+    <!-- Keep the SharpGen.Runtime assembly-level trim diagnostic visible. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2104</WarningsNotAsErrors>
+    <VlcWindowsX64TargetDir>libs/libvlc/win-x64</VlcWindowsX64TargetDir>
+  </PropertyGroup>
+  <PropertyGroup>
+    <PionTargetDir Condition="'$(PublishAot)' == 'true'">libs/pion</PionTargetDir>
+    <PionTargetDir Condition="'$(PionTargetDir)' == ''">pion</PionTargetDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PublishAot)' == 'true'">
+    <!-- Preserve the Desktop XAML loaders during native linking. -->
+    <TrimmerRootAssembly Include="Rokat.Desktop"/>
+  </ItemGroup>
+  <Target Name="RequireNativeAotClient" BeforeTargets="PrepareForPublish">
+    <Error Condition="'$(PublishAot)' != 'true' Or '$(RuntimeIdentifier)' != 'win-x64' Or '$(SelfContained)' != 'true'"
+           Text="Rokat Desktop publication requires self-contained Native AOT for win-x64. Use dotnet publish Rokat.Desktop.csproj."/>
+    <Error Condition="!Exists('$(DirectMessageCryptoRuntime)/rokat_direct_message_crypto.dll')"
+           Text="Build the private-message Olm runtime before publishing."/>
+  </Target>
+  <ItemGroup Condition="'$(PionRuntimeDirectory)' != ''">
+    <PionRuntimeFile Include="rokat_pion_client.dll;libopus-0.dll;rokat_video.dll;avcodec-63.dll;avutil-61.dll;swscale-10.dll;libaom.dll;libdav1d-7.dll;libopenh264-8.dll;libcryptopp.dll;libgcc_s_seh-1.dll;libstdc++-6.dll;libwinpthread-1.dll"/>
+    <Content Include="@(PionRuntimeFile->'$(PionRuntimeDirectory)/%(Identity)')" Link="$(PionTargetDir)/%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rokat.PortableUpdate/Rokat.PortableUpdate.csproj"/>
+    <Content Include="$(DirectMessageCryptoRuntime)/rokat_direct_message_crypto.dll" Link="rokat_direct_message_crypto.dll"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+             Condition="Exists('$(DirectMessageCryptoRuntime)/rokat_direct_message_crypto.dll')"/>
+  </ItemGroup>
+  <Target Name="PlaceDesktopNativeLibraries" AfterTargets="NativeCompile" Condition="'$(PublishAot)' == 'true'">
+    <!-- After native compilation the remaining DLLs are native payloads. Keep existing subdirectory layouts. -->
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="'%(ResolvedFileToPublish.Extension)' == '.dll' And '%(ResolvedFileToPublish.RelativePath)' == '%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)'">
+        <RelativePath>libs/%(ResolvedFileToPublish.RelativePath)</RelativePath>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/Fonts/Geist/*.ttf"/>
+    <Content Include="Assets/Fonts/Geist/OFL.txt" Link="licenses/fonts/Geist-OFL.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    <AvaloniaResource Include="Assets/Fonts/Blobmoji2/Noto-COLRv1.ttf"/>
+    <Content Include="Assets/Fonts/Blobmoji2/OFL.txt" Link="licenses/fonts/Blobmoji2-OFL.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    <AvaloniaResource Include="Assets/Brand/rokat.ico"/>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Assets/Sounds/voice-join.wav" LogicalName="Rokat.Sounds.voice-join.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/voice-leave.wav" LogicalName="Rokat.Sounds.voice-leave.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/message.wav" LogicalName="Rokat.Sounds.message.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/participant-join.wav" LogicalName="Rokat.Sounds.participant-join.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/participant-leave.wav" LogicalName="Rokat.Sounds.participant-leave.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/mic-off.wav" LogicalName="Rokat.Sounds.mic-off.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/mic-on.wav" LogicalName="Rokat.Sounds.mic-on.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/deafen-on.wav" LogicalName="Rokat.Sounds.deafen-on.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/deafen-off.wav" LogicalName="Rokat.Sounds.deafen-off.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/mention.wav" LogicalName="Rokat.Sounds.mention.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/stream-start.wav" LogicalName="Rokat.Sounds.stream-start.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/stream-stop.wav" LogicalName="Rokat.Sounds.stream-stop.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/connection-lost.wav" LogicalName="Rokat.Sounds.connection-lost.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/connection-restored.wav" LogicalName="Rokat.Sounds.connection-restored.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/ptt-activate.wav" LogicalName="Rokat.Sounds.ptt-activate.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/ptt-deactivate.wav" LogicalName="Rokat.Sounds.ptt-deactivate.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/user-moved.wav" LogicalName="Rokat.Sounds.user-moved.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/incoming-ring.wav" LogicalName="Rokat.Sounds.incoming-ring.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/outgoing-ring.wav" LogicalName="Rokat.Sounds.outgoing-ring.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/viewer-join.wav" LogicalName="Rokat.Sounds.viewer-join.wav"/>
+    <EmbeddedResource Include="Assets/Sounds/viewer-leave.wav" LogicalName="Rokat.Sounds.viewer-leave.wav"/>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rokat.Client.Core/Rokat.Client.Core.csproj"/>
+    <ProjectReference Include="../Rokat.Client.Application/Rokat.Client.Application.csproj"/>
+    <ProjectReference Include="../Rokat.GameActivity/Rokat.GameActivity.csproj"/>
+    <ProjectReference Include="../Rokat.Client.Transport/Rokat.Client.Transport.csproj"/>
+    <ProjectReference Include="../Rokat.Media/Rokat.Media.csproj"/>
+    <ProjectReference Include="../Rokat.Media.LibVLC/Rokat.Media.LibVLC.csproj"/>
+    <ProjectReference Include="../Rokat.Platform.Windows/Rokat.Platform.Windows.csproj"/>
+    <PackageReference Include="Avalonia"/>
+    <PackageReference Include="SkiaSharp"/>
+    <PackageReference Include="Avalonia.Desktop"/>
+    <PackageReference Include="Avalonia.Controls.ColorPicker"/>
+    <PackageReference Include="Avalonia.Themes.Fluent2"/>
+    <PackageReference Include="Lucide.Avalonia"/>
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia"/>
+    <PackageReference Include="CommunityToolkit.Mvvm"/>
+    <PackageReference Include="Markdig"/>
+    <PackageReference Include="TextMateSharp.Grammars"/>
+    <PackageReference Include="Svg.Skia"/>
+    <PackageReference Include="Serilog"/>
+    <PackageReference Include="Serilog.Sinks.File"/>
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Condition="'$(RuntimeIdentifier)' == 'win-x64'"/>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- libvlc_media_new_callbacks uses imem. Local WAV input uses filesystem, and embedded assets use attachment. -->
+    <VlcWindowsX64IncludeFiles Include="libvlc.dll;libvlccore.dll;
+                                      plugins\access\libattachment_plugin.dll;
+                                      plugins\access\libfilesystem_plugin.dll;
+                                      plugins\access\libimem_plugin.dll"/>
+
+    <!-- Attachments can use any audio/video MIME type. Keep file decoders, demuxers, and conversions. -->
+    <VlcWindowsX64IncludeFiles Include="plugins\codec\%2A%2A;plugins\demux\%2A%2A;plugins\packetizer\%2A%2A"/>
+    <VlcWindowsX64IncludeFiles Include="plugins\video_chroma\%2A%2A;plugins\text_renderer\%2A%2A;
+                                      plugins\meta_engine\libtaglib_plugin.dll;plugins\misc\libxml_plugin.dll"/>
+    <VlcWindowsX64IncludeFiles Include="plugins\video_filter\libblend_plugin.dll;
+                                      plugins\video_filter\libcroppadd_plugin.dll;
+                                      plugins\video_filter\libdeinterlace_plugin.dll;
+                                      plugins\video_filter\libfps_plugin.dll;
+                                      plugins\video_filter\libscale_plugin.dll;
+                                      plugins\video_filter\libtransform_plugin.dll"/>
+    <VlcWindowsX64IncludeFiles Include="plugins\stream_filter\%2A%2A;plugins\logger\%2A%2A;plugins\keystore\libmemory_keystore_plugin.dll"/>
+    <VlcWindowsX64ExcludeFiles Include="plugins\codec\libcrystalhd_plugin.dll;
+                                      plugins\codec\libd3d11va_plugin.dll;
+                                      plugins\codec\libdxva2_plugin.dll;
+                                      plugins\codec\libedummy_plugin.dll;
+                                      plugins\codec\libqsv_plugin.dll;
+                                      plugins\codec\librtpvideo_plugin.dll;
+                                      plugins\codec\libtwolame_plugin.dll;
+                                      plugins\codec\libx26410b_plugin.dll"/>
+    <VlcWindowsX64ExcludeFiles Include="plugins\demux\libadaptive_plugin.dll;
+                                      plugins\demux\libdemux_chromecast_plugin.dll;
+                                      plugins\demux\libdemuxdump_plugin.dll;
+                                      plugins\demux\libdirectory_demux_plugin.dll;
+                                      plugins\demux\libnsc_plugin.dll"/>
+    <VlcWindowsX64ExcludeFiles Include="plugins\stream_filter\libhds_plugin.dll;plugins\stream_filter\librecord_plugin.dll"/>
+
+    <!-- BGRA video callbacks and Windows audio, including device selection, rate changes, and channel conversion. -->
+    <VlcWindowsX64IncludeFiles Include="plugins\video_output\libvmem_plugin.dll;
+                                      plugins\video_output\libvdummy_plugin.dll;
+                                      plugins\video_output\libwinhibit_plugin.dll"/>
+    <VlcWindowsX64IncludeFiles Include="plugins\audio_output\%2A%2A;plugins\audio_filter\%2A%2A;plugins\audio_mixer\%2A%2A;hrtfs\%2A%2A"/>
+    <VlcWindowsX64ExcludeFiles Include="plugins\audio_output\libafile_plugin.dll;plugins\audio_output\libamem_plugin.dll"/>
+    <VlcWindowsX64ExcludeFiles Include="plugins\audio_filter\libaudiobargraph_a_plugin.dll;
+                                      plugins\audio_filter\libchorus_flanger_plugin.dll;
+                                      plugins\audio_filter\libcompressor_plugin.dll;
+                                      plugins\audio_filter\libequalizer_plugin.dll;
+                                      plugins\audio_filter\libgain_plugin.dll;
+                                      plugins\audio_filter\libkaraoke_plugin.dll;
+                                      plugins\audio_filter\libnormvol_plugin.dll;
+                                      plugins\audio_filter\libparam_eq_plugin.dll;
+                                      plugins\audio_filter\libscaletempo_pitch_plugin.dll;
+                                      plugins\audio_filter\libspatializer_plugin.dll;
+                                      plugins\audio_filter\libstereo_widen_plugin.dll"/>
+
+    <!-- Voice messages use transcode, standard output, and the avformat muxer bundled in libavcodec. -->
+    <VlcWindowsX64IncludeFiles Include="plugins\stream_out\libstream_out_transcode_plugin.dll;
+                                      plugins\stream_out\libstream_out_standard_plugin.dll;
+                                      plugins\access_output\libaccess_output_file_plugin.dll"/>
+  </ItemGroup>
+</Project>

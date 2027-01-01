@@ -1,0 +1,323 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:loading="using:Rokat.Desktop.Controls.Loading"
+             xmlns:vm="using:Rokat.Desktop.ViewModels.Servers"
+             xmlns:views="using:Rokat.Desktop.Views.Servers"
+             x:Class="Rokat.Desktop.Views.Servers.ServerDiscoveryView"
+             x:DataType="vm:ServerDiscoveryViewModel">
+  <UserControl.Styles>
+    <Style Selector="TabControl#DiscoveryTabs, ScrollViewer#ReportForm">
+      <Setter Property="Margin" Value="32,0,32,16" />
+    </Style>
+    <Style Selector="StackPanel.discoveryIntro">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="MaxWidth" Value="420" />
+      <Setter Property="Spacing" Value="12" />
+      <Setter Property="Margin" Value="0,16" />
+    </Style>
+    <Style Selector="StackPanel.discoveryIntro TextBlock">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.discoverySymbol">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+      <Setter Property="Padding" Value="14" />
+    </Style>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/ServerDiscoveryRow.axaml" />
+    <Style Selector="Border.discoveryEntry">
+      <Setter Property="Margin" Value="0,0,10,0" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatBorderBrush}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="Padding" Value="0,2" />
+    </Style>
+    <Style Selector="Grid.discoveryActions">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="8,0,0,0" />
+    </Style>
+    <ContainerQuery Name="sectionPage" Query="max-width:1000">
+      <Style Selector="TabControl#DiscoveryTabs, ScrollViewer#ReportForm">
+        <Setter Property="Margin" Value="24,0,24,12" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="discovery" Query="max-width:640">
+      <Style Selector="Grid.discoveryActions">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <Border Classes="rokatPanel" Padding="0" Container.Name="discovery" Container.Sizing="Width">
+    <Grid Container.Name="sectionPage" Container.Sizing="Width" RowDefinitions="Auto,3,*">
+      <Border Classes="sectionHeading">
+        <TextBlock Text="{loc:Text DiscoveryTitle}" Classes="sectionTitle" VerticalAlignment="Center" />
+      </Border>
+      <ProgressBar Grid.Row="1" Height="3" IsIndeterminate="True" IsVisible="{Binding IsSearching}" />
+      <TabControl x:Name="DiscoveryTabs" Grid.Row="2" SelectedIndex="{Binding SelectedTabIndex}" IsVisible="{Binding !Catalog.HasReport}">
+        <TabItem x:Name="NetworkTab" Header="{loc:Text UiRokatNetwork}" ToolTip.Tip="{loc:Text DiscoveryNetworkExplain}">
+          <Grid RowDefinitions="Auto,*" RowSpacing="8" Margin="0,12,0,0">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{loc:Text {Binding Network.NetworkSearchSummary}}" Classes="settingsHelp"
+                         TextWrapping="Wrap" VerticalAlignment="Center" />
+              <Button x:Name="RefreshNetworkButton" Grid.Column="1" Classes="iconButton quiet"
+                      Command="{Binding Network.SearchNetworkCommand}" IsEnabled="{Binding !Network.IsNetworkBusy}"
+                      ToolTip.Tip="{loc:Text UiRefresh}">
+                <LucideIcon Kind="RefreshCw" Size="18" />
+              </Button>
+            </Grid>
+            <Grid Grid.Row="1" IsVisible="{Binding !Network.HasNetworkResults}">
+              <loading:LoadingSkeleton Kind="Messages" Rows="4" IsVisible="{Binding Network.IsNetworkBusy}" />
+              <ScrollViewer IsVisible="{Binding !Network.IsNetworkBusy}" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Classes="discoveryIntro">
+                  <Border Classes="discoverySymbol">
+                    <LucideIcon Kind="Network" Size="28" Foreground="{DynamicResource RokatAccentTextBrush}" />
+                  </Border>
+                  <TextBlock Classes="contentError" Text="{loc:Text {Binding Network.NetworkError}}"
+                             IsVisible="{Binding Network.HasNetworkError}" />
+                  <TextBlock Text="{loc:Text DiscoveryNoNetworkSources}" IsVisible="{Binding Network.ShowNoNetworkSources}" />
+                  <TextBlock Text="{loc:Text DiscoveryNetworkEmpty}" IsVisible="{Binding Network.ShowNetworkEmpty}" />
+                  <Button x:Name="OpenCatalogButton" Classes="accent" Click="OnOpenCatalog" HorizontalAlignment="Center"
+                          IsVisible="{Binding Network.ShowNoNetworkSources}" Content="{loc:Text DiscoveryOfficialTab}" />
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+            <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding Network.HasNetworkResults}">
+              <TextBlock Text="{loc:Text {Binding Network.NetworkError}}" Classes="settingsHelp" TextWrapping="Wrap"
+                         Foreground="{DynamicResource RokatErrorBrush}" IsVisible="{Binding Network.HasNetworkError}" />
+              <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Network.NetworkResults}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><VirtualizingStackPanel CacheLength="0.5" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DiscoveryNetworkCandidate">
+                      <Border Classes="discoveryEntry">
+                        <Button Classes="quiet discoveryRow"
+                                Command="{Binding $parent[views:ServerDiscoveryView].((vm:ServerDiscoveryViewModel)DataContext).Network.OpenNetworkCandidateCommand}"
+                                CommandParameter="{Binding}">
+                          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                            <Border Classes="discoveryIcon">
+                              <Grid>
+                                <views:DiscoveryIcon x:Name="NetworkIcon" Stretch="UniformToFill" />
+                                <TextBlock Text="{Binding Initials}" IsVisible="{Binding #NetworkIcon.Source, Converter={x:Static ObjectConverters.IsNull}}" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" FontWeight="SemiBold" />
+                              </Grid>
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="3">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                              <TextBlock Text="{Binding Description}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{loc:Text {Binding Metrics}}" Classes="settingsHelp" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                              <LucideIcon Kind="ChevronRight" Size="18" />
+                            </StackPanel>
+                          </Grid>
+                        </Button>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </Grid>
+          </Grid>
+        </TabItem>
+        <TabItem x:Name="CatalogTab" Header="{loc:Text DiscoveryOfficialTab}">
+          <Grid RowDefinitions="Auto,*" RowSpacing="8" Margin="0,12,0,0">
+            <Grid Grid.Row="1" IsVisible="{Binding !Catalog.HasLoadedCatalog}">
+              <loading:LoadingSkeleton Kind="Messages" Rows="4" IsVisible="{Binding Catalog.IsCatalogBusy}" />
+              <ScrollViewer HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding Catalog.HasCatalogError}">
+                <StackPanel Classes="discoveryIntro">
+                  <Border Classes="discoverySymbol">
+                    <LucideIcon Kind="Globe" Size="28" Foreground="{DynamicResource RokatAccentTextBrush}" />
+                  </Border>
+                  <TextBlock Classes="contentError" Text="{loc:Text {Binding Catalog.CatalogError}}" />
+                  <Button x:Name="RetryCatalogButton" Classes="accent" Command="{Binding Catalog.SearchCatalogCommand}"
+                          HorizontalAlignment="Center" Content="{loc:Text UiRetry}" />
+                </StackPanel>
+              </ScrollViewer>
+            </Grid>
+            <Grid x:Name="CatalogTools" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" IsVisible="{Binding Catalog.HasLoadedCatalog}">
+              <TextBox x:Name="CatalogQuery" Text="{Binding Catalog.SearchText, UpdateSourceTrigger=PropertyChanged, Delay=400}"
+                       PlaceholderText="{loc:Text DiscoverySearchHint}"
+                       MaxLength="100">
+                <TextBox.InnerLeftContent>
+                  <LucideIcon Kind="Search" Size="16" Margin="10,0,0,0" Foreground="{DynamicResource RokatMutedBrush}" />
+                </TextBox.InnerLeftContent>
+              </TextBox>
+              <Grid Classes="discoveryActions" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Catalog.SortOptions}" SelectedItem="{Binding Catalog.SelectedSort}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DiscoveryFilterOption"><TextBlock Text="{loc:Text {Binding Caption}}" /></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="1" Classes="iconButton quiet" Classes.current="{Binding Catalog.HasAdvancedFilters}" ToolTip.Tip="{loc:Text DiscoveryMoreFilters}">
+                  <LucideIcon Kind="ListFilter" Size="18" />
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedRight">
+                      <ScrollViewer MaxHeight="300" Width="340" Classes="formScroll">
+                        <StackPanel Spacing="8">
+                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="{loc:Text DiscoveryMoreFilters}" Classes="settingsTitle" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="quiet" Content="{loc:Text UiResetFilters}" Command="{Binding Catalog.ResetFiltersCommand}" />
+                          </Grid>
+                          <ComboBox ItemsSource="{Binding Catalog.LanguageOptions}" SelectedItem="{Binding Catalog.SelectedLanguage}"
+                                    HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                              <DataTemplate x:DataType="vm:DiscoveryFilterOption"><TextBlock Text="{loc:Text {Binding Caption}}" /></DataTemplate>
+                            </ComboBox.ItemTemplate>
+                          </ComboBox>
+                          <CheckBox Content="{loc:Text DiscoveryActiveOnly}" IsChecked="{Binding Catalog.ActiveOnly}" />
+                          <TextBlock Text="{loc:Text DiscoveryCategories}" Classes="settingsTitle" />
+                          <ItemsControl ItemsSource="{Binding Catalog.CategoryOptions}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:DiscoveryFilterOption">
+                                <CheckBox IsChecked="{Binding IsSelected}" Content="{loc:Text {Binding Caption}}" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                          <TextBlock Text="{loc:Text DiscoveryPopularTags}" Classes="settingsTitle" />
+                          <ItemsControl ItemsSource="{Binding Catalog.TagOptions}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate x:DataType="vm:DiscoveryFilterOption">
+                                <CheckBox IsChecked="{Binding IsSelected}" Content="{Binding DisplayName}" />
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </StackPanel>
+                      </ScrollViewer>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <Button Grid.Column="2" Classes="iconButton quiet" Command="{Binding Catalog.SearchCatalogCommand}" IsEnabled="{Binding !Catalog.IsCatalogBusy}"
+                        ToolTip.Tip="{loc:Text UiRefresh}">
+                  <LucideIcon Kind="RefreshCw" Size="18" />
+                </Button>
+              </Grid>
+            </Grid>
+            <Grid Grid.Row="1" RowDefinitions="*,Auto" IsVisible="{Binding Catalog.HasLoadedCatalog}">
+              <loading:LoadingSkeleton Kind="Messages" Rows="4" IsVisible="{Binding Catalog.ShowQueryLoading}" />
+              <StackPanel Classes="discoveryIntro" IsVisible="{Binding Catalog.ShowCatalogFeedback}">
+                <TextBlock Classes="contentError" Text="{loc:Text {Binding Catalog.CatalogError}}" IsVisible="{Binding Catalog.HasCatalogError}" />
+                <StackPanel HorizontalAlignment="Center" Spacing="12" IsVisible="{Binding Catalog.ShowCatalogEmpty}">
+                  <LucideIcon Kind="Search" Size="36" HorizontalAlignment="Center"
+                              Foreground="{DynamicResource RokatMutedBrush}" IsVisible="{Binding Catalog.HasActiveFilters}" />
+                  <LucideIcon Kind="Globe" Size="36" HorizontalAlignment="Center"
+                              Foreground="{DynamicResource RokatMutedBrush}" IsVisible="{Binding !Catalog.HasActiveFilters}" />
+                  <TextBlock Text="{loc:Text DiscoveryCatalogEmpty}" Classes="sectionTitle" TextAlignment="Center" TextWrapping="Wrap"
+                             IsVisible="{Binding Catalog.HasActiveFilters}" />
+                  <TextBlock Text="{loc:Text DiscoveryCatalogNoListings}" Classes="sectionTitle" TextAlignment="Center" TextWrapping="Wrap"
+                             IsVisible="{Binding !Catalog.HasActiveFilters}" />
+                </StackPanel>
+                <Button Classes="quiet" Content="{loc:Text UiResetFilters}" Command="{Binding Catalog.ResetFiltersCommand}"
+                        IsVisible="{Binding Catalog.HasActiveFilters}" HorizontalAlignment="Center" />
+              </StackPanel>
+              <ScrollViewer x:Name="CatalogScroller" ScrollChanged="OnCatalogScrollChanged"
+                            IsVisible="{Binding Catalog.HasCatalogResults}" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl x:Name="CatalogItems" ItemsSource="{Binding Catalog.CatalogResults}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><VirtualizingStackPanel CacheLength="0.5" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:DiscoveryListingCard">
+                      <Border Classes="discoveryEntry">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                          <Button Classes="quiet discoveryRow"
+                                  Command="{Binding $parent[views:ServerDiscoveryView].((vm:ServerDiscoveryViewModel)DataContext).Catalog.OpenCatalogServerCommand}"
+                                  CommandParameter="{Binding}">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                              <Border Classes="discoveryIcon">
+                                <Grid>
+                                  <views:DiscoveryIcon x:Name="CatalogIcon" Stretch="UniformToFill" />
+                                  <TextBlock Text="{Binding Initials}" IsVisible="{Binding #CatalogIcon.Source, Converter={x:Static ObjectConverters.IsNull}}" HorizontalAlignment="Center"
+                                             VerticalAlignment="Center" FontWeight="SemiBold" />
+                                </Grid>
+                              </Border>
+                              <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                <WrapPanel ItemSpacing="10" LineSpacing="2">
+                                  <TextBlock Text="{Binding Listing.Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                  <TextBlock Text="{loc:Text {Binding Topics}}" Foreground="{DynamicResource RokatMutedBrush}"
+                                             FontSize="{DynamicResource RokatSecondaryFontSize}" TextTrimming="CharacterEllipsis" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding Listing.Description}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{loc:Text {Binding UpdatedText}}" Foreground="{DynamicResource RokatMutedBrush}"
+                                           FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                              </StackPanel>
+                              <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
+                                <StackPanel Spacing="4" HorizontalAlignment="Right"
+                                            ToolTip.Tip="{loc:Text {Binding Metrics}}">
+                                  <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
+                                    <Border Width="7" Height="7" CornerRadius="4" VerticalAlignment="Center"
+                                            Background="{DynamicResource RokatSuccessBrush}" IsVisible="{Binding Listing.OnlineCount, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                    <TextBlock Text="{loc:Text {Binding OnlineText}}" FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                                  </StackPanel>
+                                  <TextBlock Text="{loc:Text {Binding MembersText}}" HorizontalAlignment="Right"
+                                             Foreground="{DynamicResource RokatMutedBrush}" FontSize="{DynamicResource RokatSecondaryFontSize}" />
+                                </StackPanel>
+                                <LucideIcon Kind="ChevronRight" Size="18" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Grid>
+                          </Button>
+                          <Button Grid.Column="1" Classes="iconButton quiet" ToolTip.Tip="{loc:Text DiscoveryReport}"
+                                  VerticalAlignment="Center"
+                                  Command="{Binding $parent[views:ServerDiscoveryView].((vm:ServerDiscoveryViewModel)DataContext).Catalog.SelectReportCommand}"
+                                  IsEnabled="{Binding !$parent[views:ServerDiscoveryView].((vm:ServerDiscoveryViewModel)DataContext).Catalog.IsBusy}"
+                                  CommandParameter="{Binding}">
+                            <LucideIcon Kind="Flag" Size="16" />
+                          </Button>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,6,0,0"
+                    IsVisible="{Binding Catalog.HasMoreCatalog}">
+                <TextBlock Classes="settingsHelp" VerticalAlignment="Center"
+                           Text="{loc:Text {Binding Catalog.PageSummary}}" TextWrapping="Wrap" />
+                <Button Grid.Column="1" Classes="quiet" Content="{loc:Text {Binding Catalog.PageAction}}"
+                        IsEnabled="{Binding !Catalog.IsCatalogBusy}" Command="{Binding Catalog.LoadMoreCatalogCommand}" />
+              </Grid>
+            </Grid>
+            <ui:StatusStack>
+              <ui:StatusCard Text="{loc:Text {Binding Catalog.ReportStatus}}" IsActive="{Binding Catalog.HasReportStatus}"
+                             EventKey="{Binding Catalog.ReportStatus}" />
+              <ui:StatusCard Text="{loc:Text {Binding Catalog.CatalogError}}" IsError="True"
+                             EventKey="{Binding Catalog.CatalogError}" IsActive="{Binding Catalog.HasCatalogResults}" />
+            </ui:StatusStack>
+          </Grid>
+        </TabItem>
+      </TabControl>
+      <ScrollViewer x:Name="ReportForm" Grid.Row="2" IsVisible="{Binding Catalog.HasReport}" Classes="formScroll">
+        <StackPanel Spacing="10" MaxWidth="520" Margin="0,16">
+          <TextBlock Text="{loc:Text DiscoveryReportTitle}" Classes="sectionTitle" />
+          <TextBlock Text="{Binding Catalog.SelectedReportCard.Listing.Name}" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text DiscoveryReportReason}" Classes="settingsHelp" />
+          <ComboBox x:Name="ReportReason" ItemsSource="{Binding Catalog.ReportReasons}" SelectedItem="{Binding Catalog.SelectedReportReason}"
+                    PlaceholderText="{loc:Text DiscoveryChooseReason}" HorizontalAlignment="Stretch">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:DiscoveryFilterOption"><TextBlock Text="{loc:Text {Binding Caption}}" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBox Text="{Binding Catalog.ReportComment, UpdateSourceTrigger=PropertyChanged}"
+                   PlaceholderText="{loc:Text DiscoveryReportComment}" MaxLength="1000" AcceptsReturn="True" MinHeight="54" />
+          <TextBlock Text="{loc:Text DiscoveryReportPrivacy}" Classes="settingsHelp" TextWrapping="Wrap" />
+          <ui:StatusStack>
+            <ui:StatusCard Text="{loc:Text {Binding Catalog.ReportError}}" IsError="True"
+                           EventKey="{Binding Catalog.ReportError}" IsActive="{Binding Catalog.HasReportError}" />
+          </ui:StatusStack>
+          <WrapPanel HorizontalAlignment="Right" ItemSpacing="8">
+            <Button Classes="quiet" Content="{loc:Text Cancel}" Command="{Binding Catalog.CancelReportCommand}" IsEnabled="{Binding !Catalog.IsBusy}" />
+            <Button Classes="accent" Content="{loc:Text DiscoveryReportSubmit}" Command="{Binding Catalog.SubmitReportCommand}"
+                    IsEnabled="{Binding Catalog.CanSubmitReport}" />
+          </WrapPanel>
+        </StackPanel>
+      </ScrollViewer>
+      <ui:NotificationHost Grid.Row="2" />
+    </Grid>
+  </Border>
+</UserControl>

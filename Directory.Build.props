@@ -1,0 +1,27 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RokatContractsRoot Condition="'$(RokatContractsRoot)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../rokat-contracts'))</RokatContractsRoot>
+    <RokatImportContractNamespaces Condition="'$(MSBuildProjectName)' != 'Rokat.GameActivity' And '$(MSBuildProjectName)' != 'Rokat.Media.Native'">true</RokatImportContractNamespaces>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <Version>1.0.0</Version>
+    <Authors>Rokat contributors</Authors>
+    <Copyright>Copyright (c) 2026 xrAlex</Copyright>
+
+    <!-- Select the release mode only at the Desktop entry point. -->
+    <PublishAot Condition="'$(_IsPublishing)' == 'true' And '$(PublishAot)' == '' And '$(MSBuildProjectName)' == 'Rokat.Desktop'">true</PublishAot>
+
+    <!-- Keep optimized build outputs and restored assets separate from managed development builds. -->
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == '' And '$(PublishAot)' == 'true'">$(MSBuildThisFileDirectory)../.tmp/client-artifacts/aot</ArtifactsPath>
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == '' And '$(PublishTrimmed)' == 'true' And '$(PublishAot)' != 'true'">$(MSBuildThisFileDirectory)../.tmp/client-artifacts/trimmed</ArtifactsPath>
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == '' And '$(PublishSingleFile)' == 'true'">$(MSBuildThisFileDirectory)../.tmp/client-artifacts/single-file</ArtifactsPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Rokat.Desktop' Or '$(MSBuildProjectName)' == 'Rokat.Updater' Or '$(MSBuildProjectName)' == 'Rokat.Launcher' Or '$(MSBuildProjectName)' == 'Rokat.PortableUpdate'">
+    <AssemblyMetadata Include="RokatReleaseKeys" Value="$(ROKAT_RELEASE_PUBLIC_KEYS)" />
+  </ItemGroup>
+</Project>

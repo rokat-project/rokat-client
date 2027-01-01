@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:servers="clr-namespace:Rokat.Desktop.Views.Servers"
+        x:Class="Rokat.Desktop.Views.Servers.ServerLeaveWindow" x:DataType="servers:ServerLeaveWindow"
+        Title="{loc:Text {Binding ConfirmationTitle}}" Width="480" SizeToContent="Height" MaxHeight="560"
+        CanResize="False" CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
+        WindowDecorations="None" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource RokatWindowBrush}">
+  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="22">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{DynamicResource RokatUiLargeSpacing}">
+      <TextBlock Text="{loc:Text {Binding ConfirmationTitle}}" Classes="sectionTitle" TextWrapping="Wrap" />
+      <ScrollViewer Grid.Row="1" Classes="formScroll">
+        <StackPanel Classes="settingsField">
+          <TextBlock Text="{Binding ServerName}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ServerAddress}" Classes="settingsHelp" />
+          <TextBlock Text="{loc:Text {Binding ConfirmationDescription}}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+      <WrapPanel Grid.Row="2" Classes="settingsActions" HorizontalAlignment="Right">
+        <Button x:Name="CancelButton" Classes="quiet" Content="{loc:Text Cancel}" Click="OnCancel"
+                IsDefault="True" IsCancel="True" />
+        <Button Classes.danger="{Binding IsDestructive}" Classes.accent="{Binding !IsDestructive}"
+                Content="{loc:Text {Binding ConfirmationAction}}" Click="OnConfirm" />
+      </WrapPanel>
+    </Grid>
+  </Border>
+</Window>

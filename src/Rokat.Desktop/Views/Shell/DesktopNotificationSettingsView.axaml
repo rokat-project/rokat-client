@@ -1,0 +1,200 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:converters="using:Rokat.Desktop.Converters"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:notifications="using:Rokat.Desktop.Notifications"
+             xmlns:settings="using:Rokat.Desktop.Controls.Settings"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:security="using:Rokat.Contracts.Security"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Shell.DesktopNotificationSettingsView"
+             x:DataType="notifications:DesktopNotificationSettingsViewModel"
+             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+  <UserControl.Styles>
+    <Style Selector="ListBox#NotificationPositionPicker ListBoxItem" x:DataType="notifications:DesktopNotificationPositionOption">
+      <Setter Property="ToolTip.Tip" Value="{loc:Text {Binding Label}}" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatClearBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2"
+                  CornerRadius="{DynamicResource ControlCornerRadius}">
+            <Grid Width="46" Height="26" Margin="2"
+                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+              <Border x:Name="Miniature" Padding="6,4" Background="{DynamicResource RokatPopupBrush}"
+                      BorderBrush="{TemplateBinding Foreground}" BorderThickness="1"
+                      CornerRadius="{DynamicResource ControlCornerRadius}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="5">
+                  <Ellipse Width="8" Height="8" Fill="{TemplateBinding Foreground}" />
+                  <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                    <Border Height="2" Width="13" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" />
+                    <Border Height="2" Background="{TemplateBinding Foreground}" />
+                  </StackPanel>
+                </Grid>
+              </Border>
+              <LucideIcon Kind="Check" Size="18" Foreground="{DynamicResource RokatAccentTextBrush}" />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="ListBox#NotificationPositionPicker ListBoxItem:nth-child(2n)">
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+    </Style>
+    <Style Selector="ListBox#NotificationPositionPicker ListBoxItem:nth-child(n+3)">
+      <Setter Property="VerticalContentAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="ListBox#NotificationPositionPicker ListBoxItem:pointerover:not(:disabled)">
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+    <Style Selector="ListBox#NotificationPositionPicker ListBoxItem:selected /template/ Border#Miniature,
+                     ListBox#NotificationPositionPicker ListBoxItem /template/ LucideIcon">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="ListBox#NotificationPositionPicker ListBoxItem:selected:disabled /template/ LucideIcon">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ListBox#NotificationPositionPicker ListBoxItem:focus-visible">
+      <Setter Property="BorderBrush" Value="{DynamicResource RokatTextBrush}" />
+    </Style>
+    <Style Selector="Grid.notificationPosition:disabled, Border.notificationPosition:disabled">
+      <Setter Property="Opacity" Value="0.55" />
+    </Style>
+    <Style Selector="TextBlock.notificationCorner">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <ContainerQuery Name="settingsBody" Query="max-width:460">
+      <Style Selector="TextBlock.notificationCorner">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <ScrollViewer Classes="settingsContent" HorizontalScrollBarVisibility="Disabled"
+                Container.Name="settingsBody" Container.Sizing="Width">
+    <Grid>
+    <StackPanel Classes="settingsPage settingsBlocks">
+      <StackPanel Classes="settingsField">
+        <TextBlock Text="{loc:Text DesktopNotificationsGroup}" Classes="sectionTitle" />
+        <Border Classes="settingsCard">
+          <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding Enabled, Mode=TwoWay}">
+            <StackPanel Classes="settingsDescription settingsCopy">
+              <TextBlock Text="{loc:Text DesktopNotificationsEnabled}" Classes="settingsTitle" />
+            </StackPanel>
+          </ToggleSwitch>
+        </Border>
+      </StackPanel>
+      <StackPanel Classes="settingsField" IsEnabled="{Binding Enabled}">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Classes="settingsLabel notificationPosition">
+          <TextBlock Text="{loc:Text DesktopNotificationsPosition}" Classes="sectionTitle" />
+          <TextBlock Text="{loc:Text {Binding SelectedPosition.Label}}" Classes="settingsHelp notificationCorner"
+                     VerticalAlignment="Center" />
+        </Grid>
+        <Border Classes="settingsCard">
+          <StackPanel Classes="settingsField">
+            <Border Classes="notificationPosition" Background="{DynamicResource RokatChatSurfaceBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+                    BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10">
+              <Grid MinHeight="176" ClipToBounds="True">
+                <ListBox x:Name="NotificationPositionPicker" Padding="0"
+                         Background="Transparent" BorderThickness="0" SelectionMode="Single,AlwaysSelected"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                         ItemsSource="{Binding PositionOptions}" SelectedItem="{Binding SelectedPosition, Mode=TwoWay}"
+                         KeyDown="OnPositionPickerKeyDown">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Columns="2" Rows="2" /></ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                </ListBox>
+                <settings:NotificationPreview Position="{Binding Position}" IsVisible="{Binding Enabled}"
+                                              IsHitTestVisible="False">
+                  <Border x:Name="SampleNotification" Classes="notificationSurface">
+                    <Grid RowDefinitions="Auto,Auto">
+                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,8" ColumnSpacing="8">
+                        <Border Width="30" Height="30" CornerRadius="15" VerticalAlignment="Top"
+                                Background="{DynamicResource RokatSurfaceBrush}">
+                          <TextBlock Text="{Binding #SampleAuthor.Text, Converter={x:Static converters:NotificationConverters.AuthorInitial}}"
+                                     Classes="notificationInitial"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                          <TextBlock Text="{loc:Text DirectMessagesTitle}" Classes="notificationContext" />
+                          <TextBlock x:Name="SampleAuthor" Text="{loc:Text UiUser}" Classes="notificationAuthor" />
+                          <TextBlock x:Name="SampleMessage" Text="{loc:Text SettingsSampleMessage}"
+                                     IsVisible="{Binding ShowMessageText}" Classes="notificationText" />
+                        </StackPanel>
+                        <LucideIcon Grid.Column="2" Kind="Check" Size="16" VerticalAlignment="Top"
+                                    Foreground="{DynamicResource RokatAccentTextBrush}" />
+                      </Grid>
+                      <Grid Grid.Row="1" ColumnDefinitions="3.3*,*">
+                        <Border Classes="notificationCountdown" />
+                      </Grid>
+                    </Grid>
+                  </Border>
+                </settings:NotificationPreview>
+              </Grid>
+            </Border>
+            <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding ShowMessageText, Mode=TwoWay}">
+              <StackPanel Classes="settingsDescription settingsCopy">
+                <TextBlock Text="{loc:Text DesktopNotificationsMessageText}" Classes="settingsTitle" />
+              </StackPanel>
+            </ToggleSwitch>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <GroupBox Classes="settingsGroup" Header="{loc:Text DesktopNotificationsEventSoundsGroup}">
+        <StackPanel Classes="settingsField settingsSliderField">
+          <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{loc:Text DesktopNotificationsEventSoundVolume}" Classes="settingsTitle" />
+            <TextBlock Grid.Column="1" Text="{loc:Text {Binding EventSoundVolume, StringFormat={}{0:0}%}}"
+                       Classes="settingsValue" />
+          </Grid>
+          <Slider x:Name="EventSoundVolumeSlider" Classes="settingsSlider" Minimum="0" Maximum="200"
+                  Value="{Binding EventSoundVolume, Mode=TwoWay}" />
+          <Grid ColumnDefinitions="*,*,*">
+            <TextBlock Classes="settingsHelp" Text="0%" />
+            <TextBlock Grid.Column="1" Classes="settingsHelp" Text="100%" HorizontalAlignment="Center" />
+            <TextBlock Grid.Column="2" Classes="settingsHelp" Text="200%" HorizontalAlignment="Right" />
+          </Grid>
+        </StackPanel>
+      </GroupBox>
+      <GroupBox Classes="settingsGroup" Header="{loc:Text DevicesOnServer}" IsVisible="{Binding HasRoutingServer}">
+        <StackPanel Classes="settingsField">
+          <TextBlock Text="{loc:Text DeviceNotificationsRoutingHint}" Classes="settingsHelp"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text DeviceNotificationsMessagesMentions}" FontWeight="SemiBold"
+                     TextWrapping="Wrap" />
+          <ComboBox x:Name="DeviceNotificationRoutingPicker" ItemsSource="{Binding RoutingModeOptions}"
+                    IsEnabled="{Binding CanEditRouting}"
+                    SelectedItem="{Binding SelectedRoutingMode, Mode=TwoWay}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="notifications:DeviceNotificationModeOption">
+                <TextBlock Text="{loc:Text {Binding Label}}" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox x:Name="NotificationDevicePicker" ItemsSource="{Binding RoutingDevices}"
+                    IsVisible="{Binding ShowRoutingDevices}" IsEnabled="{Binding CanEditRouting}"
+                    SelectedItem="{Binding SelectedRoutingDevice, Mode=TwoWay}"
+                    PlaceholderText="{loc:Text DeviceNotificationsChooseDevice}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="security:DeviceDto">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                  <TextBlock Text="{loc:Text DevicesCurrent}" IsVisible="{Binding IsCurrent}" Classes="settingsHelp" />
+                </StackPanel>
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <ui:StatusStack>
+            <ui:StatusCard Text="{loc:Text {Binding RoutingError}}" IsError="True"
+                           EventKey="{Binding RoutingError}"
+                           DismissCommand="{Binding DismissRoutingErrorCommand}" />
+          </ui:StatusStack>
+        </StackPanel>
+      </GroupBox>
+    </StackPanel>
+    </Grid>
+  </ScrollViewer>
+</UserControl>

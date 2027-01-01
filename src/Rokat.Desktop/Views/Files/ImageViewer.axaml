@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:files="clr-namespace:Rokat.Desktop.Views.Files"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:files1="clr-namespace:Rokat.Desktop.Controls.Files"
+             xmlns:vm="using:Rokat.Desktop.ViewModels.Files"
+             xmlns:ui="clr-namespace:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Files.ImageViewer" x:DataType="vm:ImageViewerViewModel"
+             IsVisible="False" Focusable="True" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+  <Grid>
+    <Border x:Name="Backdrop" Background="{DynamicResource RokatViewerBackdropBrush}"
+            PointerPressed="OnBackdropPressed" />
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+      <Border x:Name="ViewerTopBar" Grid.Row="0" Background="{DynamicResource RokatFloatingBrush}"
+              CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10,8" Margin="0,0,0,8">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+          <StackPanel Spacing="3" VerticalAlignment="Center" Margin="4,0,12,0">
+            <TextBlock Text="{Binding CurrentAttachment?.FileName}" Foreground="{DynamicResource RokatTextBrush}"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="PositionText" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                       Foreground="{DynamicResource RokatMutedBrush}" />
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Button x:Name="DownloadButton" Classes="iconButton quiet" Click="OnDownloadClick"
+                    IsEnabled="{Binding CanDownload}">
+              <LucideIcon Kind="Download" Size="18" />
+            </Button>
+            <Button x:Name="CloseButton" Classes="iconButton quiet" Click="OnCloseClick">
+              <LucideIcon Kind="X" Size="20" />
+            </Button>
+          </StackPanel>
+          <ScrollViewer Grid.Column="0" Grid.Row="1" Grid.ColumnSpan="2" MaxHeight="120" HorizontalScrollBarVisibility="Disabled">
+            <files:FileDownloadsView x:Name="DownloadProgressHost" x:DataType="vm:FileDownloadsViewModel"
+                                     Margin="0,4,0,0" IsVisible="{Binding RowCount}" />
+          </ScrollViewer>
+        </Grid>
+      </Border>
+      <Grid Grid.Row="1" ClipToBounds="True">
+        <loading:LoadingSkeleton Kind="Image" x:Name="LoadingPreview" Width="480" Height="320" IsVisible="False"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <ScrollViewer x:Name="ImageScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                      PointerWheelChanged="OnImageWheelChanged" PointerPressed="OnImageBackgroundPressed">
+          <Grid Margin="12">
+            <Grid x:Name="ImageStage" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  RenderTransformOrigin="50%,50%">
+              <Image x:Name="PreviewImage" Stretch="Fill" />
+              <files1:AnimatedImageView x:Name="FullImage" Stretch="Fill" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+            </Grid>
+          </Grid>
+        </ScrollViewer>
+        <Border x:Name="StatusPanel" Background="{DynamicResource RokatFloatingBrush}"
+                CornerRadius="{DynamicResource ControlCornerRadius}" Padding="16,10"
+                HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="480" Margin="24"
+                IsHitTestVisible="False">
+          <TextBlock x:Name="StatusText" Foreground="{DynamicResource RokatTextBrush}" TextWrapping="Wrap"
+                     TextAlignment="Center" />
+        </Border>
+        <ui:StatusStack>
+          <ui:StatusCard Text="{loc:Text {Binding DownloadFailureText}}" IsError="True"
+                         EventKey="{Binding DownloadFailureText}"
+                         DismissCommand="{Binding DismissDownloadFailureCommand}" />
+        </ui:StatusStack>
+      </Grid>
+      <files:DownloadNoticesView x:Name="DownloadNoticesHost" Grid.Row="1" Height="0" />
+      <ui:NotificationHost Grid.Row="1" />
+      <Border x:Name="ViewerBottomBar" Grid.Row="2" Background="{DynamicResource RokatFloatingBrush}"
+              CornerRadius="{DynamicResource ControlCornerRadius}" Padding="10,6" Margin="0,8,0,0"
+              HorizontalAlignment="Center">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <Button x:Name="PreviousButton" Classes="iconButton quiet" Click="OnPreviousClick"
+                  IsVisible="{Binding HasMultipleImages}" IsEnabled="{Binding CanNavigatePrevious}">
+            <LucideIcon Kind="ChevronLeft" Size="20" />
+          </Button>
+          <Button x:Name="ZoomOutButton" Classes="iconButton quiet" Click="OnZoomOutClick">
+            <LucideIcon Kind="ZoomOut" Size="18" />
+          </Button>
+          <Button x:Name="FitButton" Classes="quiet" Click="OnFitClick" />
+          <TextBlock x:Name="ZoomText" Foreground="{DynamicResource RokatMutedBrush}" VerticalAlignment="Center"
+                     MinWidth="48" TextAlignment="Center" />
+          <Button x:Name="ZoomInButton" Classes="iconButton quiet" Click="OnZoomInClick">
+            <LucideIcon Kind="ZoomIn" Size="18" />
+          </Button>
+          <Button x:Name="NextButton" Classes="iconButton quiet" Click="OnNextClick"
+                  IsVisible="{Binding HasMultipleImages}" IsEnabled="{Binding CanNavigateNext}">
+            <LucideIcon Kind="ChevronRight" Size="20" />
+          </Button>
+        </StackPanel>
+      </Border>
+    </Grid>
+    <Canvas x:Name="ImageTransitionLayer" IsHitTestVisible="False">
+      <Image x:Name="TransitionImage" IsVisible="False" Stretch="Fill" RenderTransformOrigin="50%,50%" />
+    </Canvas>
+  </Grid>
+</UserControl>

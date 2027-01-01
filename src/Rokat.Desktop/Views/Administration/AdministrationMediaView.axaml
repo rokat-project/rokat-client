@@ -1,0 +1,129 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:contracts="using:Rokat.Contracts.Media"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationMediaView"
+             x:DataType="administration:AdministrationViewModel">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+    <Style Selector="Grid.afkFields">
+      <Setter Property="ColumnSpacing" Value="22" />
+    </Style>
+    <Style Selector="StackPanel.afkMinutesField">
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+    <ContainerQuery Name="settingsBody" Query="max-width:720">
+      <Style Selector="Grid.afkFields">
+        <Setter Property="RowSpacing" Value="12" />
+      </Style>
+      <Style Selector="StackPanel.afkNameField, StackPanel.afkMinutesField">
+        <Setter Property="Grid.ColumnSpan" Value="2" />
+      </Style>
+      <Style Selector="StackPanel.afkMinutesField">
+        <Setter Property="Grid.Column" Value="0" />
+        <Setter Property="Grid.Row" Value="1" />
+      </Style>
+    </ContainerQuery>
+  </UserControl.Styles>
+  <ScrollViewer Classes="settingsContent" IsEnabled="{Binding CanEdit}"
+                HorizontalScrollBarVisibility="Disabled"
+                Container.Name="settingsBody" Container.Sizing="Width">
+    <StackPanel Classes="settingsPage settingsBlocks">
+      <StackPanel Classes="settingsField">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AdminMediaQuality}" />
+        <Border Classes="settingsCard">
+          <StackPanel Classes="settingsRows">
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <Grid Classes="adminRowTitle" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <LucideIcon Kind="MonitorUp" Classes="settingsIcon" />
+                <StackPanel Grid.Column="1" Classes="settingsDescription settingsCopy">
+                  <TextBlock Text="{loc:Text AdminStreamPreset}" Classes="settingsTitle" />
+                  <TextBlock Text="{loc:Text AdminStreamPresetHelp}" Classes="settingsHelp" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Classes="adminRowDetails" VerticalAlignment="Center">
+                <ComboBox ItemsSource="{Binding StreamPresets}" SelectedItem="{Binding StreamPreset}"
+                          MinWidth="148">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="contracts:ScreenSharePresetDto">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+            <Border Classes="settingsRule" />
+            <Grid Classes="adminFlexibleRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+              <Grid Classes="adminRowTitle" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <LucideIcon Kind="Mic" Classes="settingsIcon" />
+                <StackPanel Grid.Column="1" Classes="settingsDescription settingsCopy">
+                  <TextBlock Text="{loc:Text UiMicrophoneBitrate}" Classes="settingsTitle" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Classes="adminRowDetails" VerticalAlignment="Center">
+                <ComboBox ItemsSource="{Binding MicrophoneBitrates}" SelectedItem="{Binding MicrophoneBitrate}"
+                          MinWidth="120">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="x:Int32">
+                      <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="{Binding}" />
+                        <TextBlock Text="{loc:Text AdminBitrateUnit}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+      <StackPanel Classes="settingsField">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text AdminAfk}" />
+        <Border Classes="settingsCard">
+          <StackPanel>
+            <ToggleSwitch IsChecked="{Binding AfkEnabled}" Classes="settingsSwitch">
+              <StackPanel Classes="settingsDescription settingsCopy">
+                <TextBlock Text="{loc:Text AdminAfkEnabled}" Classes="settingsTitle" />
+                <TextBlock Text="{loc:Text AdminAfkDescription}" Classes="settingsHelp" />
+              </StackPanel>
+            </ToggleSwitch>
+            <settings:SettingsReveal IsExpanded="{Binding ShowAfkOptions}">
+              <StackPanel Classes="settingsRows" Margin="0,2,0,0">
+                <Border Classes="settingsRule" />
+                <Grid Classes="afkFields" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+                  <StackPanel x:Name="AfkNameField" Spacing="8" Classes="afkNameField">
+                    <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{loc:Text UiChannelName}" Classes="settingsTitle" />
+                      <TextBlock Grid.Column="1" Classes="characterCount" Tag="{Binding #AfkNameInput}" />
+                    </Grid>
+                    <TextBox x:Name="AfkNameInput" Text="{Binding AfkName}" MaxLength="128" />
+                    <TextBlock Text="{loc:Text AdminAfkNameInvalid}" Classes="errorMessage"
+                               IsVisible="{Binding HasAfkNameError}" />
+                  </StackPanel>
+                  <StackPanel x:Name="AfkMinutesField" Spacing="8" Classes="afkMinutesField">
+                    <TextBlock Text="{loc:Text AdminAfkMinutes}" Classes="settingsTitle" />
+                    <WrapPanel ItemSpacing="10" LineSpacing="6">
+                      <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+                        <ComboBox x:Name="AfkMinutesInput" ItemsSource="{Binding AfkMinuteOptions}"
+                                  SelectedItem="{Binding SelectedAfkMinutes, Mode=TwoWay}"
+                                  PlaceholderText="{Binding AfkMinutes}" MinWidth="148"
+                                  AutomationProperties.Name="{loc:Text AdminAfkMinutes}" />
+                        <TextBlock Grid.Column="1" Classes="settingsHelp" VerticalAlignment="Center"
+                                   Text="{loc:Text AdminMinuteUnit}" />
+                      </Grid>
+                      <TextBlock Classes="settingsHelp" Text="{loc:Text {Binding AfkDuration}}" TextWrapping="Wrap"
+                                 VerticalAlignment="Center"
+                                 IsVisible="{Binding AfkDuration, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </settings:SettingsReveal>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

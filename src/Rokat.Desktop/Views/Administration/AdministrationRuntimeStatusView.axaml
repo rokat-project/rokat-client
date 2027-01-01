@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+             x:Class="Rokat.Desktop.Views.Administration.AdministrationRuntimeStatusView"
+             x:DataType="administration:AdministrationViewModel"
+             IsVisible="{Binding ShowRuntimeStatus}">
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+  </UserControl.Styles>
+  <StackPanel Classes="settingsField">
+    <TextBlock Classes="settingsHelp" Text="{loc:Text AdminRuntimeLoading}"
+               IsVisible="{Binding IsRuntimeSettingsLoading}" TextWrapping="Wrap" />
+    <StackPanel Classes="settingsField" IsVisible="{Binding RuntimeSettingsLoadFailed}">
+      <TextBlock Classes="errorMessage" Text="{loc:Text AdminRuntimeLoadFailed}" TextWrapping="Wrap" />
+      <Button Content="{loc:Text UiRetryLoading}" Command="{Binding RetryRuntimeSettingsCommand}"
+              IsEnabled="{Binding CanRetryRuntimeSettings}" HorizontalAlignment="Left" />
+    </StackPanel>
+    <Border Classes="adminConfirmation" IsVisible="{Binding ShowRuntimeConflict}">
+      <StackPanel Classes="settingsField">
+        <TextBlock Text="{loc:Text AdminRuntimeSettingsConflict}" TextWrapping="Wrap" />
+        <TextBlock Classes="settingsHelp" Text="{loc:Text AdminRuntimeConflictHelp}" TextWrapping="Wrap" />
+        <WrapPanel Classes="settingsActions">
+          <Button Content="{loc:Text AdminRuntimeConflictKeepDraft}" Command="{Binding ReloadRuntimeSettingsKeepDraftCommand}"
+                  IsEnabled="{Binding CanEdit}" />
+          <Button Classes="quiet" Content="{loc:Text AdminRuntimeConflictDiscardDraft}"
+                  Command="{Binding ReloadRuntimeSettingsDiscardDraftCommand}" IsEnabled="{Binding CanEdit}" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

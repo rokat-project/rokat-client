@@ -1,0 +1,283 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:converters="using:Avalonia.Data.Converters"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:dialog="using:Rokat.Desktop.Views.FileDialogs"
+        xmlns:shell="using:Rokat.Desktop.Controls.Shell"
+        xmlns:files="using:Rokat.Desktop.Controls.Files"
+        xmlns:loading="using:Rokat.Desktop.Controls.Loading"
+        x:Class="Rokat.Desktop.Views.FileDialogs.ManagedFileChooser" x:ClassModifier="internal"
+        x:DataType="dialog:ManagedFileChooserViewModel" Title="{Binding Title}"
+        Width="1120" Height="690" MinWidth="720" MinHeight="400" ShowInTaskbar="False"
+        CanMinimize="False" WindowStartupLocation="CenterOwner" Classes="rokatChrome"
+        Background="{DynamicResource RokatWindowBrush}">
+  <Window.Resources>
+    <DataTemplate x:Key="FileRow" x:DataType="dialog:ManagedFileChooserItemViewModel">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" MinHeight="28">
+        <LucideIcon Kind="{Binding Icon}" Size="19" Foreground="{DynamicResource RokatMutedBrush}" />
+        <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="PrefixCharacterEllipsis"
+                   ToolTip.Tip="{Binding Name}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Classes="detail modified" Text="{Binding DateText}" />
+        <TextBlock Grid.Column="3" Classes="detail type" Text="{Binding Type}" />
+        <TextBlock Grid.Column="4" Classes="detail size" Text="{Binding SizeText}" TextAlignment="Right" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="FileCard" x:DataType="dialog:ManagedFileChooserItemViewModel">
+      <Grid ColumnDefinitions="64,*" ColumnSpacing="8" Width="206" ToolTip.Tip="{Binding Name}">
+        <Border Height="58" Background="{DynamicResource RokatPanelBrush}"
+                CornerRadius="{DynamicResource ControlCornerRadius}" ClipToBounds="True">
+          <Grid>
+            <LucideIcon Kind="{Binding Icon}" Size="24" Foreground="{DynamicResource RokatMutedBrush}"
+                        IsVisible="{Binding !#Thumbnail.HasImage}" />
+            <dialog:FileDialogImage x:Name="Thumbnail" SourcePath="{Binding ImagePath}" Stretch="UniformToFill"
+                                    RenderOptions.BitmapInterpolationMode="HighQuality" />
+          </Grid>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{Binding Name}" TextTrimming="PrefixCharacterEllipsis" />
+          <TextBlock Classes="detail" Height="{DynamicResource RokatCatalogTileLineHeight}" Text="{Binding Details}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </Window.Resources>
+  <Window.Styles>
+    <Style Selector="Button.active">
+      <Setter Property="Background" Value="{DynamicResource RokatSelectedBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatAccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.column">
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+      <Setter Property="Padding" Value="4,2" />
+    </Style>
+    <Style Selector="TextBlock.detail">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="FontSize" Value="{DynamicResource RokatSecondaryFontSize}" />
+      <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox#PART_Files">
+      <Setter Property="ItemTemplate" Value="{StaticResource FileRow}" />
+      <Setter Property="ItemsPanel"><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector="ListBox#PART_Files.cards">
+      <Setter Property="ItemTemplate" Value="{StaticResource FileCard}" />
+      <Setter Property="ItemsPanel"><ItemsPanelTemplate><files:CatalogCardsPanel /></ItemsPanelTemplate></Setter>
+    </Style>
+    <Style Selector="ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="ListBox.cards ListBoxItem">
+      <Setter Property="Padding" Value="6" />
+      <Setter Property="Margin" Value="0,0,4,4" />
+    </Style>
+    <Style Selector="Button.shortcut">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="10,8" />
+    </Style>
+    <Style Selector="TextBlock.modified, Button.modified">
+      <Setter Property="Width" Value="144" />
+    </Style>
+    <Style Selector="TextBlock.type, Button.type">
+      <Setter Property="Width" Value="78" />
+    </Style>
+    <Style Selector="TextBlock.size, Button.size">
+      <Setter Property="Width" Value="86" />
+    </Style>
+    <Style Selector="Button#CompactSort">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="Border#PreviewFrame">
+      <Setter Property="Width" Value="280" />
+    </Style>
+    <Style Selector="TextBox#Address:not(:focus)">
+      <Setter Property="Foreground" Value="Transparent" />
+    </Style>
+    <Style Selector="ComboBox#FileTypes, TextBlock.fixedType">
+      <Setter Property="MaxWidth" Value="288" />
+    </Style>
+    <ContainerQuery Name="picker" Query="max-width:920">
+      <Style Selector="Border#PreviewFrame">
+        <Setter Property="Width" Value="206" />
+      </Style>
+      <Style Selector="ComboBox#FileTypes.saving, TextBlock.fixedType.saving">
+        <Setter Property="MaxWidth" Value="148" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="fileArea" Query="max-width:550">
+      <Style Selector="TextBlock.type, TextBlock.modified, Grid#SortColumns">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+      <Style Selector="Button#CompactSort">
+        <Setter Property="IsVisible" Value="True" />
+      </Style>
+    </ContainerQuery>
+    <ContainerQuery Name="fileArea" Query="max-width:310">
+      <Style Selector="TextBlock.size">
+        <Setter Property="IsVisible" Value="False" />
+      </Style>
+    </ContainerQuery>
+  </Window.Styles>
+  <Grid>
+    <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" Classes.modalCovered="{Binding #Overwrite.IsVisible}"
+          Container.Name="picker" Container.Sizing="Width">
+      <Grid ColumnDefinitions="*,Auto" Background="Transparent" Margin="24,8,8,8"
+            WindowDecorationProperties.ElementRole="TitleBar">
+        <TextBlock Text="{Binding Title}" Classes="sectionTitle" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+        <shell:WindowControls Grid.Column="1" />
+      </Grid>
+      <Grid Grid.Row="1" ColumnDefinitions="Auto,*,0.55*,Auto,Auto" Margin="24,0,24,12" ColumnSpacing="6">
+        <Button Classes="iconButton quiet" Click="OnGoUp" IsEnabled="{Binding CanGoUp}"
+                ToolTip.Tip="{loc:Text UiUpOneFolder}" AutomationProperties.Name="{loc:Text UiUpOneFolder}">
+          <LucideIcon Kind="ArrowUp" Size="18" />
+        </Button>
+        <Grid Grid.Column="1">
+          <TextBox x:Name="Address" Text="{Binding AddressText, Mode=TwoWay}" ToolTip.Tip="{Binding AddressText}"
+                   AutomationProperties.Name="{loc:Text FileDialogAddress}" PlaceholderText="{loc:Text FileDialogAddress}"
+                   KeyDown="OnAddressKeyDown" GotFocus="OnAddressFocus" />
+          <TextBlock Text="{Binding AddressText}" IsVisible="{Binding !#Address.IsFocused}" IsHitTestVisible="False"
+                     TextTrimming="PathSegmentEllipsis" Margin="13,0" VerticalAlignment="Center" />
+        </Grid>
+        <TextBox x:Name="SearchBox" Grid.Column="2" Text="{Binding Search, Mode=TwoWay}" MinWidth="130"
+                 PlaceholderText="{loc:Text FileDialogSearch}" AutomationProperties.Name="{loc:Text FileDialogSearch}">
+          <TextBox.InnerRightContent>
+            <Button Classes="iconButton quiet" Width="26" Height="26" MinWidth="0" MinHeight="0" Padding="0"
+                    IsVisible="{Binding HasSearch}" Click="OnClearSearch" ToolTip.Tip="{loc:Text DirectMessagesClearConversationFilter}">
+              <LucideIcon Kind="X" Size="14" />
+            </Button>
+          </TextBox.InnerRightContent>
+        </TextBox>
+        <Button x:Name="ListButton" Grid.Column="3" Classes="iconButton quiet" Classes.active="{Binding !IsCardsView}"
+                ToolTip.Tip="{loc:Text UiList}" AutomationProperties.Name="{loc:Text UiList}" Click="OnShowList">
+          <LucideIcon Kind="List" Size="18" />
+        </Button>
+        <Button x:Name="CardsButton" Grid.Column="4" Classes="iconButton quiet" Classes.active="{Binding IsCardsView}"
+                ToolTip.Tip="{loc:Text UiCards}" AutomationProperties.Name="{loc:Text UiCards}" Click="OnShowCards">
+          <LucideIcon Kind="LayoutGrid" Size="18" />
+        </Button>
+      </Grid>
+      <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" Margin="16,0,24,0" ColumnSpacing="12">
+        <ScrollViewer Width="184" HorizontalScrollBarVisibility="Disabled"
+                      loading:LoadingState.IsLoading="{Binding LoadingLinks}" loading:LoadingState.HasContent="{Binding QuickLinks.Count}">
+          <ItemsControl x:Name="PART_QuickLinks" ItemsSource="{Binding QuickLinks}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="dialog:ManagedFileChooserItemViewModel">
+                <Button Classes="quiet shortcut" Click="OnShortcut" ToolTip.Tip="{Binding Path}">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <LucideIcon Kind="{Binding Icon}" Size="18" Foreground="{DynamicResource RokatMutedBrush}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <Border Grid.Column="1" Background="{DynamicResource RokatInsetBrush}" ClipToBounds="True"
+                CornerRadius="{DynamicResource ControlCornerRadius}" Padding="8"
+                Container.Name="fileArea" Container.Sizing="Width">
+          <Grid RowDefinitions="Auto,*">
+            <Panel IsVisible="{Binding !IsCardsView}">
+              <Grid x:Name="SortColumns" ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8" Margin="4,0,12,4">
+                <Button Grid.ColumnSpan="2" Classes="quiet column" Content="{Binding NameHeader}" Tag="Name" Click="OnSort" />
+                <Button Grid.Column="2" Classes="quiet column modified" Content="{Binding ModifiedHeader}" Tag="Modified" Click="OnSort" />
+                <Button Grid.Column="3" Classes="quiet column type" Content="{Binding TypeHeader}" Tag="Type" Click="OnSort" />
+                <Button Grid.Column="4" Classes="quiet column size" Content="{Binding SizeHeader}" Tag="Size"
+                        HorizontalContentAlignment="Right" Click="OnSort" />
+              </Grid>
+              <Button x:Name="CompactSort" Classes="quiet" HorizontalAlignment="Left" Margin="0,0,0,4">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <LucideIcon Kind="ArrowUpDown" Size="16" />
+                  <TextBlock Text="{Binding SortHeader}" />
+                  <LucideIcon Kind="ChevronDown" Size="14" />
+                </StackPanel>
+                <Button.Flyout>
+                  <MenuFlyout>
+                    <MenuItem Header="{Binding NameHeader}" Tag="Name" Click="OnSort" />
+                    <MenuItem Header="{Binding ModifiedHeader}" Tag="Modified" Click="OnSort" />
+                    <MenuItem Header="{Binding TypeHeader}" Tag="Type" Click="OnSort" />
+                    <MenuItem Header="{Binding SizeHeader}" Tag="Size" Click="OnSort" />
+                  </MenuFlyout>
+                </Button.Flyout>
+              </Button>
+            </Panel>
+            <Grid Grid.Row="1" loading:LoadingState.IsLoading="{Binding Loading}" loading:LoadingState.HasContent="{Binding Items.Count}">
+              <ListBox x:Name="PART_Files" ItemsSource="{Binding Items}" SelectionMode="{Binding SelectionMode}"
+                       Classes.cards="{Binding IsCardsView}" BorderThickness="0" Background="Transparent"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="OnSelectionChanged"
+                       DoubleTapped="OnItemDoubleTapped" KeyDown="OnFilesKeyDown" />
+              <StackPanel Classes="emptyState" IsVisible="{Binding IsEmpty}">
+                <LucideIcon Kind="FolderOpen" />
+                <TextBlock Text="{Binding EmptyText}" />
+              </StackPanel>
+              <StackPanel Classes="emptyState" IsVisible="{Binding NoMatches}">
+                <LucideIcon Kind="Search" />
+                <TextBlock Text="{loc:Text UiCatalogNoMatches}" />
+              </StackPanel>
+              <StackPanel Classes="emptyState" IsVisible="{Binding AccessFailed}">
+                <LucideIcon Kind="FolderX" />
+                <TextBlock Text="{loc:Text UiCatalogUnknownFolder}" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+        <Border Grid.Column="2" x:Name="PreviewFrame" IsVisible="{Binding ShowPreview}"
+                CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource RokatInsetBrush}" Padding="10">
+          <Grid RowDefinitions="*,Auto,Auto" RowSpacing="4">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" IsVisible="{Binding !#Preview.HasImage}">
+              <LucideIcon Kind="{Binding PreviewItem.Icon, FallbackValue=Image, TargetNullValue=Image}" Size="36"
+                          HorizontalAlignment="Center" Foreground="{DynamicResource RokatMutedBrush}" />
+              <TextBlock Text="{loc:Text UiPreview}" Classes="quiet" IsVisible="{Binding !PreviewItem}" />
+            </StackPanel>
+            <dialog:FileDialogImage x:Name="Preview" SourcePath="{Binding PreviewItem.ImagePath, FallbackValue={x:Null}}" IsPreview="True"
+                                    AutomationProperties.Name="{loc:Text UiPreview}" Stretch="Uniform"
+                                    RenderOptions.BitmapInterpolationMode="HighQuality" />
+            <TextBlock Grid.Row="1" Text="{Binding PreviewItem.Name, FallbackValue=''}" TextAlignment="Center"
+                       TextTrimming="PrefixCharacterEllipsis" TextWrapping="Wrap" MaxLines="2" ToolTip.Tip="{Binding PreviewItem.Name}" />
+            <TextBlock Grid.Row="2" Text="{Binding PreviewItem.Details, FallbackValue=''}" TextAlignment="Center" Classes="detail" />
+          </Grid>
+        </Border>
+      </Grid>
+      <TextBlock Grid.Row="3" Classes="errorMessage" Text="{Binding ErrorText}" Margin="24,8,24,0"
+                 IsVisible="{Binding ErrorText, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
+      <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto,Auto" Margin="24,16,24,18" ColumnSpacing="8">
+        <TextBlock Classes="detail" Text="{Binding SelectionSummary}" IsVisible="{Binding ShowSelectionSummary}"
+                   VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                   ToolTip.Tip="{Binding SelectionSummary}" />
+        <TextBox x:Name="NameBox" Text="{Binding FileName, Mode=TwoWay}" IsVisible="{Binding SavingFile}" ToolTip.Tip="{Binding FileName}"
+                 AutomationProperties.Name="{loc:Text FileDialogFileName}" PlaceholderText="{loc:Text FileDialogFileName}" KeyDown="OnNameKeyDown" />
+        <TextBlock Grid.Column="1" Classes="detail fixedType" Classes.saving="{Binding SavingFile}" IsVisible="{Binding FixedFilter}"
+                   Text="{Binding SelectedFilter.Name, FallbackValue=''}" ToolTip.Tip="{Binding SelectedFilter.Name}"
+                   Margin="6,0" AutomationProperties.Name="{loc:Text FileDialogType}" />
+        <ComboBox x:Name="FileTypes" Grid.Column="1" IsVisible="{Binding ShowFilters}" ItemsSource="{Binding Filters}"
+                  Classes.saving="{Binding SavingFile}" SelectedItem="{Binding SelectedFilter, Mode=TwoWay}" AutomationProperties.Name="{loc:Text FileDialogType}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="dialog:ManagedFileChooserFilterViewModel">
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button x:Name="CancelButton" Grid.Column="2" Classes="quiet" Content="{loc:Text Cancel}" Click="OnCancel" />
+        <Button x:Name="OkButton" Grid.Column="3" Classes="accent" Content="{Binding ActionText}"
+                IsEnabled="{Binding CanOk}" Click="OnOk" />
+      </Grid>
+    </Grid>
+    <Border x:Name="Overwrite" IsVisible="{Binding OverwriteName, Converter={x:Static converters:StringConverters.IsNotNullOrEmpty}}"
+            Background="{DynamicResource RokatPanelBrush}"
+            BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}"
+            Padding="22" Width="420" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.TabNavigation="Cycle">
+      <StackPanel Spacing="14">
+        <TextBlock Classes="sectionTitle" Text="{loc:Text FileDialogOverwrite}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding OverwriteName}" TextWrapping="Wrap" MaxLines="4" TextTrimming="PrefixCharacterEllipsis"
+                   ToolTip.Tip="{Binding OverwriteName}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button x:Name="KeepFile" Classes="quiet" Content="{loc:Text Cancel}" Click="OnKeep" />
+          <Button Classes="danger" Content="{loc:Text UiReplace}" Click="OnReplace" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

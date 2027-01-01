@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             x:Class="Rokat.Desktop.Views.Chat.DirectFileGroupView" x:DataType="chat:DirectMessagesViewModel">
+  <Border Background="{DynamicResource RokatInsetBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+          Padding="12,8">
+    <StackPanel Spacing="6">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+        <LucideIcon Kind="Files" Size="18" Foreground="{DynamicResource RokatAccentTextBrush}" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{loc:Text {Binding TransferLabel}}" FontWeight="SemiBold"
+                   TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="quiet" Content="{loc:Text {Binding SelectFilesLabel}}"
+                Command="{Binding ToggleFileSelectionCommand}" IsVisible="{Binding IsFileOffered}" />
+      </Grid>
+      <ScrollViewer MaxHeight="144" Classes="formScroll" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl ItemsSource="{Binding TransferFiles}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="chat:DirectFileRow">
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" MinHeight="34">
+                <CheckBox IsVisible="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).IsFileOffered}"
+                          IsChecked="{Binding Selected, Mode=TwoWay}" HorizontalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch" VerticalAlignment="Center"
+                          AutomationProperties.Name="{Binding Name}">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                </CheckBox>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8"
+                      IsVisible="{Binding !$parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).IsFileOffered}">
+                  <Panel VerticalAlignment="Center">
+                    <LucideIcon Kind="File" Size="16" Foreground="{DynamicResource RokatMutedBrush}" IsVisible="{Binding !Completed}" />
+                    <LucideIcon Kind="CircleCheck" Size="16" Foreground="{DynamicResource RokatSuccessBrush}" IsVisible="{Binding Completed}" />
+                  </Panel>
+                  <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                    <ProgressBar Maximum="100" Value="{Binding Progress}" IsVisible="{Binding Transferring}"
+                                 Height="{DynamicResource RokatMeterTrackHeight}" />
+                  </StackPanel>
+                </Grid>
+                <TextBlock Grid.Column="1" Text="{loc:Text {Binding Details}}" Classes="settingsHelp"
+                           VerticalAlignment="Center" />
+                <Panel Grid.Column="2" IsVisible="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).IsDirectTransferRunning}">
+                  <Button Classes="iconButton quiet" CommandParameter="{Binding}" IsVisible="{Binding CanSkip}"
+                          Command="{Binding $parent[ItemsControl].((chat:DirectMessagesViewModel)DataContext).SkipFileCommand}"
+                          ToolTip.Tip="{loc:Text DirectFilesSkip}" AutomationProperties.Name="{loc:Text DirectFilesSkip}">
+                    <LucideIcon Kind="X" Size="16" />
+                  </Button>
+                </Panel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+      <ProgressBar Maximum="100" Value="{Binding FileProgress}" IsVisible="{Binding IsDirectTransferRunning}"
+                   IsIndeterminate="{Binding IsFileFinalizing}" Height="{DynamicResource RokatMeterTrackHeight}" />
+      <WrapPanel ItemSpacing="12" LineSpacing="4">
+        <StackPanel VerticalAlignment="Center" Spacing="2">
+          <TextBlock Text="{loc:Text {Binding GroupProgressText}}" Classes="settingsHelp" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text {Binding GroupSpeedText}}" Classes="settingsHelp" IsVisible="{Binding ShowSpeed}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+        <WrapPanel ItemSpacing="4" LineSpacing="4">
+          <Button Classes="accent" Content="{loc:Text {Binding AcceptFilesLabel}}" IsEnabled="{Binding CanAcceptFiles}"
+                  Command="{Binding AcceptFileFromPickerCommand}" IsVisible="{Binding IsFileOffered}" />
+          <Button Classes="quiet" Content="{loc:Text DirectMessagesRejectFile}" Command="{Binding RejectFileCommand}"
+                  IsVisible="{Binding IsFileOffered}" />
+          <Button Classes="quiet" Content="{loc:Text DirectMessagesCancelFile}" Command="{Binding CancelFileCommand}"
+                  IsVisible="{Binding IsFileActive}" />
+        </WrapPanel>
+      </WrapPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

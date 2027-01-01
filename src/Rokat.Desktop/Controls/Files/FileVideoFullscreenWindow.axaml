@@ -1,0 +1,5 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Rokat.Desktop.Controls.Files.FileVideoFullscreenWindow" x:ClassModifier="internal"
+        WindowState="FullScreen" WindowDecorations="None" Background="Black"
+        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />

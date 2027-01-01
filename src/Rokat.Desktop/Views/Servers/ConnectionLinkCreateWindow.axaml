@@ -1,0 +1,123 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:administration="clr-namespace:Rokat.Desktop.ViewModels.Administration"
+        xmlns:local1="clr-namespace:Rokat.Desktop.Models.Administration"
+        xmlns:settings="clr-namespace:Rokat.Desktop.Controls.Settings"
+        xmlns:ui="using:Rokat.Desktop.Controls"
+        x:Class="Rokat.Desktop.Views.Servers.ConnectionLinkCreateWindow" x:DataType="administration:ConnectionLinksViewModel"
+        Title="{loc:Text TrackedLinkNewTitle}" Width="520" SizeToContent="Height" MaxHeight="620"
+        CanResize="False" CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
+        WindowDecorations="None" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource RokatPopupBrush}">
+  <Window.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/Administration.axaml" />
+  </Window.Styles>
+  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+          CornerRadius="{DynamicResource ControlCornerRadius}">
+    <Grid RowDefinitions="Auto,3,*,Auto" KeyboardNavigation.TabNavigation="Cycle">
+      <Border Padding="22,20,22,0">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <Border Classes="adminActionIcon">
+            <LucideIcon Kind="Link" />
+          </Border>
+          <TextBlock Grid.Column="1" Text="{loc:Text TrackedLinkNewTitle}" Classes="sectionTitle"
+                     VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Column="2" Classes="iconButton quiet" Click="OnClose" IsCancel="True"
+                  IsEnabled="{Binding !IsBusy}"
+                  ToolTip.Tip="{loc:Text UiClose}">
+            <LucideIcon Kind="X" Size="18" />
+          </Button>
+        </Grid>
+      </Border>
+      <ProgressBar Grid.Row="1" Height="3" IsIndeterminate="True" IsVisible="{Binding IsBusy}" />
+      <ScrollViewer Grid.Row="2" Classes="formScroll" Padding="22,16">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{loc:Text TrackedLinksEmptyHint}" Classes="settingsHelp"
+                     IsVisible="{Binding ShowConnectionLinkCreationForm}" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text AdminAccessUnavailableHelp}" Classes="settingsHelp"
+                     IsVisible="{Binding !CanManageConnectionLinks}" />
+          <Border Classes="settingsGroup" IsVisible="{Binding ShowConnectionLinkCreationForm}"
+                  IsEnabled="{Binding CanEdit}">
+            <StackPanel>
+              <Grid Classes="linkDialogFields" ColumnDefinitions="3*,2*" RowDefinitions="Auto,Auto"
+                    ColumnSpacing="{DynamicResource RokatSettingsItemSpacing}"
+                    RowSpacing="{DynamicResource RokatSettingsFieldSpacing}"
+                    Container.Name="linkDialogBody" Container.Sizing="Width">
+                <Grid.Styles>
+                  <Style Selector="Grid.linkDialogFields &gt; StackPanel.linkDialogName">
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                  </Style>
+                  <Style Selector="Grid.linkDialogFields &gt; StackPanel.linkDialogLifetime">
+                    <Setter Property="Grid.Column" Value="0" />
+                    <Setter Property="Grid.Row" Value="1" />
+                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                  </Style>
+                  <ContainerQuery Name="linkDialogBody" Query="min-width:440">
+                    <Style Selector="Grid.linkDialogFields &gt; StackPanel.linkDialogName">
+                      <Setter Property="Grid.ColumnSpan" Value="1" />
+                    </Style>
+                    <Style Selector="Grid.linkDialogFields &gt; StackPanel.linkDialogLifetime">
+                      <Setter Property="Grid.Column" Value="1" />
+                      <Setter Property="Grid.Row" Value="0" />
+                      <Setter Property="Grid.ColumnSpan" Value="1" />
+                    </Style>
+                  </ContainerQuery>
+                </Grid.Styles>
+                <StackPanel Classes="settingsField linkDialogName">
+                  <TextBlock Text="{loc:Text TrackedLinkName}" Classes="settingsTitle" />
+                  <TextBox x:Name="LinkNameInput" Text="{Binding ConnectionLinkName}" MaxLength="80"
+                           PlaceholderText="{loc:Text TrackedLinkNameHint}" />
+                </StackPanel>
+                <StackPanel Classes="settingsField linkDialogLifetime">
+                  <TextBlock Text="{loc:Text TrackedLinkLifetime}" Classes="settingsTitle" />
+                  <ComboBox ItemsSource="{Binding ConnectionLinkLifetimeOptions}"
+                            SelectedItem="{Binding SelectedConnectionLinkLifetime}"
+                            HorizontalAlignment="Stretch">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate x:DataType="local1:AdministrationFilterOption">
+                        <TextBlock Text="{loc:Text {Binding Name}}" />
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+                </StackPanel>
+              </Grid>
+              <settings:SettingsReveal IsExpanded="{Binding IsConnectionLinkCustomLifetime}">
+                <StackPanel Classes="settingsField">
+                  <TextBlock Text="{loc:Text TrackedLinkCustomLifetimeHours}" Classes="settingsTitle" />
+                  <settings:DraftNumberInput Value="{Binding ConnectionLinkLifetimeHours, Mode=TwoWay}" />
+                  <TextBlock Text="{loc:Text TrackedLinkCustomLifetimeHint}"
+                             Classes.settingsHelp="{Binding HasConnectionLinkExpiryPreview}"
+                             Classes.errorMessage="{Binding !HasConnectionLinkExpiryPreview}" />
+                </StackPanel>
+              </settings:SettingsReveal>
+              <TextBlock Text="{loc:Text {Binding ConnectionLinkExpiresAtText}}" Classes="settingsHelp"
+                         IsVisible="{Binding HasConnectionLinkExpiryPreview}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <Border Classes="settingsGroup" IsVisible="{Binding HasCreatedConnectionLink}">
+            <StackPanel Spacing="8">
+              <TextBlock Text="{loc:Text TrackedLinkReady}" Classes="settingsTitle" />
+              <TextBlock Text="{Binding CreatedConnectionLinkName}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <ui:StatusStack>
+            <ui:StatusCard Text="{loc:Text {Binding Status}}" IsActive="{Binding HasConnectionLinkDialogStatus}"
+                           IsError="{Binding StatusIsError}" EventKey="{Binding Status}"
+                           DismissCommand="{Binding DismissStatusCommand}" />
+          </ui:StatusStack>
+        </StackPanel>
+      </ScrollViewer>
+      <Border Grid.Row="3" Classes="adminActionFooter">
+        <WrapPanel Classes="settingsActions" HorizontalAlignment="Right">
+          <Button Classes="quiet" Content="{loc:Text {Binding ConnectionLinkDialogCloseText}}" Click="OnClose"
+                  IsEnabled="{Binding !IsBusy}" />
+          <Button Classes="accent" Content="{loc:Text TrackedLinkCreateAction}"
+                  Command="{Binding CreateTrackedLinkCommand}" IsVisible="{Binding !HasCreatedConnectionLink}" />
+          <Button x:Name="CopyButton" Classes="accent" Content="{loc:Text UiCopyLink}"
+                  Command="{Binding CopyCreatedConnectionLinkCommand}" IsVisible="{Binding HasCreatedConnectionLink}" />
+        </WrapPanel>
+      </Border>
+      <ui:NotificationHost Grid.Row="2" />
+    </Grid>
+  </Border>
+</Window>

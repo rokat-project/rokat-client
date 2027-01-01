@@ -1,0 +1,112 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Rokat.Desktop"
+             xmlns:contracts="using:Rokat.Contracts.Channels"
+             xmlns:chat="clr-namespace:Rokat.Desktop.ViewModels.Chat"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Models.Chat"
+             xmlns:chat1="clr-namespace:Rokat.Desktop.Controls.Chat"
+             xmlns:vm2="clr-namespace:Rokat.Desktop.Views.Chat"
+             x:Class="Rokat.Desktop.Views.Chat.EmojiPickerView"
+             x:DataType="chat:EmojiPickerViewModel"
+             Width="400" Height="520"
+             KeyboardNavigation.TabNavigation="Cycle">
+  <UserControl.Resources>
+    <DataTemplate x:Key="EmojiRowTemplate" x:DataType="vm1:EmojiRow">
+      <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm1:EmojiChoice">
+            <Button Classes="emojiChoice"
+                    Command="{Binding $parent[vm2:EmojiPickerView].((chat:EmojiPickerViewModel)DataContext).SelectEmojiCommand}"
+                    CommandParameter="{Binding}" KeyDown="EmojiKeyDown"
+                    Content="{Binding Content}" ToolTip.Tip="{Binding Shortcode}" AutomationProperties.Name="{Binding Name}">
+              <Button.DataTemplates>
+                <DataTemplate DataType="contracts:ServerEmojiDto">
+                  <chat1:ChatEmojiView Emoji="{Binding ReactionKey}" ImageSize="26" Width="26" Height="26"
+                                       Catalog="{Binding $parent[vm2:EmojiPickerView].((chat:EmojiPickerViewModel)DataContext).ServerCatalog}" />
+                </DataTemplate>
+                <DataTemplate DataType="x:String">
+                  <TextBlock Text="{Binding}" FontFamily="{x:Static vm:App.EmojiFontFamily}" FontSize="26"
+                             LineHeight="40" Padding="2"
+                             VerticalAlignment="Center" HorizontalAlignment="Center" />
+                </DataTemplate>
+              </Button.DataTemplates>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="ListBox.emojiGrid">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+      <Setter Property="ItemTemplate" Value="{StaticResource EmojiRowTemplate}" />
+      <Setter Property="ItemsPanel">
+        <ItemsPanelTemplate>
+          <VirtualizingStackPanel />
+        </ItemsPanelTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="Button.emojiChoice">
+      <Setter Property="Width" Value="40" />
+      <Setter Property="Height" Value="40" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="{DynamicResource ControlCornerRadius}" />
+    </Style>
+    <Style Selector="ListBox.emojiGrid ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
+  </UserControl.Styles>
+  <Border Background="{DynamicResource RokatPanelBrush}" BorderBrush="{DynamicResource RokatBorderBrush}"
+          BorderThickness="1" CornerRadius="{DynamicResource ControlCornerRadius}" Padding="12,14">
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+      <TextBlock Text="{loc:Text EmojiPickerTitle}" FontWeight="SemiBold" />
+      <TextBox x:Name="EmojiSearch" Grid.Row="1" Text="{Binding SearchText}"
+               PlaceholderText="{loc:Text EmojiPickerSearch}" />
+      <ComboBox Grid.Row="2" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
+                HorizontalAlignment="Stretch">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm1:EmojiCategoryChoice">
+            <TextBlock Text="{loc:Text {Binding Name}}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <Grid x:Name="EmojiResults" Grid.Row="3" RowDefinitions="Auto,*">
+        <Grid x:Name="ServerSection" RowDefinitions="Auto,*" RowSpacing="4" Margin="0,0,0,8"
+              IsVisible="{Binding HasServerItems}" MaxHeight="144">
+          <TextBlock x:Name="ServerHeading" Classes="sectionCaption" Text="{loc:Text AdminEmojiTitle}" />
+          <ListBox x:Name="ServerEmojiGrid" Grid.Row="1" Classes="emojiGrid"
+                   AutomationProperties.Name="{loc:Text AdminEmojiTitle}" />
+        </Grid>
+        <Grid Grid.Row="1" RowDefinitions="Auto,*" IsVisible="{Binding HasStandardItems}">
+          <TextBlock Classes="sectionCaption" Text="{loc:Text UiEmoji}" IsVisible="{Binding HasServerItems}" Margin="0,0,0,4" />
+          <ListBox x:Name="EmojiGrid" Grid.Row="1" Classes="emojiGrid" AutomationProperties.Name="{loc:Text UiEmoji}" />
+        </Grid>
+        <TextBlock Grid.RowSpan="2" Text="{loc:Text {Binding EmptyText}}" IsVisible="{Binding HasNoItems}"
+                   TextWrapping="Wrap" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="8" />
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

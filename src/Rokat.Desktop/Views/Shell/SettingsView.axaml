@@ -1,0 +1,211 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:animation="using:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:shell1="clr-namespace:Rokat.Desktop.Views.Shell"
+             xmlns:voice="clr-namespace:Rokat.Desktop.Views.Voice"
+             xmlns:profile="clr-namespace:Rokat.Desktop.ViewModels.Profile"
+             xmlns:profile1="clr-namespace:Rokat.Desktop.Views.Profile"
+             xmlns:notifications="using:Rokat.Desktop.Notifications"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             x:Class="Rokat.Desktop.Views.Shell.SettingsView"
+             x:DataType="shell:MainWindowViewModel"
+             Classes="personalSettings" Container.Name="settingsHost" Container.Sizing="Width">
+  <UserControl.Resources>
+    <DataTemplate x:Key="About" x:DataType="shell:MainWindowViewModel">
+      <shell1:AboutSettingsView />
+    </DataTemplate>
+    <DataTemplate x:Key="General" x:DataType="shell:GeneralSettingsViewModel">
+      <shell1:GeneralSettingsView />
+    </DataTemplate>
+    <DataTemplate x:Key="Interface" x:DataType="shell:InterfaceSettingsViewModel">
+      <shell1:InterfaceSettingsView />
+    </DataTemplate>
+    <DataTemplate x:Key="Notifications" x:DataType="notifications:DesktopNotificationSettingsViewModel">
+      <shell1:DesktopNotificationSettingsView />
+    </DataTemplate>
+    <DataTemplate x:Key="Sound" x:DataType="shell:MainWindowViewModel">
+      <Grid>
+        <voice:VoiceView DataContext="{Binding Voice}"
+                      IsVisible="{Binding $parent[UserControl].((shell:MainWindowViewModel)DataContext).HasVoiceControls}" />
+        <TextBlock Text="{loc:Text ShellAudioSettings}" Classes="quiet" IsVisible="{Binding !HasVoiceControls}"
+                   TextWrapping="Wrap" />
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:Key="Binds" x:DataType="shell:ShortcutSettingsViewModel">
+      <shell1:ShortcutSettingsView />
+    </DataTemplate>
+    <DataTemplate x:Key="Games" x:DataType="shell:MainWindowViewModel">
+      <shell1:GameActivitySettingsView />
+    </DataTemplate>
+    <DataTemplate x:Key="Profile" x:DataType="profile:ProfileEditorViewModel">
+      <profile1:ProfileEditorView Classes="settingsEditor" />
+    </DataTemplate>
+    <DataTemplate x:Key="Devices" x:DataType="shell:DeviceSettingsViewModel">
+      <shell1:DeviceSettingsView />
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Rokat.Desktop/Themes/SettingsLayout.axaml" />
+    <Style Selector="Border.draftMarker">
+      <Setter Property="Width" Value="7" />
+      <Setter Property="Height" Value="7" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Background" Value="{DynamicResource RokatAccentTextBrush}" />
+      <Setter Property="ToolTip.Tip" Value="{loc:Text UiUnsavedChanges}" />
+      <Setter Property="AutomationProperties.Name" Value="{loc:Text UiUnsavedChanges}" />
+    </Style>
+    <Style Selector="ListBox.settingsChoices, ListBox.themePicker">
+      <Setter Property="AutoScrollToSelectedItem" Value="False" />
+    </Style>
+  </UserControl.Styles>
+  <Grid x:Name="SettingsLayout" ColumnDefinitions="Auto,*">
+    <Border Grid.Column="0" x:Name="SettingsNavigation" Classes="settingsNavigation personalNavigation">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Classes="settingsNavigationHeading">
+          <TextBlock Text="{loc:Text ShellSettings}" Classes="sectionTitle" VerticalAlignment="Center" />
+        </Grid>
+        <ScrollViewer Grid.Row="1" Classes="settingsNavigationScroll" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="SettingsTabs" Classes="settingsTabs">
+            <TextBlock Text="{loc:Text SettingsAccountGroup}" Classes="sectionCaption settingsCategory" TextWrapping="Wrap" />
+            <Button Classes="settingsTab" Classes.current="{Binding IsProfileSettingsTab}"
+                    Command="{Binding SelectSettingsTabCommand}" CommandParameter="profile">
+              <Grid Classes="settingsNavRow" ColumnDefinitions="Auto,*,Auto">
+                <LucideIcon Kind="UserRound" Size="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text UiProfile}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+                <Border Grid.Column="2" Classes="draftMarker" IsVisible="{Binding HasProfileDraft}" />
+              </Grid>
+            </Button>
+            <Button Classes="settingsTab" Classes.current="{Binding IsDevicesSettingsTab}"
+                    Command="{Binding SelectSettingsTabCommand}" CommandParameter="devices">
+              <Grid Classes="settingsNavRow" ColumnDefinitions="Auto,*,Auto">
+                <LucideIcon Kind="MonitorSmartphone" Size="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text UiDevices}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <TextBlock Text="{loc:Text SettingsCommunicationGroup}" Classes="sectionCaption settingsCategory" TextWrapping="Wrap" />
+            <Button Classes="settingsTab" Classes.current="{Binding IsSoundSettingsTab}"
+                    Command="{Binding SelectSettingsTabCommand}" CommandParameter="sound"
+                    IsEnabled="{Binding HasVoiceControls}">
+              <Grid Classes="settingsNavRow" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Mic" Size="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text SettingsSound}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="settingsTab" Classes.current="{Binding IsDesktopNotificationsSettingsTab}"
+                    Command="{Binding SelectSettingsTabCommand}" CommandParameter="notifications">
+              <Grid Classes="settingsNavRow" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Bell" Size="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text SettingsDesktopNotifications}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="settingsTab" Classes.current="{Binding IsShortcutSettingsTab}"
+                    Command="{Binding SelectSettingsTabCommand}" CommandParameter="binds">
+              <Grid Classes="settingsNavRow" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Keyboard" Size="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text SettingsBinds}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="settingsTab" Classes.current="{Binding IsGamesSettingsTab}"
+                    Command="{Binding SelectSettingsTabCommand}" CommandParameter="games">
+              <Grid Classes="settingsNavRow" ColumnDefinitions="Auto,*,Auto">
+                <LucideIcon Kind="Gamepad2" Size="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text SettingsGames}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+                <Border x:Name="GameDraft" Grid.Column="2" Classes="draftMarker" IsVisible="{Binding HasGameDraft}" />
+              </Grid>
+            </Button>
+            <TextBlock Text="{loc:Text SettingsApplicationGroup}" Classes="sectionCaption settingsCategory" TextWrapping="Wrap" />
+            <Button Classes="settingsTab" Classes.current="{Binding IsGeneralSettingsTab}"
+                    Command="{Binding SelectSettingsTabCommand}" CommandParameter="general">
+              <Grid Classes="settingsNavRow" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Settings" Size="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text UiGeneral}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="settingsTab" Classes.current="{Binding IsInterfaceSettingsTab}"
+                    Command="{Binding SelectSettingsTabCommand}" CommandParameter="interface">
+              <Grid Classes="settingsNavRow" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="SlidersHorizontal" Size="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text SettingsInterface}" TextWrapping="Wrap"
+                           VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Button Classes="settingsTab" Classes.current="{Binding IsAboutSettingsTab}"
+                    Command="{Binding SelectSettingsTabCommand}" CommandParameter="about">
+              <Grid Classes="settingsNavRow" ColumnDefinitions="Auto,*">
+                <LucideIcon Kind="Info" Size="18" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Text SettingsAbout}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto">
+      <Border Grid.Row="0" Classes="settingsHeader">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{loc:Text {Binding SettingsTitle}}" Classes="sectionTitle"
+                     VerticalAlignment="Center" Margin="0,0,16,0" />
+          <ui:StatusStack>
+            <ui:StatusCard Text="{loc:Text {Binding ProfileExport?.StatusText}}" IsActive="{Binding IsDevicesSettingsTab}"
+                           IsError="{Binding ProfileExport.StatusIsError, FallbackValue=False}"
+                           IsPending="{Binding ProfileExport.IsExporting, FallbackValue=False}"
+                           EventKey="{Binding ProfileExport?.StatusText}"
+                           DismissCommand="{Binding ProfileExport?.DismissStatusCommand}" />
+          </ui:StatusStack>
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Panel IsVisible="{Binding IsDevicesSettingsTab}">
+              <Button Classes="quiet" Command="{Binding ProfileExport?.ExportCancelCommand}"
+                      IsVisible="{Binding ProfileExport?.ExportCommand.IsRunning, FallbackValue=False, TargetNullValue=False}"
+                      Content="{loc:Text UiCancelExport}" />
+            </Panel>
+            <Button x:Name="ResetMic" Classes="quiet" IsVisible="{Binding IsSoundSettingsTab}"
+                    ToolTip.Tip="{loc:Text SettingsResetMic}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <LucideIcon Kind="RotateCcw" Size="16" />
+                <TextBlock Text="{loc:Text SettingsResetMic}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button.Flyout>
+                <Flyout>
+                  <StackPanel MaxWidth="320" Spacing="12">
+                    <TextBlock Text="{loc:Text SettingsResetMicHelp}" TextWrapping="Wrap" />
+                    <WrapPanel Classes="settingsActions">
+                      <Button Classes="accent" Content="{loc:Text SettingsResetMic}" Click="OnConfirmMicReset" />
+                      <Button Content="{loc:Text Cancel}" Click="OnCancelMicReset" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <TransitioningContentControl x:Name="SettingsPageHost" Grid.Row="1" HorizontalContentAlignment="Stretch"
+                                   VerticalContentAlignment="Stretch">
+        <TransitioningContentControl.PageTransition>
+          <animation:NothingPageTransition />
+        </TransitioningContentControl.PageTransition>
+      </TransitioningContentControl>
+      <Panel Grid.Row="2" IsVisible="{Binding IsGamesSettingsTab}">
+        <Border Classes="settingsSaveBar" IsVisible="{Binding HasGameDraft}">
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" IsEnabled="{Binding !GameActivitySettings.IsBusy, FallbackValue=False}">
+            <TextBlock Text="{loc:Text UiUnsavedChanges}" Classes="settingsHelp" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="quiet" Content="{loc:Text UiDiscardChanges}" Command="{Binding CancelGameSettingsCommand}" />
+            <Button Grid.Column="2" Classes="accent" Content="{loc:Text UiSave}" Command="{Binding SaveGameSettingsCommand}" />
+          </Grid>
+        </Border>
+      </Panel>
+      <ui:NotificationHost x:Name="Notifications" x:FieldModifier="internal" Grid.Row="1" />
+    </Grid>
+  </Grid>
+</UserControl>

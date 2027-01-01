@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rokat.Client.Application/Rokat.Client.Application.csproj"/>
+    <Project Path="src/Rokat.Client.Core/Rokat.Client.Core.csproj"/>
+    <Project Path="src/Rokat.Client.Transport/Rokat.Client.Transport.csproj"/>
+    <Project Path="src/Rokat.Desktop/Rokat.Desktop.csproj"/>
+    <Project Path="src/Rokat.GameActivity/Rokat.GameActivity.csproj"/>
+    <Project Path="src/Rokat.Launcher/Rokat.Launcher.csproj"/>
+    <Project Path="src/Rokat.Media.LibVLC/Rokat.Media.LibVLC.csproj"/>
+    <Project Path="src/Rokat.Media.Native/Rokat.Media.Native.csproj"/>
+    <Project Path="src/Rokat.Media/Rokat.Media.csproj"/>
+    <Project Path="src/Rokat.Platform.Windows/Rokat.Platform.Windows.csproj"/>
+    <Project Path="src/Rokat.PortableUpdate/Rokat.PortableUpdate.csproj"/>
+    <Project Path="src/Rokat.Updater/Rokat.Updater.csproj"/>
+  </Folder>
+</Solution>

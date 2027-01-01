@@ -1,0 +1,73 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Rokat.Desktop.Localization"
+        xmlns:servers="clr-namespace:Rokat.Desktop.Views.Servers"
+        x:Class="Rokat.Desktop.Views.Servers.ServerTrustChangeWindow" x:DataType="servers:ServerTrustChangeWindow"
+        Title="{loc:Text ServerTrustChangeTitle}" Width="480" SizeToContent="Height" MaxHeight="600"
+        CanResize="False" CanMinimize="False" CanMaximize="False" ShowInTaskbar="False"
+        WindowDecorations="None" WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource RokatWindowBrush}">
+  <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="1"
+          CornerRadius="{DynamicResource ControlCornerRadius}" Padding="22">
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="{DynamicResource RokatUiLargeSpacing}">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+        <LucideIcon Kind="ShieldExclamationPoint" Size="22" Foreground="{DynamicResource RokatWarningBrush}"
+                    VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{loc:Text ServerTrustChangeTitle}" Classes="sectionTitle"
+                   TextWrapping="Wrap" />
+      </Grid>
+      <ScrollViewer Grid.Row="1" Classes="formScroll">
+        <StackPanel Classes="settingsField" Spacing="{DynamicResource RokatUiSpacing}">
+          <TextBlock Text="{Binding ServerAddress}" Classes="settingsHelp" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text ServerTrustChangeDescription}" TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text ServerTrustChangeCleanup}" IsVisible="{Binding CanReplace}"
+                     TextWrapping="Wrap" />
+          <TextBlock Text="{loc:Text ServerTrustChangeBlocked}" IsVisible="{Binding !CanReplace}"
+                     TextWrapping="Wrap" />
+          <Border BorderBrush="{DynamicResource RokatBorderBrush}" BorderThickness="0,1,0,0">
+            <Expander x:Name="TrustDetails" Theme="{StaticResource RokatDisclosure}"
+                      Header="{loc:Text UiDetails}" AutomationProperties.Name="{loc:Text UiDetails}"
+                      BorderThickness="0" Padding="0,4,0,0" Background="{DynamicResource RokatClearBrush}">
+              <StackPanel Spacing="{DynamicResource RokatUiSpacing}">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{loc:Text ServerTrustChangePrevious}" FontWeight="SemiBold"
+                             TextWrapping="Wrap" />
+                  <SelectableTextBlock x:Name="PreviousFingerprint" Grid.Row="1" Text="{Binding OldFingerprintDisplay}" AutomationProperties.HelpText="{Binding OldFingerprint}"
+                                       AutomationProperties.Name="{loc:Text ServerTrustChangePrevious}"
+                                       Classes="settingsHelp" TextWrapping="Wrap" />
+                  <Button x:Name="CopyPreviousFingerprint" Grid.Column="1" Grid.RowSpan="2"
+                          Classes="iconButton quiet" VerticalAlignment="Center"
+                          AutomationProperties.Name="{loc:Text ServerTrustChangeCopyPrevious}"
+                          ToolTip.Tip="{loc:Text ServerTrustChangeCopyPrevious}" Click="OnCopyPrevious">
+                    <LucideIcon Kind="Copy" Size="16" />
+                  </Button>
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{loc:Text ServerTrustChangeCandidate}" FontWeight="SemiBold"
+                             TextWrapping="Wrap" />
+                  <SelectableTextBlock x:Name="CandidateFingerprint" Grid.Row="1" Text="{Binding NewFingerprintDisplay}" AutomationProperties.HelpText="{Binding NewFingerprint}"
+                                       AutomationProperties.Name="{loc:Text ServerTrustChangeCandidate}"
+                                       Classes="settingsHelp" TextWrapping="Wrap" />
+                  <Button x:Name="CopyCandidateFingerprint" Grid.Column="1" Grid.RowSpan="2"
+                          Classes="iconButton quiet" VerticalAlignment="Center"
+                          AutomationProperties.Name="{loc:Text ServerTrustChangeCopyCandidate}"
+                          ToolTip.Tip="{loc:Text ServerTrustChangeCopyCandidate}" Click="OnCopyCandidate">
+                    <LucideIcon Kind="Copy" Size="16" />
+                  </Button>
+                </Grid>
+                <TextBlock x:Name="ClipboardError" Text="{loc:Text ServerTrustChangeCopyFailed}"
+                           Classes="errorMessage" IsVisible="False" TextWrapping="Wrap" />
+              </StackPanel>
+            </Expander>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <WrapPanel Grid.Row="2" Classes="settingsActions" HorizontalAlignment="Right">
+        <Button x:Name="CancelButton" Classes="quiet" Content="{loc:Text Cancel}" Click="OnCancel"
+                IsDefault="True" IsCancel="True" />
+        <Button x:Name="ContinueButton" Classes="accent" Content="{loc:Text UiResume}"
+                IsEnabled="{Binding CanReplace}" Click="OnContinue" />
+      </WrapPanel>
+    </Grid>
+  </Border>
+</Window>

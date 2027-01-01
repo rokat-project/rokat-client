@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0": {
+      "rokat.contracts": {
+        "type": "Project"
+      },
+      "rokat.portableupdate": {
+        "type": "Project",
+        "dependencies": {
+          "Rokat.Contracts": "[1.0.0, )"
+        }
+      }
+    },
+    "net11.0/win-x64": {}
+  }
+}

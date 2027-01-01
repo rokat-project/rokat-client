@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="using:Avalonia.Data.Converters"
+             xmlns:files="clr-namespace:Rokat.Desktop.ViewModels.Files"
+             xmlns:local1="clr-namespace:Rokat.Desktop.Models.Files"
+             x:Class="Rokat.Desktop.Views.Files.FileDownloadsView"
+             x:DataType="files:FileDownloadsViewModel">
+  <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding RowCount}">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="local1:FileDownloadItem">
+        <StackPanel Spacing="4" Margin="0,0,0,6">
+          <StackPanel.IsVisible>
+            <MultiBinding Converter="{x:Static converters:BoolConverters.Or}">
+              <Binding Path="IsActive" />
+              <Binding Path="CanRetry" />
+            </MultiBinding>
+          </StackPanel.IsVisible>
+
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="5" IsVisible="{Binding CanRetry}">
+            <TextBlock Text="{loc:Text {Binding FileName}}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Button Grid.Column="1" Classes="quiet compactTransferAction" Command="{Binding RetryCommand}"
+                    ToolTip.Tip="{loc:Text {Binding RetryLabel}}">
+              <LucideIcon Kind="RotateCw" Size="14" />
+            </Button>
+            <Button Grid.Column="2" Classes="quiet compactTransferAction" Command="{Binding CancelCommand}"
+                    ToolTip.Tip="{loc:Text {Binding DismissLabel}}">
+              <LucideIcon Kind="X" Size="14" />
+            </Button>
+          </Grid>
+          <Border Background="{DynamicResource RokatInsetBrush}" CornerRadius="{DynamicResource ControlCornerRadius}"
+                  Padding="10,8" IsVisible="{Binding IsActive}">
+            <StackPanel Spacing="5">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                <LucideIcon Kind="Download" Size="14" VerticalAlignment="Center"
+                            Foreground="{DynamicResource RokatMutedBrush}" />
+                <TextBlock Grid.Column="1" Text="{loc:Text {Binding FileName}}" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{loc:Text {Binding FileName}}" />
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBlock Text="{loc:Text {Binding StateText}}" TextWrapping="Wrap" MaxLines="3"
+                           ToolTip.Tip="{loc:Text {Binding DetailsText}}" VerticalAlignment="Center"
+                           FontSize="{DynamicResource RokatSecondaryFontSize}"
+                           Foreground="{DynamicResource RokatMutedBrush}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+                  <Button Classes="iconButton quiet compactTransferAction" Command="{Binding CancelCommand}"
+                          IsVisible="{Binding !IsFailed}"
+                          ToolTip.Tip="{loc:Text {Binding CancelLabel}}">
+                    <LucideIcon Kind="X" Size="14" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+              <ProgressBar Height="{DynamicResource RokatMeterTrackHeight}" Minimum="0" Maximum="100"
+                           Value="{Binding Progress}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

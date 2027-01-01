@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:servers="clr-namespace:Rokat.Desktop.ViewModels.Servers"
+             xmlns:servers1="clr-namespace:Rokat.Desktop.Views.Servers"
+             x:Class="Rokat.Desktop.Views.Shell.AddServerView" x:DataType="shell:AddServerViewModel">
+  <UserControl.KeyBindings>
+    <KeyBinding Gesture="Escape" Command="{Binding CancelCheckCommand}" />
+  </UserControl.KeyBindings>
+  <StackPanel Classes="serverPanelForm">
+    <StackPanel Spacing="8">
+      <TextBlock x:Name="AddressLabel" Classes="serverPanelLabel" Text="{loc:Text UiServerAddress}" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox x:Name="AddServerAddress" Text="{Binding Link, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.LabeledBy="{Binding #AddressLabel}" AutomationProperties.HelpText="{loc:Text {Binding Status}}"
+                 IsEnabled="{Binding !IsSaving}" PlaceholderText="https://server.example">
+          <TextBox.KeyBindings>
+            <KeyBinding Gesture="Enter" Command="{Binding CheckAddServerCommand}" />
+          </TextBox.KeyBindings>
+        </TextBox>
+        <Button Grid.Column="1" Classes="iconButton" Command="{Binding ImportClipboardCommand}"
+                VerticalAlignment="Stretch" ToolTip.Tip="{loc:Text UiPasteFromClipboard}">
+          <LucideIcon Kind="ClipboardPaste" Size="16" />
+        </Button>
+      </Grid>
+      <StackPanel x:Name="AddressFeedback" Spacing="4"
+                  IsVisible="{Binding HasAddressFeedback}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+          <LucideIcon Kind="CircleExclamationPoint" Size="16" VerticalAlignment="Top" Margin="0,2,0,0"
+                      Foreground="{DynamicResource RokatErrorBrush}" IsVisible="{Binding IsStatusError}" />
+          <LucideIcon Kind="Info" Size="16" VerticalAlignment="Top" Margin="0,2,0,0"
+                      Foreground="{DynamicResource RokatMutedBrush}" IsVisible="{Binding !IsStatusError}" />
+          <TextBlock Grid.Column="1" x:Name="AddressFeedbackText" Text="{loc:Text {Binding Status}}"
+                     Classes.errorMessage="{Binding IsStatusError}" TextWrapping="Wrap"
+                     AutomationProperties.LiveSetting="Polite" />
+        </Grid>
+        <ProgressBar Height="3" MinHeight="0" IsIndeterminate="True" IsVisible="{Binding IsChecking}" />
+      </StackPanel>
+      <ui:StatusStack>
+        <ui:StatusCard Text="{loc:Text {Binding Status}}" IsError="{Binding IsStatusError}" EventKey="{Binding Status}"
+                       IsActive="{Binding !HasAddressFeedback}" DismissCommand="{Binding DismissStatusCommand}" />
+      </ui:StatusStack>
+    </StackPanel>
+    <Button Classes="accent serverPanelAction" IsVisible="{Binding ShowCheckAction}" Click="OnReturnFocusToAddress"
+            Command="{Binding CheckAddServerCommand}" Content="{loc:Text {Binding CheckLabel}}" />
+    <Button Classes="quiet serverPanelAction" IsVisible="{Binding IsChecking}" Click="OnReturnFocusToAddress"
+            Command="{Binding CancelCheckCommand}" Content="{loc:Text Cancel}" />
+    <FlexPanel Wrap="Wrap" ColumnSpacing="8" RowSpacing="8" IsVisible="{Binding HasCheckedServer}">
+      <Button Classes="accent serverPanelAction" Command="{Binding SaveCommand}"
+              Content="{loc:Text {Binding SaveLabel}}" />
+      <Button Classes="quiet serverPanelAction" Command="{Binding RejectCommand}" Content="{loc:Text Cancel}" />
+    </FlexPanel>
+    <Border Classes="serverPanelStatus" animation:UiMotion.IsShown="{Binding HasCheckedServer}"
+            animation:UiMotion.Effect="Fade">
+      <ContentControl Content="{Binding Preview}">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="servers:ServerDetailsViewModel">
+            <servers1:ServerDetailsView ShowBrandDots="True" />
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
+    </Border>
+    <Expander Classes="settingsExpander" IsVisible="{Binding HasConnectionError}"
+              Header="{loc:Text UiDetails}">
+      <Button Classes="quiet serverPanelAction" Content="{loc:Text DiagnosticExportButton}"
+              Command="{Binding OpenDiagnosticExportCommand}" />
+    </Expander>
+  </StackPanel>
+</UserControl>

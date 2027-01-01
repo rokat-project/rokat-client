@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:ui="using:Rokat.Desktop.Controls"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:files="clr-namespace:Rokat.Desktop.ViewModels.Files"
+             xmlns:animation="clr-namespace:Rokat.Desktop.Infrastructure.Animation"
+             xmlns:vm1="clr-namespace:Rokat.Desktop.Models.Files"
+             x:Class="Rokat.Desktop.Views.Files.CatalogEditorView" x:DataType="files:CatalogEditorViewModel"
+             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+             KeyDown="OnEditorKeyDown">
+  <Border Classes="rokatPanel" animation:UiMotion.Effect="Pop" Padding="0" MaxWidth="480" MaxHeight="520"
+          Margin="16" HorizontalAlignment="Stretch" VerticalAlignment="Center">
+    <Grid x:Name="EditorForm" RowDefinitions="Auto,*,Auto" KeyboardNavigation.TabNavigation="Cycle">
+      <Border Padding="22,20,22,0">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <TextBlock Text="{loc:Text {Binding Title}}" Classes="sectionTitle" VerticalAlignment="Center"
+                     TextWrapping="Wrap" />
+          <Button Grid.Column="1" Command="{Binding CancelCommand}" Classes="iconButton quiet"
+                  ToolTip.Tip="{loc:Text {Binding CancelLabel}}">
+            <LucideIcon Kind="X" Size="18" />
+          </Button>
+        </Grid>
+      </Border>
+      <ScrollViewer Grid.Row="1" Classes="formScroll" Padding="22">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{loc:Text {Binding Description}}" TextWrapping="Wrap"
+                     Foreground="{DynamicResource RokatMutedBrush}" />
+          <StackPanel Spacing="8" IsVisible="{Binding IsCreatingFolder}" IsEnabled="{Binding !Busy}">
+            <TextBlock Text="{loc:Text UiNewFolderName}" Classes="settingsTitle" />
+            <TextBox x:Name="FolderNameInput" Text="{Binding Name}" />
+          </StackPanel>
+          <StackPanel Spacing="8" IsVisible="{Binding IsRenaming}" IsEnabled="{Binding !Busy}">
+            <TextBlock Text="{loc:Text UiNewNameOfTheSelectedItem}" Classes="settingsTitle" />
+            <TextBox x:Name="RenameInput" Text="{Binding Name}" />
+            <TextBlock Classes="settingsHelp" Foreground="{DynamicResource RokatWarningBrush}"
+                       IsVisible="{Binding HasExtensionWarning}"
+                       Text="{loc:Text CatalogExtensionWarning}" TextWrapping="Wrap" />
+          </StackPanel>
+          <TextBlock Classes="errorMessage" Text="{loc:Text {Binding NameError}}" IsVisible="{Binding HasNameError}"
+                     TextWrapping="Wrap" />
+          <StackPanel Spacing="8" IsVisible="{Binding IsMoving}" IsEnabled="{Binding !Busy}">
+            <TextBlock Text="{loc:Text CatalogDestinationLabel}" Classes="settingsTitle" />
+            <TextBlock Text="{loc:Text CatalogMoveIntoSelf}" Classes="settingsHelp" TextWrapping="Wrap"
+                       IsVisible="{Binding HasUnavailableDestinations}" />
+            <ComboBox x:Name="DestinationPicker" ItemsSource="{Binding Destinations}"
+                      SelectedItem="{Binding Destination}" HorizontalAlignment="Stretch">
+              <ComboBox.Styles>
+                <Style Selector="ComboBoxItem" x:DataType="vm1:CatalogDestination">
+                  <Setter Property="IsEnabled" Value="{Binding !IsUnavailable}" />
+                </Style>
+              </ComboBox.Styles>
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm1:CatalogDestination">
+                  <TextBlock Text="{loc:Text {Binding Name}}" TextTrimming="CharacterEllipsis"
+                             ToolTip.Tip="{loc:Text {Binding Name}}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <TextBlock Classes="errorMessage" IsVisible="{Binding IsDeleteBlocked}"
+                     Text="{loc:Text UiOnlyEmptyFoldersCanBeDeleted}" TextWrapping="Wrap" />
+          <ui:StatusStack>
+            <ui:StatusCard Text="{loc:Text {Binding ErrorText}}"
+                           EventKey="{Binding ErrorText}" IsError="True" />
+          </ui:StatusStack>
+        </StackPanel>
+      </ScrollViewer>
+      <Border Grid.Row="2" Classes="adminActionFooter">
+        <WrapPanel Classes="settingsActions" HorizontalAlignment="Right">
+          <Button x:Name="EditorCancel" Content="{loc:Text {Binding CancelLabel}}" Command="{Binding CancelCommand}"
+                  Classes.quiet="{Binding !IsDeleteBlocked}" />
+          <Button x:Name="EditorSubmit" IsVisible="{Binding !IsDeleteBlocked}" Classes.accent="{Binding !IsDeleting}" Classes.danger="{Binding IsDeleting}"
+                  Content="{loc:Text {Binding SubmitText}}" Command="{Binding SubmitCommand}" />
+        </WrapPanel>
+      </Border>
+      <ui:NotificationHost Grid.Row="1" />
+    </Grid>
+  </Border>
+</UserControl>

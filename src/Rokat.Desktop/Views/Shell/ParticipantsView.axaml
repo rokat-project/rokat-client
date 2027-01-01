@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Rokat.Desktop.Localization"
+             xmlns:contracts="using:Rokat.Contracts.Security"
+             xmlns:shell="clr-namespace:Rokat.Desktop.ViewModels.Shell"
+             xmlns:chat="clr-namespace:Rokat.Desktop.Models.Chat"
+             xmlns:profile="clr-namespace:Rokat.Desktop.Controls.Profile"
+             xmlns:loading="clr-namespace:Rokat.Desktop.Controls.Loading"
+             xmlns:appearance="clr-namespace:Rokat.Desktop.Infrastructure.Appearance"
+             x:Class="Rokat.Desktop.Views.Shell.ParticipantsView" x:DataType="shell:ParticipantsViewModel"
+             HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+  <UserControl.Resources>
+    <DataTemplate x:Key="MemberCardTemplate" DataType="chat:MemberCardItem" x:DataType="chat:MemberCardItem">
+      <Button Classes="quiet participantCard" Tag="ProfileTarget"
+              HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Padding="6,3">
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="2" Margin="0,3">
+          <Grid Width="34" Height="34" VerticalAlignment="Center">
+            <Border CornerRadius="17" Background="{Binding Avatar.Background}" ClipToBounds="True">
+              <Grid>
+                <profile:ProfileMediaView Content="{Binding Avatar.Content}" FallbackImage="{Binding Avatar.Image}"
+                                     Crop="{Binding Source.AvatarCrop}" HoverOnly="True"
+                                     IsLoading="{Binding Avatar.IsLoading}" loading:LoadingState.Kind="Avatar" />
+                <TextBlock Text="{loc:Text {Binding Initials}}" IsVisible="{Binding !Avatar.HasImageOrLoading}"
+                           Foreground="{Binding Avatar.FallbackForeground}" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                           FontWeight="SemiBold" />
+              </Grid>
+            </Border>
+            <Border Width="13" Height="13" CornerRadius="7" BorderThickness="2"
+                    BorderBrush="{DynamicResource RokatPanelBrush}"
+                    Background="{Binding PresenceBrush}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    ToolTip.Tip="{loc:Text {Binding StatusText}}" />
+          </Grid>
+          <StackPanel Grid.Row="0" Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+            <TextBlock Text="{loc:Text {Binding DisplayName}}" appearance:RoleNicknameColor.Value="{Binding Nickname.Color}"
+                       FontSize="{DynamicResource RokatChatAuthorFontSize}" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{loc:Text {Binding DisplayName}}" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" IsVisible="{Binding HasGameActivity}">
+              <profile:GameIconView GameId="{Binding GameId}" IconSize="12" Width="12" Height="12"
+                                    FallbackBrush="{DynamicResource RokatSuccessBrush}" />
+              <TextBlock Grid.Column="1" Text="{Binding GameName}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                         TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GameName}" />
+            </Grid>
+            <TextBlock Text="{loc:Text {Binding SecondaryText}}" IsVisible="{Binding HasSecondaryText}"
+                       FontSize="{DynamicResource RokatSecondaryFontSize}"
+                       Foreground="{DynamicResource RokatMutedBrush}" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{loc:Text {Binding SecondaryText}}" />
+          </StackPanel>
+          <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Text BotBadge}" IsVisible="{Binding IsBot}"
+                     Foreground="{DynamicResource RokatAccentTextBrush}" VerticalAlignment="Top"
+                     FontSize="{DynamicResource RokatSecondaryFontSize}" />
+          <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding RoleBadges}"
+                        IsVisible="{Binding HasRoleBadges}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="contracts:MemberRoleDto">
+                <Border Background="{DynamicResource RokatSelectedBrush}"
+                        CornerRadius="{DynamicResource ControlCornerRadius}" Padding="4,1" Margin="0,2,4,0">
+                  <TextBlock Text="{loc:Text {Binding Name}}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                             Foreground="{DynamicResource RokatMutedBrush}" TextWrapping="Wrap" />
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Grid>
+      </Button>
+    </DataTemplate>
+    <DataTemplate x:Key="MemberGroupHeaderTemplate" DataType="chat:MemberGroupItem" x:DataType="chat:MemberGroupItem">
+      <TextBlock Text="{loc:Text {Binding DisplayName}}" FontSize="{DynamicResource RokatSecondaryFontSize}"
+                 Foreground="{DynamicResource RokatMutedBrush}" Margin="0,8,0,2" TextWrapping="Wrap" />
+    </DataTemplate>
+  </UserControl.Resources>
+  <Border x:Name="MemberPanel" Padding="14">
+    <Grid>
+      <ScrollViewer x:Name="MemberScrollViewer" HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Hidden" IsScrollChainingEnabled="False" Padding="0,0,12,0">
+        <ItemsControl ItemsSource="{Binding Directory.Rows}"
+                      loading:LoadingState.IsLoading="{Binding IsServerConnecting}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <VirtualizingStackPanel CacheLength="0.5" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.DataTemplates>
+            <StaticResource ResourceKey="MemberGroupHeaderTemplate" />
+            <StaticResource ResourceKey="MemberCardTemplate" />
+          </ItemsControl.DataTemplates>
+        </ItemsControl>
+      </ScrollViewer>
+      <ScrollBar x:Name="MemberScrollBar" Orientation="Vertical" HorizontalAlignment="Right" Width="12"
+                 MinWidth="12" MaxWidth="12" AllowAutoHide="False" IsVisible="False">
+        <ScrollBar.Template>
+          <ControlTemplate>
+            <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True"
+                   Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                   Value="{TemplateBinding Value, Mode=TwoWay}" ViewportSize="{TemplateBinding ViewportSize}">
+              <Track.Thumb>
+                <Thumb MinHeight="24">
+                  <Thumb.Template>
+                    <ControlTemplate>
+                      <Grid Background="{DynamicResource RokatClearBrush}">
+                        <Border Background="{DynamicResource RokatMutedBrush}" Width="4"
+                                HorizontalAlignment="Right"
+                                CornerRadius="{DynamicResource ControlCornerRadius}" />
+                      </Grid>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </ScrollBar.Template>
+      </ScrollBar>
+    </Grid>
+  </Border>
+</UserControl>
