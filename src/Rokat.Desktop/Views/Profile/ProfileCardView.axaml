@@ -92,12 +92,10 @@
             <StackPanel Classes="settingsField">
               <TextBlock Text="{loc:Text ProfilePlaying}" Classes="settingsHelp" FontWeight="SemiBold" />
               <Grid ColumnDefinitions="36,*" ColumnSpacing="10">
-                <Border Width="36" Height="36" CornerRadius="{DynamicResource ControlCornerRadius}"
-                        Background="{Binding AccentColor, Converter={x:Static appConverters:ProfileAccentBrushConverter.Background}}">
-                  <profile1:GameIconView GameId="{Binding GameId}" IconSize="21" Width="21" Height="21"
-                      HorizontalAlignment="Center" VerticalAlignment="Center"
-                      FallbackBrush="{Binding AccentColor, Converter={x:Static appConverters:ProfileAccentBrushConverter.Foreground}}" />
-                </Border>
+                <profile1:GameIconView GameId="{Binding GameId}" Width="36" Height="36"
+                    MaxIconPixels="32" UseLayoutRounding="False" RenderOptions.BitmapInterpolationMode="None"
+                    CornerRadius="{DynamicResource ControlCornerRadius}"
+                    IconSize="21" FallbackBrush="{DynamicResource RokatMutedBrush}" />
                 <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
                   <TextBlock Text="{Binding GameName}" FontWeight="SemiBold" TextWrapping="Wrap" />
                   <StackPanel Orientation="Horizontal" Spacing="5" IsVisible="{Binding HasGameElapsed}">

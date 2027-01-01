@@ -4,8 +4,11 @@
              x:Class="Rokat.Desktop.Controls.Profile.GameIconView"
              x:Name="Root">
   <Grid>
-    <Image Source="{Binding Icon, ElementName=Root}" Stretch="Uniform"
-           IsVisible="{Binding HasIcon, ElementName=Root}" />
+    <Border x:Name="IconFrame" IsVisible="{Binding HasIcon, ElementName=Root}"
+            HorizontalAlignment="Center" VerticalAlignment="Center"
+            CornerRadius="{Binding CornerRadius, ElementName=Root}" ClipToBounds="True">
+      <Image Source="{Binding Icon, ElementName=Root}" Stretch="Uniform" />
+    </Border>
     <lucide:LucideIcon Kind="Gamepad2" Size="{Binding IconSize, ElementName=Root}"
                        Foreground="{Binding FallbackBrush, ElementName=Root}"
                        IsVisible="{Binding !HasIcon, ElementName=Root}"
