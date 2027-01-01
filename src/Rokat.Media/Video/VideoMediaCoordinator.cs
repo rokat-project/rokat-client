@@ -752,9 +752,10 @@ public sealed class VideoMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
         var cancellation = CancellationTokenSource.CreateLinkedTokenSource(roomLife.Token);
         try
         {
+            var frames = new ScreenPublicationFrames(sample =>
+                _localVideo.CaptureAsync(_screen, source, "local-screen", cancellation.Token, profile, sample));
             var publication = await _session.PublishVideoAsync(MediaTrackSource.Screen, "screen", profile,
-                    _localVideo.CaptureAsync(_screen, source, "local-screen", cancellation.Token, profile),
-                    cancellationToken)
+                    frames, cancellationToken)
                 .ConfigureAwait(false);
             _screenPublication = new SourcePublication(publication, cancellation);
             if (publication is IMediaPublicationVideoDemand demand)
@@ -808,7 +809,7 @@ public sealed class VideoMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
         var demand = _screenPublication?.Publication as IMediaPublicationVideoDemand;
         var remoteRequested = demand?.IsVideoRequested ?? true;
         var localPreviewVisible = _previewLife is { IsCancellationRequested: false };
-        var enabled = remoteRequested || localPreviewVisible;
+        var enabled = remoteRequested || localPreviewVisible || demand?.IsScreenPreviewRequested == true;
         Volatile.Write(ref _screenPreparationEnabled, enabled ? 1 : 0);
         if (_screen is not IVideoCaptureDemandControl control) return;
 
@@ -1514,7 +1515,7 @@ public sealed class VideoMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
         _thumbnailTimes[track.TrackId] = now;
         var cancellation = CancellationTokenSource.CreateLinkedTokenSource(roomToken);
         cancellation.CancelAfter(TimeSpan.FromSeconds(3));
-        var sampling = new ThumbnailCapture(track.TrackId, _roomLife, cancellation);
+        var sampling = new ThumbnailCapture(track, _roomLife, cancellation);
         lock (_remoteSync)
         {
             _thumbnailCapture = sampling;
@@ -1522,18 +1523,20 @@ public sealed class VideoMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
 
         // Subscription setup may wait for the network. Keep it outside the coordinator's
         // operation gate; the session still serializes commands and their acknowledgements.
-        sampling.Frame = Task.Run(() => StartThumbnailAsync(track.TrackId, cancellation.Token),
+        sampling.Frame = Task.Run(() => StartThumbnailAsync(sampling, cancellation.Token),
             CancellationToken.None);
         return sampling;
     }
 
-    private async Task<VideoFrame?> StartThumbnailAsync(string trackId, CancellationToken cancellationToken)
+    private async Task<VideoFrame?> StartThumbnailAsync(ThumbnailCapture sampling, CancellationToken cancellationToken)
     {
         try
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await _session.SetThumbnailTrackAsync(trackId, cancellationToken).ConfigureAwait(false);
-            return await CaptureThumbnailAsync(trackId, cancellationToken).ConfigureAwait(false);
+            if (sampling.SeparatePreview)
+                return await _session.GetScreenPreviewAsync(sampling.Track, cancellationToken).ConfigureAwait(false);
+            await _session.SetThumbnailTrackAsync(sampling.TrackId, cancellationToken).ConfigureAwait(false);
+            return await CaptureThumbnailAsync(sampling.TrackId, cancellationToken).ConfigureAwait(false);
         }
         catch (Exception)
         {
@@ -1638,6 +1641,7 @@ public sealed class VideoMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
         // The frame worker never takes _operations, so explicit viewing and teardown can retire its reader here.
         await sampling.Frame.ConfigureAwait(false);
         sampling.Cancellation.Dispose();
+        if (sampling.SeparatePreview) return;
         try
         {
             await _session.SetThumbnailTrackAsync(null, CancellationToken.None).ConfigureAwait(false);
@@ -1961,11 +1965,13 @@ public sealed class VideoMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
 
     /// <summary>Owns one room's cancellable thumbnail reader; the catalog alone disposes its copied frame.</summary>
     private sealed class ThumbnailCapture(
-        string trackId,
+        MediaRemoteTrack track,
         CancellationTokenSource room,
         CancellationTokenSource cancellation)
     {
-        public string TrackId { get; } = trackId;
+        public MediaRemoteTrack Track { get; } = track;
+        public string TrackId => Track.TrackId;
+        public bool SeparatePreview => Track is { Source: MediaTrackSource.Screen, HasScreenPreview: true };
         public CancellationTokenSource Room { get; } = room;
         public CancellationTokenSource Cancellation { get; } = cancellation;
         public Task<VideoFrame?> Frame { get; set; } = Task.FromResult<VideoFrame?>(null);

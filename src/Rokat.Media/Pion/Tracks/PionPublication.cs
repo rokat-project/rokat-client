@@ -1,14 +1,17 @@
+using System.Text.Json;
+using Rokat.Contracts.Media;
 using Rokat.Media.Frames;
 using Rokat.Media.Pion.Codecs;
 using Rokat.Media.Pion.Diagnostics;
 using Rokat.Media.Pion.Transport;
+using Rokat.Media.Video;
 
 namespace Rokat.Media.Pion.Tracks;
 
 /// <summary>Owns a local publication worker, its transmit gate and its shutdown completion.</summary>
 internal sealed class PionPublication(MediaTrackSource source, string trackName,
     Func<Task> onCompleted, MediaVideoFormat? diagnosticFormat, Action? microphoneMuteChanged,
-    CancellationToken lifetime)
+    CancellationToken lifetime, Guid? screenPreviewId = null)
     : IMediaPublication, IMediaPublicationStatus, IMediaPublicationMuteControl, IMediaPublicationVideoDemand
 {
     private readonly Lock _sync = new();
@@ -16,6 +19,8 @@ internal sealed class PionPublication(MediaTrackSource source, string trackName,
     // Odd revisions have an active viewer. A revision also detects off/on between capture frames.
     private int _videoDemandRevision = 1;
     private ScreenCaptureTarget? _captureTarget;
+    private readonly PionScreenPreviewSender? _previews = screenPreviewId is { } id
+        ? new PionScreenPreviewSender(id) : null;
     private bool _pumpEnded;
     private Task? _stopTask;
 
@@ -28,9 +33,12 @@ internal sealed class PionPublication(MediaTrackSource source, string trackName,
     public bool IsPumping => !_lifetime.IsCancellationRequested && !Volatile.Read(ref _pumpEnded);
     public Exception? Failure { get; private set; }
     public bool IsVideoRequested => (Volatile.Read(ref _videoDemandRevision) & 1) != 0;
+    public bool IsScreenPreviewRequested => _previews?.IsRequested == true;
     public ScreenCaptureTarget? CaptureTarget => Volatile.Read(ref _captureTarget);
 
     public event EventHandler? VideoDemandChanged;
+
+    public void RequestScreenPreview(Guid id, long epoch) => _previews?.Request(id, epoch);
 
     public bool? MicrophoneMuted => Volatile.Read(ref _muted) switch
     {
@@ -158,25 +166,48 @@ internal sealed class PionPublication(MediaTrackSource source, string trackName,
         }
     }
 
-    public Task PumpVideoAsync(PionBridge bridge, PionVideoCodec video, MediaVideoFormat format,
+    public async Task PumpVideoAsync(PionBridge bridge, PionVideoCodec video, MediaVideoFormat format,
         IAsyncEnumerable<VideoFrame> frames, Func<(int Fps, int BitrateKbps)> target, Func<string?> takeKeyframeRequest,
         bool directScreen, CancellationToken ct)
     {
         var scalable = Source == MediaTrackSource.Camera;
-        return video.EncodeAsync(frames, format, scalable, () => Volatile.Read(ref _videoDemandRevision), target,
-            SetCaptureTarget, takeKeyframeRequest, async (packet, fps, bitrateKbps) =>
+        if (_previews is not null && frames is ScreenPublicationFrames screen)
+            frames = screen.WithPreview(_previews.Sample);
+        using var previewLife = _previews is null ? null : CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var previewWorker = _previews?.RunAsync(() => VideoDemandChanged?.Invoke(this, EventArgs.Empty),
+            (frame, token) => SendPreviewAsync(bridge, frame, token), previewLife!.Token);
+        try
+        {
+            await video.EncodeAsync(frames, format, scalable, () => Volatile.Read(ref _videoDemandRevision), target,
+                SetCaptureTarget, takeKeyframeRequest, async (packet, fps, bitrateKbps) =>
+                {
+                    if (scalable)
+                    {
+                        await bridge.SendCameraFrameAsync(packet, fps, ct).ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        var timing = await bridge.SendScreenFrameAsync(packet, fps, bitrateKbps, ct).ConfigureAwait(false);
+                        ScreenMeasurements?.RecordBridgeSend(timing);
+                    }
+                }, ScreenMeasurements, directScreen, ct)
+                .ConfigureAwait(false);
+        }
+        finally
+        {
+            if (previewWorker is not null)
             {
-                if (scalable)
-                {
-                    await bridge.SendCameraFrameAsync(packet, fps, ct)
-                        .ConfigureAwait(false);
-                }
-                else
-                {
-                    var timing = await bridge.SendScreenFrameAsync(packet, fps, bitrateKbps, ct).ConfigureAwait(false);
-                    ScreenMeasurements?.RecordBridgeSend(timing);
-                }
-            }, ScreenMeasurements, directScreen, ct);
+                await previewLife!.CancelAsync().ConfigureAwait(false);
+                await previewWorker.ConfigureAwait(false);
+            }
+        }
+    }
+
+    private static async Task SendPreviewAsync(PionBridge bridge, PionScreenPreviewFrame frame, CancellationToken ct)
+    {
+        var message = JsonSerializer.SerializeToUtf8Bytes(frame, PionJsonContext.Default.PionScreenPreviewFrame);
+        await foreach (var part in ScreenPreviewFragments.SplitPacedAsync(message, ct).ConfigureAwait(false))
+            await bridge.SendAsync(2, part, ct).ConfigureAwait(false);
     }
 
     public Task StopAsync(CancellationToken cancellationToken = default)

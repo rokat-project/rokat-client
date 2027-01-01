@@ -344,6 +344,9 @@ public sealed class PionMediaSession : IMediaVideoSession, IMediaRemoteTrackEven
     public Task SetThumbnailTrackAsync(string? trackId, CancellationToken cancellationToken = default) =>
         Volatile.Read(ref _connection)?.SetThumbnailAsync(trackId, cancellationToken) ?? Task.CompletedTask;
 
+    public Task<VideoFrame?> GetScreenPreviewAsync(MediaRemoteTrack track, CancellationToken cancellationToken = default) =>
+        Volatile.Read(ref _connection)?.GetScreenPreviewAsync(track, cancellationToken) ?? Task.FromResult<VideoFrame?>(null);
+
     public Task SetVideoDisplaySizeAsync(MediaVideoDisplaySize? size, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();

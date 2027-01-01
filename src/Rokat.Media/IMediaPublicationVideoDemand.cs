@@ -5,6 +5,9 @@ public interface IMediaPublicationVideoDemand
 {
     bool IsVideoRequested { get; }
 
+    /// <summary>Requests one capture sample independently of the continuous video encoder.</summary>
+    bool IsScreenPreviewRequested => false;
+
     /// <summary>Returns capture limits chosen by the encoder independently of the last captured frame size.</summary>
     ScreenCaptureTarget? CaptureTarget { get; }
 

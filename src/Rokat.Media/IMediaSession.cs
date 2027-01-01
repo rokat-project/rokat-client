@@ -49,7 +49,10 @@ public sealed record MediaRemoteTrack(
     string TrackName,
     MediaTrackKind Kind,
     MediaTrackSource? Source,
-    bool? IsMuted = null);
+    bool? IsMuted = null)
+{
+    internal bool HasScreenPreview { get; init; }
+}
 
 /// <summary>Provides a newly subscribed remote track and its media subscription.</summary>
 public sealed class MediaTrackSubscribedEventArgs(

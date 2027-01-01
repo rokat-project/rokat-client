@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Rokat.Media.Frames;
 using Rokat.Media.Pion.Tracks;
 using Rokat.Media.Pion.Transport;
 using Rokat.Media.Video;
@@ -7,13 +8,31 @@ namespace Rokat.Media.Pion.Connection;
 
 internal sealed partial class PionConnection
 {
+    private readonly PionScreenPreviewReceiver _screenPreviews = new();
+
+    public async Task<VideoFrame?> GetScreenPreviewAsync(MediaRemoteTrack track, CancellationToken ct)
+    {
+        if (_directNegotiation is not null || !track.HasScreenPreview) return null;
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(ct, _lifetime.Token);
+        cancel.CancelAfter(TimeSpan.FromSeconds(3));
+        var route = Volatile.Read(ref _routes).FirstOrDefault(item => item.Track == track);
+        if (route is null || Volatile.Read(ref _iceRecovery) is not null) return null;
+        var request = new PionScreenPreviewRequest(route.Slot, route.Epoch, track.ParticipantIdentity);
+        var result = await _screenPreviews.ReadAsync(request,
+            (message, token) => bridge.SendJsonAsync(2, message, PionJsonContext.Default.PionScreenPreviewRequest, token),
+            cancel.Token).ConfigureAwait(false);
+        if (!cancel.IsCancellationRequested && Tracks.Contains(track)) return result;
+        result?.Dispose();
+        return null;
+    }
+
     private async Task ReadRostersAsync()
     {
         try
         {
             await foreach (var roster in _rosters.Reader.ReadAllAsync(_lifetime.Token).ConfigureAwait(false))
             {
-                await UpdateCatalogAsync(() => _routes = ParseRoster(roster), _lifetime.Token, rosterChanged: true)
+                await UpdateCatalogAsync(() => Volatile.Write(ref _routes, ParseRoster(roster)), _lifetime.Token, rosterChanged: true)
                     .ConfigureAwait(false);
             }
         }
@@ -43,7 +62,11 @@ internal sealed partial class PionConnection
             var prefix = source == MediaTrackSource.Microphone ? "opus" : entry.Source;
             var track = new MediaRemoteTrack($"{prefix}-{entry.Slot}-{entry.Epoch}-{entry.Identity}", entry.Identity, entry.Source,
                 source is MediaTrackSource.Screen or MediaTrackSource.Camera ? MediaTrackKind.Video : MediaTrackKind.Audio,
-                source, source == MediaTrackSource.Microphone ? entry.IsMuted : null);
+                source, source == MediaTrackSource.Microphone ? entry.IsMuted : null)
+            {
+                HasScreenPreview = _directNegotiation is null && source == MediaTrackSource.Screen &&
+                                   entry.ScreenPreview && entry.Epoch > 0
+            };
             var index = entry.Slot * ready.SourceCount + SourceIndex(source.Value);
             MediaVideoFormat? videoFormat = null;
             if (track.Kind == MediaTrackKind.Video)
@@ -57,7 +80,7 @@ internal sealed partial class PionConnection
                 try { videoFormat.Validate(); }
                 catch (ArgumentOutOfRangeException) { continue; }
             }
-            routes[index] = new RemoteRoute(index, entry.Slot, entry.Source, track, videoFormat);
+            routes[index] = new RemoteRoute(index, entry.Slot, entry.Source, track, videoFormat, Epoch: entry.Epoch);
         }
         return [.. routes.OfType<RemoteRoute>()];
     }
@@ -169,5 +192,6 @@ internal sealed partial class PionConnection
     }
 
     private sealed record RemoteRoute(int Index, int Slot, string Source, MediaRemoteTrack Track,
-        MediaVideoFormat? VideoFormat = null, MediaVideoFormat? SourceFormat = null, int? SpatialLayer = null);
+        MediaVideoFormat? VideoFormat = null, MediaVideoFormat? SourceFormat = null, int? SpatialLayer = null,
+        long Epoch = 0);
 }

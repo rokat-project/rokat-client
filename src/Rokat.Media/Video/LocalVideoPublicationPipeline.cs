@@ -14,7 +14,8 @@ internal sealed class LocalVideoPublicationPipeline(
     private readonly Dictionary<string, VideoPublicationQueueDiagnostics> _queues = new(StringComparer.Ordinal);
 
     public async IAsyncEnumerable<VideoFrame> CaptureAsync(IVideoCapture capture, string source, string sink,
-        [EnumeratorCancellation] CancellationToken cancellationToken, MediaVideoFormat? profile = null)
+        [EnumeratorCancellation] CancellationToken cancellationToken, MediaVideoFormat? profile = null,
+        Action<VideoFrame>? samplePreview = null)
     {
         using var producerLife = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         // One extra screen frame absorbs a bridge acknowledgement extending into the next capture tick.
@@ -41,8 +42,8 @@ internal sealed class LocalVideoPublicationPipeline(
             Exception? failure = null;
             try
             {
-                await ProduceAsync(capture, enumerator, firstFrame, sink, profile, frames.Writer, producerLife.Token)
-                    .ConfigureAwait(false);
+                await ProduceAsync(capture, enumerator, firstFrame, sink, profile, frames.Writer, samplePreview,
+                    producerLife.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (producerLife.IsCancellationRequested)
             {
@@ -100,7 +101,7 @@ internal sealed class LocalVideoPublicationPipeline(
 
     private async Task ProduceAsync(IVideoCapture capture, IAsyncEnumerator<VideoFrame> enumerator,
         ValueTask<bool> nextFrame, string sink, MediaVideoFormat? profile, ChannelWriter<VideoFrame> frames,
-        CancellationToken cancellationToken)
+        Action<VideoFrame>? samplePreview, CancellationToken cancellationToken)
     {
         var cadence = new VideoFrameCadence();
         var hasPreparedFrame = false;
@@ -154,6 +155,7 @@ internal sealed class LocalVideoPublicationPipeline(
                     }
                 }
 
+                samplePreview?.Invoke(frame);
                 await present(sink, frame, presentation, cancellationToken).ConfigureAwait(false);
                 cancellationToken.ThrowIfCancellationRequested();
             }

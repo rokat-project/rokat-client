@@ -205,6 +205,7 @@ public sealed partial class WindowsGraphicsScreenCapture : BoundedVideoCapture, 
         (int Width, int Height) preparedSize = default;
         var refreshPending = false;
         VideoFrame? cached = null;
+        var resumingReadback = false;
         Direct3D11CaptureFrame? pending = null;
         var clock = new Stopwatch();
         var nextFrameDue = TimeSpan.Zero;
@@ -315,6 +316,7 @@ public sealed partial class WindowsGraphicsScreenCapture : BoundedVideoCapture, 
                         readback?.Dispose();
                         readback = null;
                         pending = frame;
+                        resumingReadback = true;
                         frame = null;
                         continue;
                     }
@@ -415,17 +417,22 @@ public sealed partial class WindowsGraphicsScreenCapture : BoundedVideoCapture, 
 
                 if (captured is not null)
                 {
+                    resumingReadback = false;
                     var previous = cached;
                     cached = captured;
                     refreshPending = false;
                     previous?.Dispose();
                 }
-                else if (cached is null || clock.Elapsed + timingTolerance < nextFrameDue)
+                // After idle capture, a one-shot preview must wait for the queued surface.
+                // Repeating stale cached pixels would immediately shut readback down again.
+                else if (cached is null || resumingReadback && readback?.HasPending == true ||
+                         clock.Elapsed + timingTolerance < nextFrameDue)
                 {
                     continue;
                 }
                 else
                 {
+                    resumingReadback = false;
                     timing?.CachedFrame();
                 }
 

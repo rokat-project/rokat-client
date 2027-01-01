@@ -118,6 +118,8 @@ type bridge struct {
 	outputs                 chan<- outputFrame
 	controls                chan<- outputFrame
 	writeMu                 sync.Mutex
+	signalingWrites         atomic.Int32
+	previewWrites           chan inputFrame
 	closeOnce               sync.Once
 	stop                    context.CancelFunc
 	stopSocketWatcher       func() bool
@@ -1077,7 +1079,13 @@ func (b *bridge) handleInput(ctx context.Context, kind byte, payload []byte) err
 			return b.handleLocalDirectControl(ctx, payload)
 		}
 		var control directControl
-		if json.Unmarshal(payload, &control) == nil && control.Type == "publish" && control.Source == "screen" {
+		decoded := json.Unmarshal(payload, &control) == nil
+		if decoded && (control.Type == "screen-preview-request" || control.Type == "screen-preview-frame" ||
+			control.Type == "screen-preview-part") {
+			b.tryWritePreview(ctx, payload)
+			return nil
+		}
+		if decoded && control.Type == "publish" && control.Source == "screen" {
 			codec, err := parseScreenCodec(control.Codec)
 			if err != nil {
 				return err
@@ -1321,9 +1329,72 @@ func (b *bridge) waitForICE(ctx context.Context) error {
 	}
 }
 
+// Only the input loop schedules previews. Bound the queue to one fragmented
+// snapshot and a request. A missing part simply expires at the receiver.
+func (b *bridge) tryWritePreview(ctx context.Context, payload []byte) {
+	if len(payload) > 4096 || ctx.Err() != nil || b.restarting.Load() {
+		return
+	}
+	if b.previewWrites == nil {
+		b.previewWrites = make(chan inputFrame, 19)
+		if !b.startWorker(func() { b.writePreviews(ctx) }) {
+			return
+		}
+	}
+	select {
+	case b.previewWrites <- inputFrame{payload: payload, queuedAt: time.Now()}:
+	default:
+	}
+}
+
+func (b *bridge) writePreviews(ctx context.Context) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case frame := <-b.previewWrites:
+			if !b.acquirePreviewWrite(ctx, frame.queuedAt) {
+				continue
+			}
+			err := b.writeWSLocked(websocket.TextMessage, frame.payload)
+			b.writeMu.Unlock()
+			if err != nil {
+				select {
+				case b.failed <- err:
+				case <-ctx.Done():
+				default:
+				}
+				return
+			}
+		}
+	}
+}
+
+// Only this background worker may retry. Yield to queued signaling between
+// parts without losing a whole snapshot to a short control write.
+func (b *bridge) acquirePreviewWrite(ctx context.Context, queuedAt time.Time) bool {
+	for ctx.Err() == nil && !b.restarting.Load() && time.Since(queuedAt) < time.Second {
+		if b.signalingWrites.Load() == 0 && b.writeMu.TryLock() {
+			return true
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+	return false
+}
+
 func (b *bridge) writeWS(messageType int, payload []byte) error {
+	b.signalingWrites.Add(1)
+	defer b.signalingWrites.Add(-1)
 	b.writeMu.Lock()
 	defer b.writeMu.Unlock()
+	return b.writeWSLocked(messageType, payload)
+}
+
+func (b *bridge) writeWSLocked(messageType int, payload []byte) error {
 	_ = b.socket.SetWriteDeadline(time.Now().Add(10 * time.Second))
 	return b.socket.WriteMessage(messageType, payload)
 }

@@ -1,3 +1,5 @@
+using Rokat.Media.Frames;
+
 namespace Rokat.Media;
 
 /// <summary>Identifies a chosen video source, optionally pinned to one publication.</summary>
@@ -36,5 +38,9 @@ public interface IMediaVideoSession : IMediaSession, IMediaSubscriptionSnapshot
 
     Task SelectVideoAsync(MediaVideoTarget? target, CancellationToken cancellationToken = default);
     Task SetThumbnailTrackAsync(string? trackId, CancellationToken cancellationToken = default);
+    /// <summary>Returns an owned snapshot without opening a video subscription for a capable screen track.</summary>
+    Task<VideoFrame?> GetScreenPreviewAsync(MediaRemoteTrack track, CancellationToken cancellationToken = default) =>
+        Task.FromResult<VideoFrame?>(null);
+
     Task SetVideoDisplaySizeAsync(MediaVideoDisplaySize? size, CancellationToken cancellationToken = default);
 }

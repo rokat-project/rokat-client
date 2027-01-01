@@ -8,6 +8,7 @@ using Rokat.Media.Pion.Codecs;
 using Rokat.Media.Pion.Diagnostics;
 using Rokat.Media.Pion.Tracks;
 using Rokat.Media.Pion.Transport;
+using Rokat.Media.Video;
 
 namespace Rokat.Media.Pion.Connection;
 
@@ -212,7 +213,9 @@ internal sealed partial class PionConnection(PionBridge bridge, PionOpus opus, P
                 source == MediaTrackSource.Screen && _directRoute is not null, lifetime), ct,
             new PionControl("publish", SourceName(source), true, Width: format.Width, Height: format.Height,
                 FramesPerSecond: format.FramesPerSecond, TargetBitrateKbps: format.TargetBitrateKbps,
-                Codec: source == MediaTrackSource.Screen ? format.Codec == MediaVideoCodec.H264 ? "h264" : "av1" : null),
+                Codec: source == MediaTrackSource.Screen ? format.Codec == MediaVideoCodec.H264 ? "h264" : "av1" : null,
+                ScreenPreviewId: source == MediaTrackSource.Screen && _directNegotiation is null &&
+                                 frames is ScreenPublicationFrames ? Guid.NewGuid() : null),
             source == MediaTrackSource.Screen ? format : null);
     }
 
@@ -294,7 +297,7 @@ internal sealed partial class PionConnection(PionBridge bridge, PionOpus opus, P
             }, diagnosticFormat,
                 source == MediaTrackSource.Microphone && _directNegotiation is null
                     ? SignalMicrophoneStateChange : null,
-                _lifetime.Token);
+                _lifetime.Token, publishControl?.ScreenPreviewId);
             if (!_local.TryAdd(source, publication)) throw new InvalidOperationException("The media source is already published.");
             if (source is MediaTrackSource.Screen or MediaTrackSource.Camera)
                 publication.SetVideoDemand((Volatile.Read(ref _requestedVideo) & (1 << SourceIndex(source))) != 0);
@@ -473,6 +476,16 @@ internal sealed partial class PionConnection(PionBridge bridge, PionOpus opus, P
                     {
                         case { Type: "roster", Tracks: { } tracks }:
                             _rosters.Writer.TryWrite(tracks);
+                            break;
+                        case { Type: "screen-preview-demand", ScreenPreviewId: { } id, Epoch: > 0 }:
+                            if (_local.TryGetValue(MediaTrackSource.Screen, out var screen))
+                                screen.RequestScreenPreview(id, notice.Epoch.Value);
+                            break;
+                        case { Type: "screen-preview-frame" }:
+                            _screenPreviews.Receive(notice);
+                            break;
+                        case { Type: "screen-preview-part" }:
+                            _screenPreviews.ReceivePart(packet.Payload);
                             break;
                         case { Type: "screen-keyframe", Source: "screen", Action: { } action, Reason: { } reason }:
                             ScreenKeyframeDiagnostics.Record(action, reason, notice.RtpTime, notice.PublisherSlot);
