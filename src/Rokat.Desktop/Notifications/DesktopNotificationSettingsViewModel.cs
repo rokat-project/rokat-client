@@ -234,6 +234,18 @@ public sealed partial class DesktopNotificationSettingsViewModel : ObservableObj
             OnPropertyChanged();
         }
     }
+
+    public bool PushToTalkSoundsEnabled
+    {
+        get => _audioPreferences.PushToTalkSoundsEnabled;
+        set
+        {
+            if (_audioPreferences.PushToTalkSoundsEnabled == value) return;
+            _audioPreferences.PushToTalkSoundsEnabled = value;
+            _audioPreferences.Save();
+            OnPropertyChanged();
+        }
+    }
 }
 
 /// <summary>Persists desktop notification preferences in the user's private application data.</summary>

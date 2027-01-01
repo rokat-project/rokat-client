@@ -362,6 +362,8 @@
     <data name="DesktopNotificationsGroup" xml:space="preserve"><value>На этом компьютере</value></data>
     <data name="DesktopNotificationsEventSoundsGroup" xml:space="preserve"><value>Звуки событий</value></data>
     <data name="DesktopNotificationsEventSoundVolume" xml:space="preserve"><value>Громкость уведомлений</value></data>
+    <data name="DesktopNotificationsPushToTalkSounds" xml:space="preserve"><value>Звуки режима «Говорить при удержании»</value></data>
+    <data name="DesktopNotificationsPushToTalkSoundsHint" xml:space="preserve"><value>Воспроизводить сигнал в начале и конце передачи голоса.</value></data>
     <data name="DesktopNotificationsEnabled" xml:space="preserve"><value>Показывать уведомления</value></data>
     <data name="DesktopNotificationsMessageText" xml:space="preserve"><value>Показывать фрагмент сообщения</value></data>
     <data name="DesktopNotificationsPosition" xml:space="preserve"><value>Расположение уведомлений</value></data>

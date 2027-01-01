@@ -362,6 +362,8 @@
     <data name="DesktopNotificationsGroup" xml:space="preserve"><value>On this computer</value></data>
     <data name="DesktopNotificationsEventSoundsGroup" xml:space="preserve"><value>Event sounds</value></data>
     <data name="DesktopNotificationsEventSoundVolume" xml:space="preserve"><value>Notification volume</value></data>
+    <data name="DesktopNotificationsPushToTalkSounds" xml:space="preserve"><value>Push-to-talk sounds</value></data>
+    <data name="DesktopNotificationsPushToTalkSoundsHint" xml:space="preserve"><value>Play a sound when you start and stop transmitting your voice.</value></data>
     <data name="DesktopNotificationsEnabled" xml:space="preserve"><value>Show notifications</value></data>
     <data name="DesktopNotificationsMessageText" xml:space="preserve"><value>Show a message preview</value></data>
     <data name="DesktopNotificationsPosition" xml:space="preserve"><value>Notification position</value></data>

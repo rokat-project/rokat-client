@@ -12,6 +12,7 @@ internal sealed class DesktopAudioPreferences
     private static string? _lastOutputId;
     private static double? _lastEventSoundGainPercent;
     private static (bool Enabled, double VolumePercent)? _lastOtherApplicationsDucking;
+    private volatile bool _pushToTalkSoundsEnabled = true;
     public static event Action<string>? OutputChanged;
     public static event Action<double>? EventSoundVolumeChanged;
     public static event Action<bool, double>? OtherApplicationsDuckingChanged;
@@ -20,6 +21,11 @@ internal sealed class DesktopAudioPreferences
     public double MicrophoneGainPercent { get; set; } = 100;
     public double OutputGainPercent { get; set; } = 100;
     public double EventSoundGainPercent { get; set; } = 100;
+    public bool PushToTalkSoundsEnabled
+    {
+        get => _pushToTalkSoundsEnabled;
+        set => _pushToTalkSoundsEnabled = value;
+    }
     public bool IsOtherApplicationsDuckingEnabled { get; set; }
     public double OtherApplicationsVolumePercent { get; set; } = 80;
     public bool DpdfNetEnabled { get; set; } = true;

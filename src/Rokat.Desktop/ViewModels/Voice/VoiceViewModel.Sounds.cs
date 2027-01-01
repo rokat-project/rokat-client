@@ -8,6 +8,8 @@ public sealed partial class VoiceViewModel
     private void OnVoiceSoundRequested(AppSound sound)
     {
         if (_disposed || _lifetime.IsCancellationRequested || _eventSounds is null) return;
+        if (sound is (AppSound.PttActivate or AppSound.PttDeactivate) && !_audioPreferences.PushToTalkSoundsEnabled)
+            return;
         _ = PlayVoiceSoundAsync(sound);
     }
 

@@ -144,19 +144,29 @@
       </StackPanel>
 
       <GroupBox Classes="settingsGroup" Header="{loc:Text DesktopNotificationsEventSoundsGroup}">
-        <StackPanel Classes="settingsField settingsSliderField">
-          <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
-            <TextBlock Text="{loc:Text DesktopNotificationsEventSoundVolume}" Classes="settingsTitle" />
-            <TextBlock Grid.Column="1" Text="{loc:Text {Binding EventSoundVolume, StringFormat={}{0:0}%}}"
-                       Classes="settingsValue" />
-          </Grid>
-          <Slider x:Name="EventSoundVolumeSlider" Classes="settingsSlider" Minimum="0" Maximum="200"
-                  Value="{Binding EventSoundVolume, Mode=TwoWay}" />
-          <Grid ColumnDefinitions="*,*,*">
-            <TextBlock Classes="settingsHelp" Text="0%" />
-            <TextBlock Grid.Column="1" Classes="settingsHelp" Text="100%" HorizontalAlignment="Center" />
-            <TextBlock Grid.Column="2" Classes="settingsHelp" Text="200%" HorizontalAlignment="Right" />
-          </Grid>
+        <StackPanel Classes="settingsField">
+          <StackPanel Classes="settingsField settingsSliderField">
+            <Grid Classes="settingsFieldHeader" ColumnDefinitions="*,Auto">
+              <TextBlock Text="{loc:Text DesktopNotificationsEventSoundVolume}" Classes="settingsTitle" />
+              <TextBlock Grid.Column="1" Text="{loc:Text {Binding EventSoundVolume, StringFormat={}{0:0}%}}"
+                         Classes="settingsValue" />
+            </Grid>
+            <Slider x:Name="EventSoundVolumeSlider" Classes="settingsSlider" Minimum="0" Maximum="200"
+                    Value="{Binding EventSoundVolume, Mode=TwoWay}" />
+            <Grid ColumnDefinitions="*,*,*">
+              <TextBlock Classes="settingsHelp" Text="0%" />
+              <TextBlock Grid.Column="1" Classes="settingsHelp" Text="100%" HorizontalAlignment="Center" />
+              <TextBlock Grid.Column="2" Classes="settingsHelp" Text="200%" HorizontalAlignment="Right" />
+            </Grid>
+          </StackPanel>
+          <ToggleSwitch x:Name="PushToTalkSoundsSwitch" Classes="settingsSwitch"
+                        AutomationProperties.Name="{loc:Text DesktopNotificationsPushToTalkSounds}"
+                        IsChecked="{Binding PushToTalkSoundsEnabled, Mode=TwoWay}">
+            <StackPanel Classes="settingsDescription settingsCopy">
+              <TextBlock Text="{loc:Text DesktopNotificationsPushToTalkSounds}" Classes="settingsTitle" />
+              <TextBlock Text="{loc:Text DesktopNotificationsPushToTalkSoundsHint}" Classes="settingsHelp" />
+            </StackPanel>
+          </ToggleSwitch>
         </StackPanel>
       </GroupBox>
       <GroupBox Classes="settingsGroup" Header="{loc:Text DevicesOnServer}" IsVisible="{Binding HasRoutingServer}">
