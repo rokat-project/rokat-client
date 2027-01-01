@@ -214,6 +214,20 @@
                              Text="{loc:Text UpdatesModeLocal}"
                              ToolTip.Tip="{loc:Text {Binding ModeHint}}" />
                 </Grid>
+                <StackPanel Spacing="10" IsVisible="{Binding ShowPreviousVersion}">
+                  <Border Classes="settingsRule" />
+                  <Grid Classes="aboutRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <TextBlock Text="{loc:Text UpdatesPreviousVersion}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button x:Name="RestorePrevious" Classes="aboutAction" MinWidth="200"
+                            Command="{Binding RestorePreviousCommand}"
+                            AutomationProperties.Name="{loc:Text {Binding RestorePreviousAction}}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                        <LucideIcon Kind="RotateCcw" Size="16" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{loc:Text {Binding RestorePreviousAction}}" TextWrapping="Wrap" />
+                      </Grid>
+                    </Button>
+                  </Grid>
+                </StackPanel>
               </StackPanel>
             </Border>
             <ui:StatusStack>

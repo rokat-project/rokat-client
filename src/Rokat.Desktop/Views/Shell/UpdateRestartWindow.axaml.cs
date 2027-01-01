@@ -8,12 +8,21 @@ namespace Rokat.Desktop.Views.Shell;
 public sealed partial class UpdateRestartWindow : Window
 {
     public TextValue Question { get; } = TextValue.Raw("");
+    public TextValue Explanation { get; } = TextValue.Resource("UpdatesRestartExplanation");
+    public TextValue CancelLabel { get; } = TextValue.Resource("UiLater");
+    public TextValue ConfirmLabel { get; } = TextValue.Resource("UpdatesRestart");
 
     public UpdateRestartWindow() => InitializeComponent();
 
-    internal UpdateRestartWindow(string version) : this()
+    internal UpdateRestartWindow(string version, bool restore = false) : this()
     {
-        Question = TextValue.Resource("UpdatesRestartQuestion", version);
+        Question = TextValue.Resource(restore ? "UpdatesRestoreQuestion" : "UpdatesRestartQuestion", version);
+        if (restore)
+        {
+            Explanation = TextValue.Resource("UpdatesRestoreExplanation");
+            CancelLabel = TextValue.Resource("Cancel");
+            ConfirmLabel = TextValue.Resource("UpdatesRestoreAction", version);
+        }
         DataContext = this;
         Opened += (_, _) => Later.Focus();
     }

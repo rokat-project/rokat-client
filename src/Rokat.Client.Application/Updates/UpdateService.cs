@@ -10,6 +10,8 @@ public interface IUpdateInstaller
     InstalledUpdateState ReadStatus();
     Task StageAsync(DownloadedRelease package, bool retry, CancellationToken token);
     void Apply();
+    Task VerifyPreviousAsync(string version, CancellationToken token);
+    void RestorePrevious(string version);
 }
 
 public sealed record UpdateCheck(StableRelease? Release, ReleaseCheckFailure Failure);

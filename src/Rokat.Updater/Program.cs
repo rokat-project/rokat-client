@@ -26,7 +26,7 @@ internal static class Program
             {
                 var name = options[index];
                 if (name == "--retry" && command == "stage" && !retry) { retry = true; continue; }
-                if (name is not ("--root" or "--package" or "--manifest" or "--wait-pid" or "--data-directory") ||
+                if (name is not ("--root" or "--package" or "--manifest" or "--wait-pid" or "--data-directory" or "--previous") ||
                     ++index >= options.Length || !values.TryAdd(name, options[index]))
                     throw new ArgumentException("Invalid update arguments.");
             }
@@ -49,6 +49,10 @@ internal static class Program
                 case "apply" when values.Count == 2 && values.TryGetValue("--wait-pid", out var pid) &&
                                       int.TryParse(pid, out var processId):
                     PortableUpdater.Apply(root, processId, separator < 0 ? [] : args[(separator + 1)..], keys);
+                    return 0;
+                case "restore" when values.Count == 3 && values.TryGetValue("--wait-pid", out var waitPid) &&
+                                         int.TryParse(waitPid, out var desktopId) && values.TryGetValue("--previous", out var previous):
+                    PortableUpdater.Restore(root, desktopId, previous, separator < 0 ? [] : args[(separator + 1)..]);
                     return 0;
                 default:
                     throw new ArgumentException("Unknown command or invalid arguments.");

@@ -100,7 +100,7 @@ public static class PortableLauncher
         return saved is null ? [] : ["--data-directory", saved];
     }
 
-    private static PortableUpdateState PrepareRecovery(PortableUpdateStore store, PortableUpdateState state,
+    internal static PortableUpdateState PrepareRecovery(PortableUpdateStore store, PortableUpdateState state,
         IReadOnlyList<string> arguments)
     {
         if (state.Pending is not null) throw new PortableUpdateBusyException();
@@ -120,10 +120,7 @@ public static class PortableLauncher
             {
                 Pending = previous,
                 PendingDataDirectory = profile,
-                StagedVersion = previous,
-                FailedVersion = state.Current,
-                SuccessfulVersion = null,
-                SuccessfulUpdateId = null
+                StagedVersion = previous
             };
             store.WriteState(recovery);
             store.Log("Requested offline recovery of " + previous);
@@ -132,14 +129,15 @@ public static class PortableLauncher
         finally { foreach (var lease in leases) lease.Dispose(); }
     }
 
-    private static void VerifyBackup(PortableUpdateStore store, string previous, string? dataDirectory)
+    internal static void VerifyBackup(PortableUpdateStore store, string previous, string? dataDirectory,
+        CancellationToken token = default)
     {
         var receipt = store.ReadReceipt(previous);
         if (!File.Exists(store.LeasePath(previous)) || receipt.Files is not { Length: > 0 } ||
             receipt.Files.All(file => file?.Path != "Rokat.exe") ||
             receipt.Files.All(file => file?.Path != "Rokat.Updater.exe"))
             throw new InvalidDataException("The backup is incomplete.");
-        PortablePackage.VerifyFiles(store.VersionPath(previous), receipt, store.ProfilesFor(previous, dataDirectory));
+        PortablePackage.VerifyFiles(store.VersionPath(previous), receipt, store.ProfilesFor(previous, dataDirectory), token);
     }
 
     private static void ValidateTrial(PortableUpdateStore store, PortableUpdateState state, string[] keys)
@@ -363,7 +361,7 @@ public static class PortableLauncher
     }
 
     internal static Process StartProcess(string executable, IReadOnlyList<string> arguments,
-        bool skipOnce = false, bool createNoWindow = false)
+        bool skipOnce = false, bool createNoWindow = false, bool restoreFailed = false)
     {
         PortableUpdateStore.RejectLinks(executable);
         if (!File.Exists(executable)) throw new FileNotFoundException("Portable executable not found.", executable);
@@ -377,7 +375,9 @@ public static class PortableLauncher
         start.Environment.Remove(PortableUpdateEnvironment.RootVariable);
         start.Environment.Remove(PortableUpdateEnvironment.TokenVariable);
         start.Environment.Remove(PortableUpdateEnvironment.SkipVariable);
+        start.Environment.Remove(PortableUpdateEnvironment.RestoreFailedVariable);
         if (skipOnce) start.Environment[PortableUpdateEnvironment.SkipVariable] = "1";
+        if (restoreFailed) start.Environment[PortableUpdateEnvironment.RestoreFailedVariable] = "1";
         return Process.Start(start) ?? throw new IOException("Cannot start the portable executable.");
     }
 

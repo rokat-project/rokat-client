@@ -10,6 +10,7 @@ public static class PortableUpdateEnvironment
     internal const string RootVariable = "ROKAT_UPDATE_ROOT";
     internal const string TokenVariable = "ROKAT_UPDATE_TOKEN";
     internal const string SkipVariable = "ROKAT_UPDATE_SKIP_ONCE";
+    internal const string RestoreFailedVariable = "ROKAT_RESTORE_FAILED";
     private static string? _ownInstanceLease;
     private static bool _skipRequested;
 
@@ -28,16 +29,34 @@ public static class PortableUpdateEnvironment
     public static string? GetLaunchPath() =>
         TryGetRoot() is { } root ? Path.Combine(root, "Rokat.exe") : null;
 
-    /// <summary>Reads staged, failed and confirmed update results without starting another process.</summary>
+    /// <summary>Reads local update results and checks for the files needed to offer offline recovery.</summary>
     public static PortableUpdateStatus GetStatus(string root)
     {
-        var state = new PortableUpdateStore(root).ReadState();
+        var store = new PortableUpdateStore(root);
+        var state = store.ReadState();
         // A ready file alone is not proof of completion; the supervisor must have committed Current.
         var confirmed = state.Pending is null && state.FailedVersion is null &&
                         state.SuccessfulVersion == state.Current &&
                         Guid.TryParseExact(state.SuccessfulUpdateId, "N", out _);
+        var previous = state.Previous;
+        if (state.Pending is not null || previous is null || !SemanticVersion.IsBelow(previous, state.Current) ||
+            !File.Exists(store.LeasePath(previous)) || !File.Exists(store.ReceiptPath(previous)) ||
+            !File.Exists(Path.Combine(store.VersionPath(previous), "Rokat.exe")) ||
+            !File.Exists(Path.Combine(store.VersionPath(previous), "Rokat.Updater.exe")))
+            previous = null;
         return new PortableUpdateStatus(state.StagedVersion, state.FailedVersion,
-            confirmed ? state.SuccessfulVersion : null, confirmed ? state.SuccessfulUpdateId : null, state.Pending);
+            confirmed ? state.SuccessfulVersion : null, confirmed ? state.SuccessfulUpdateId : null, state.Pending, previous);
+    }
+
+    /// <summary>Checks the selected backup before the desktop gives up its running session.</summary>
+    public static void VerifyPrevious(string root, string version, string? dataDirectory, CancellationToken token)
+    {
+        var store = new PortableUpdateStore(root);
+        using var operation = store.Lock(TimeSpan.FromSeconds(1));
+        var state = store.ReadState();
+        if (state.Pending is not null || state.Previous != version || !SemanticVersion.IsBelow(version, state.Current))
+            throw new InvalidDataException("The selected backup is no longer available.");
+        PortableLauncher.VerifyBackup(store, version, dataDirectory, token);
     }
 
     /// <summary>Keeps this version from being removed while the desktop is running.</summary>
@@ -97,6 +116,14 @@ public static class PortableUpdateEnvironment
         _skipRequested = skip;
         Environment.SetEnvironmentVariable(SkipVariable, null);
         return skip;
+    }
+
+    /// <summary>Reports a failed manual recovery only to the desktop reopened by its helper.</summary>
+    public static bool ConsumeRestoreFailure()
+    {
+        var failed = Environment.GetEnvironmentVariable(RestoreFailedVariable) == "1";
+        Environment.SetEnvironmentVariable(RestoreFailedVariable, null);
+        return failed;
     }
 
     /// <summary>Returns the SHA-256 fingerprints of the release keys embedded in an executable.</summary>
@@ -196,4 +223,5 @@ public static class PortableUpdateEnvironment
 
 /// <summary>Describes the portable updater's local state.</summary>
 public sealed record PortableUpdateStatus(string? StagedVersion, string? FailedVersion,
-    string? SuccessfulVersion = null, string? SuccessfulUpdateId = null, string? PendingVersion = null);
+    string? SuccessfulVersion = null, string? SuccessfulUpdateId = null, string? PendingVersion = null,
+    string? PreviousVersion = null);

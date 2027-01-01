@@ -10,10 +10,10 @@
           CornerRadius="{DynamicResource ControlCornerRadius}" Padding="22">
     <StackPanel Spacing="16">
       <TextBlock Classes="sectionTitle" Text="{loc:Text {Binding Question}}" TextWrapping="Wrap" />
-      <TextBlock Text="{loc:Text UpdatesRestartExplanation}" TextWrapping="Wrap" />
+      <TextBlock Text="{loc:Text {Binding Explanation}}" TextWrapping="Wrap" />
       <WrapPanel Classes="settingsActions" HorizontalAlignment="Right">
-        <Button x:Name="Later" Classes="quiet" Content="{loc:Text UiLater}" IsCancel="True" Click="OnLater" />
-        <Button x:Name="Restart" Classes="accent" Content="{loc:Text UpdatesRestart}" Click="OnRestart" />
+        <Button x:Name="Later" Classes="quiet" Content="{loc:Text {Binding CancelLabel}}" IsCancel="True" Click="OnLater" />
+        <Button x:Name="Restart" Classes="accent" Content="{loc:Text {Binding ConfirmLabel}}" Click="OnRestart" />
       </WrapPanel>
     </StackPanel>
   </Border>

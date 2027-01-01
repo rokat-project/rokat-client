@@ -38,8 +38,14 @@ choose when to download and install. Manual mode checks for updates on request.
 ## Restore the previous version
 
 After a successful in-app update, Rokat keeps the last working version.
-To restore it offline, close all instances of the client and run this command
-from the top-level Rokat folder.
+Open **Settings → About → Version and updates**. Under the update mode,
+select **Return to …** and confirm the restart. The button appears when a
+local backup is available. End any calls, streams and file transfers, and
+close other instances running from this folder. Rokat verifies the backup
+offline and reopens the same profile.
+
+If the client won't open, close all instances and run this command from
+the top-level Rokat folder.
 
 ```powershell
 .\Rokat.exe --restore-previous

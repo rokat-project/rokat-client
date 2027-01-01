@@ -158,11 +158,13 @@ internal static class PortablePackage
         catch (JsonException error) { throw new InvalidDataException("Invalid release metadata.", error); }
     }
 
-    public static void VerifyFiles(string directory, PortableUpdateReceipt receipt, IEnumerable<string>? dataDirectories = null)
+    public static void VerifyFiles(string directory, PortableUpdateReceipt receipt, IEnumerable<string>? dataDirectories = null,
+        CancellationToken token = default)
     {
         VerifyLayout(directory, receipt, dataDirectories ?? []);
         foreach (var file in receipt.Files)
         {
+            token.ThrowIfCancellationRequested();
             var path = ResolveFile(directory, file.Path);
             PortableUpdateStore.RejectLinks(path);
             if (!File.Exists(path)) throw new InvalidDataException("Incomplete portable installation.");

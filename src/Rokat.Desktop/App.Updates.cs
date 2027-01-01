@@ -9,6 +9,7 @@ using Rokat.Desktop.Infrastructure.Storage;
 using Rokat.Desktop.Services.Updates;
 using Rokat.Desktop.ViewModels.Shell;
 using Rokat.Desktop.Views.Shell;
+using Rokat.PortableUpdate;
 
 namespace Rokat.Desktop;
 
@@ -22,11 +23,15 @@ public sealed partial class App
             new GitHubReleaseSource(ReleaseProduct.WindowsClient, keys, directory), new DesktopUpdateInstaller(), directory);
         return new UpdateSettingsViewModel(service, address => window.LaunchUriIfAvailableAsync(address,
             error => _logger.WriteSafeFailure(error, "OpenReleasePage")),
-            serverSource: new GitHubReleaseSource(ReleaseProduct.LinuxServer, keys, directory))
+            serverSource: new GitHubReleaseSource(ReleaseProduct.LinuxServer, keys, directory),
+            restoreFailed: PortableUpdateEnvironment.ConsumeRestoreFailure())
         {
             ExitForUpdate = () => Dispatcher.UIThread.Post(window.Close),
             ConfirmRestart = version => window.IsVisible
                 ? new UpdateRestartWindow(version).ShowDialog<bool>(window)
+                : Task.FromResult(false),
+            ConfirmRestore = version => window.IsVisible
+                ? new UpdateRestartWindow(version, restore: true).ShowDialog<bool>(window)
                 : Task.FromResult(false),
             ShowReleaseNotes = release => window.IsVisible
                 ? new ReleaseNotesWindow(release).ShowDialog<bool>(window)

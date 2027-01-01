@@ -27,7 +27,7 @@ internal sealed class DesktopUpdateInstaller : IUpdateInstaller
             var installer = new DesktopUpdateInstaller();
             if (!installer.IsAvailable || !UpdatePolicy.ShouldApplyAtStartup(UpdatePreferences.Load().Mode,
                     installer.ReadStatus()) || installer.IsInUse) return false;
-            installer.StartApply(arguments);
+            installer.StartSwitch(arguments);
             return true;
         }
         catch (Exception error) when (error is IOException or InvalidOperationException or UnauthorizedAccessException
@@ -45,7 +45,7 @@ internal sealed class DesktopUpdateInstaller : IUpdateInstaller
         var successful = status.SuccessfulVersion == ClientBuild.Version;
         return new InstalledUpdateState(status.StagedVersion, status.FailedVersion,
             successful ? status.SuccessfulVersion : null, successful ? status.SuccessfulUpdateId : null,
-            status.PendingVersion == ClientBuild.Version);
+            status.PendingVersion == ClientBuild.Version, status.PreviousVersion);
     }
 
     public async Task StageAsync(DownloadedRelease package, bool retry, CancellationToken token)
@@ -81,13 +81,30 @@ internal sealed class DesktopUpdateInstaller : IUpdateInstaller
         if (process.ExitCode != 0) throw new IOException("The update helper rejected the package or could not stage it.");
     }
 
-    public void Apply() => StartApply(DesktopDataDirectory.IsCustom ? ["--data-directory", DesktopDataDirectory.Root] : []);
+    public void Apply() => StartSwitch(ProfileArguments());
 
-    private void StartApply(IReadOnlyList<string> arguments)
+    public Task VerifyPreviousAsync(string version, CancellationToken token)
     {
-        var start = Command("apply");
+        if (!IsAvailable || _root is null) throw new InvalidOperationException("The update helper is unavailable.");
+        var profile = DesktopDataDirectory.IsCustom ? DesktopDataDirectory.Root : null;
+        return Task.Run(() => PortableUpdateEnvironment.VerifyPrevious(_root, version, profile, token), token);
+    }
+
+    public void RestorePrevious(string version) => StartSwitch(ProfileArguments(), version);
+
+    private static string[] ProfileArguments() =>
+        DesktopDataDirectory.IsCustom ? ["--data-directory", DesktopDataDirectory.Root] : [];
+
+    private void StartSwitch(IReadOnlyList<string> arguments, string? previous = null)
+    {
+        var start = Command(previous is null ? "apply" : "restore");
         start.ArgumentList.Add("--wait-pid");
         start.ArgumentList.Add(Environment.ProcessId.ToString(CultureInfo.InvariantCulture));
+        if (previous is not null)
+        {
+            start.ArgumentList.Add("--previous");
+            start.ArgumentList.Add(previous);
+        }
         start.ArgumentList.Add("--");
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
         using var process = Process.Start(start) ?? throw new IOException("Cannot start the update helper.");

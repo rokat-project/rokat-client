@@ -107,10 +107,45 @@ public static class PortableUpdater
         store.Log("Staged " + version);
     }
 
+    /// <summary>Hands the exact backup selected in the desktop to the existing offline recovery path.</summary>
+    public static void Restore(string root, int waitPid, string previous, IReadOnlyList<string> arguments)
+    {
+        var store = new PortableUpdateStore(root);
+        var current = store.ReadState().Current;
+        WaitForDesktop(waitPid, Path.Combine(store.VersionPath(current), "Rokat.exe"));
+
+        try
+        {
+            using (store.Lock(TimeSpan.FromSeconds(15)))
+            {
+                var state = store.ReadState();
+                if (state.Current != current || state.Previous != previous)
+                    throw new InvalidDataException("The selected backup is no longer available.");
+                PortableLauncher.PrepareRecovery(store, state, arguments);
+            }
+
+            // Own the trial so a failed first launch can reopen the requesting desktop.
+            // As with --restore-previous, only the retained receipt is trusted for this switch.
+            if (PortableLauncher.Supervise(root, arguments, []) is { } failure)
+                throw new IOException(failure);
+        }
+        catch (Exception error)
+        {
+            store.Log("Offline recovery failed: " + error.GetType().Name);
+            var state = store.ReadState();
+            if (state.Current == current && state.Pending is null)
+            {
+                // Do not apply a staged upgrade on a failed request to go back.
+                using var restarted = PortableLauncher.StartProcess(Path.Combine(store.VersionPath(current), "Rokat.exe"),
+                    arguments, skipOnce: true, restoreFailed: true);
+            }
+            throw;
+        }
+    }
+
     /// <summary>Waits for the requesting desktop, revalidates the staged release, then starts the launcher.</summary>
     public static void Apply(string root, int waitPid, IReadOnlyList<string> arguments, IEnumerable<string> trustedKeys)
     {
-        if (waitPid <= 0 || waitPid == Environment.ProcessId) throw new ArgumentOutOfRangeException(nameof(waitPid));
         var store = new PortableUpdateStore(root);
         var initial = store.ReadState();
         WaitForDesktop(waitPid, Path.Combine(store.VersionPath(initial.Current), "Rokat.exe"));
@@ -189,6 +224,7 @@ public static class PortableUpdater
 
     private static void WaitForDesktop(int pid, string executable)
     {
+        if (pid <= 0 || pid == Environment.ProcessId) throw new ArgumentOutOfRangeException(nameof(pid));
         Process process;
         try { process = Process.GetProcessById(pid); }
         catch (ArgumentException) { return; }

@@ -37,7 +37,7 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
     private readonly GitHubReleaseSource? _serverSource;
 
     internal UpdateSettingsViewModel(UpdateService service, Func<Uri, Task> open, TimeProvider? clock = null,
-        bool? supportsAutomaticUpdates = null, GitHubReleaseSource? serverSource = null)
+        bool? supportsAutomaticUpdates = null, GitHubReleaseSource? serverSource = null, bool restoreFailed = false)
     {
         _supportsAutomaticUpdates = supportsAutomaticUpdates ?? ClientBuild.SupportsAutomaticUpdates;
         _clock = clock ?? TimeProvider.System;
@@ -46,16 +46,20 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
         _open = open;
         _preferences = UpdatePreferences.Load();
         ReadInstallation();
-        Status = InitialStatus();
+        _restoreFailed = restoreFailed;
+        if (restoreFailed) RecoveryToastEventKey = new object();
+        Status = restoreFailed ? RecoveryToastMessage : InitialStatus();
     }
 
     internal Func<bool> HasActivity { get; set; } = () => false;
     internal Func<StableRelease, Task<bool>>? ShowReleaseNotes { get; set; }
     internal Func<string, Task<bool>>? ConfirmRestart { get; set; }
+    internal Func<string, Task<bool>>? ConfirmRestore { get; set; }
     internal Func<Task<bool>>? ConfirmExitForUpdate { get; set; }
     internal Action? ExitForUpdate { get; set; }
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RestorePreviousCommand))]
     [NotifyPropertyChangedFor(nameof(ShowUpdateAction), nameof(UpdateAction), nameof(CheckAction), nameof(ShowAboutNotes), nameof(ShowAboutActions), nameof(ShowIndeterminateProgress),
         nameof(ShowPreparedDetail), nameof(ShowRollbackDetail))]
     public partial bool IsBusy { get; private set; }
@@ -82,13 +86,18 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
         "UpdatesNoStable" or "UpdatesCheckNetwork" or "UpdatesCheckTimeout" or "UpdatesCheckUnavailable" or
         "UpdatesCheckNoRelease" or "UpdatesCheckMissingKeys" or "UpdatesCheckVerificationFailed" or "UpdatesCheckFailed";
     public bool IsErrorStatus => Status?.ResourceKey is "UpdatesDownloadFailed" or "UpdatesVerificationFailed" or
-        "UpdatesWriteDenied" or "UpdatesNoSpace" or "UpdatesInstallFailed" or "UpdatesRestored";
+        "UpdatesWriteDenied" or "UpdatesNoSpace" or "UpdatesInstallFailed" or "UpdatesRestored" or
+        "UpdatesRestoreUnavailable" or "UpdatesRestoreFailed" or "UpdatesRestoreKeptCurrent";
     public bool ShowDownloadProgress => IsDownloading && Status?.ResourceKey == "UpdatesDownloading";
     public bool ShowIndeterminateProgress => IsBusy && !ShowDownloadProgress;
     public bool ShowSuccessfulUpdate => _successfulVersion is not null && _installation.FailedVersion is null &&
         Status?.ResourceKey != "UpdatesSucceeded";
     public TextValue SuccessfulUpdateNotice => TextValue.Resource("UpdatesSucceeded", _successfulVersion ?? "");
     public bool ShowRollbackDetail => !IsBusy && _installation.FailedVersion is not null && Status?.ResourceKey != "UpdatesRestored";
+    public bool ShowPreviousVersion => !_installation.IsTrialPending && _installation.PreviousVersion is not null &&
+        _service.Installer.IsAvailable;
+    public TextValue RestorePreviousAction => TextValue.Resource("UpdatesRestoreAction", _installation.PreviousVersion ?? "");
+    private bool CanRestorePrevious => ShowPreviousVersion && !IsBusy && !_confirmingExit && !_exiting;
     public bool ShowPreparedDetail => !IsBusy && IsReady && Status?.ResourceKey != "UpdatesReady";
     public TextValue PreparedNotice => TextValue.Resource("UpdatesReady", _installation.StagedVersion ?? "");
     [ObservableProperty] public partial object? ModeSaveFailure { get; private set; }
@@ -193,6 +202,9 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
     [RelayCommand]
     private Task UpdateAsync() => UpdateAsyncCore(CancellationToken.None);
 
+    [RelayCommand(CanExecute = nameof(CanRestorePrevious))]
+    private Task RestorePreviousAsync() => CanRestorePrevious ? ConfirmAndRestartAsync(restore: true) : Task.CompletedTask;
+
     // Keep the initiating button available until the helper takes ownership of the package.
     private bool CanRunUpdateAction => !IsStaging;
 
@@ -248,7 +260,7 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
     private async Task RunAsync(bool background = false, bool refresh = false, bool explicitInstall = false,
         CancellationToken token = default)
     {
-        if (_exiting || IsBusy || _lifetime.IsCancellationRequested) return;
+        if (_exiting || _confirmingExit || IsBusy || _lifetime.IsCancellationRequested) return;
         using var operation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token, token);
         _operation = operation;
         _background = background;
@@ -376,8 +388,10 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
     private void RefreshOutput()
     {
         foreach (var name in new[] { nameof(LastCheck), nameof(LastCheckTime), nameof(HasLastCheck), nameof(CheckAction),
+                     nameof(ShowPreviousVersion), nameof(RestorePreviousAction),
                      nameof(HasClientRelease), nameof(CanUpdate), nameof(IsReady), nameof(UpdateAction), nameof(ShowPreparedDetail), nameof(PreparedNotice), nameof(ShowRollbackDetail), nameof(ShowSuccessfulUpdate), nameof(SuccessfulUpdateNotice), nameof(ShowAboutNotes), nameof(ShowAboutActions) })
             OnPropertyChanged(name);
+        RestorePreviousCommand.NotifyCanExecuteChanged();
         RefreshNotices();
     }
 
@@ -405,40 +419,88 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
         }
     }
 
-    private async Task RequestRestartAsync(string version)
+    private async Task ConfirmAndRestartAsync(bool restore = false)
     {
-        if (_confirmingExit || ExitForUpdate is not { } exit || ConfirmExitForUpdate is not { } confirm) return;
+        var version = restore ? _installation.PreviousVersion : _installation.StagedVersion;
+        var confirm = restore ? ConfirmRestore : ConfirmRestart;
+        if (_confirmingExit || _exiting || IsBusy || version is null || confirm is null) return;
+        _confirmingExit = true;
+        RestorePreviousCommand.NotifyCanExecuteChanged();
         try
         {
-            var active = HasActivity();
-            if (active || _service.Installer.IsInUse)
-            {
-                Status = TextValue.Resource(active ? "UpdatesBusy" : "UpdatesOtherInstance");
-                if (!_waiting) _ = WaitForIdleAsync(_lifetime.Token);
-                return;
-            }
-            _confirmingExit = true;
-            if (!await confirm() || _lifetime.IsCancellationRequested || _exiting) return;
-            // The package or activity may have changed while the exit question was open.
-            ReadInstallation();
-            RefreshOutput();
-            if (!IsReady || _installation.StagedVersion != version) return;
-            active = HasActivity();
-            if (active || _service.Installer.IsInUse)
-            {
-                Status = TextValue.Resource(active ? "UpdatesBusy" : "UpdatesOtherInstance");
-                if (!_waiting) _ = WaitForIdleAsync(_lifetime.Token);
-                return;
-            }
-            _service.Installer.Apply();
+            if (!await confirm(version) || _lifetime.IsCancellationRequested ||
+                ExitForUpdate is not { } exit || ConfirmExitForUpdate is not { } confirmExit) return;
+            _showActionResult = true;
+            if (!CanRestart(version, restore)) return;
+            // Check the copy before asking the user to discard any unsaved work.
+            if (restore && (!await VerifyPreviousAsync(version) || !CanRestart(version, restore))) return;
+            if (!await confirmExit() || !CanRestart(version, restore)) return;
+            if (restore) _service.Installer.RestorePrevious(version);
+            else _service.Installer.Apply();
             _exiting = true;
             exit();
         }
-        catch (Exception error) when (error is IOException or InvalidOperationException or Win32Exception or UnauthorizedAccessException)
+        catch (Exception error) when (error is IOException or InvalidOperationException or Win32Exception or
+            UnauthorizedAccessException or InvalidDataException)
         {
-            ReportProblem(error);
+            if (!restore) ReportProblem(error);
+            else
+            {
+                Log.Logger.WriteSafeFailure(error, "RestorePrevious");
+                Status = TextValue.Resource(error switch
+                {
+                    PortableUpdateBusyException => "UpdatesOtherInstance",
+                    UnauthorizedAccessException => "UpdatesWriteDenied",
+                    InvalidDataException or FileNotFoundException or DirectoryNotFoundException => "UpdatesRestoreUnavailable",
+                    _ => "UpdatesRestoreFailed"
+                });
+            }
         }
-        finally { _confirmingExit = false; }
+        finally
+        {
+            _confirmingExit = false;
+            RestorePreviousCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private async Task<bool> VerifyPreviousAsync(string version)
+    {
+        using var operation = CancellationTokenSource.CreateLinkedTokenSource(_lifetime.Token);
+        _operation = operation;
+        var previousStatus = Status;
+        IsBusy = true;
+        Status = TextValue.Resource("UpdatesRestoreChecking");
+        try
+        {
+            await _service.Installer.VerifyPreviousAsync(version, operation.Token);
+            return !operation.IsCancellationRequested;
+        }
+        catch (OperationCanceledException) when (operation.IsCancellationRequested) { return false; }
+        finally
+        {
+            _operation = null;
+            IsBusy = false;
+            Status = previousStatus;
+        }
+    }
+
+    // Never switch to another target, interrupt new activity or exit after the owner has closed.
+    private bool CanRestart(string version, bool restore)
+    {
+        if (_lifetime.IsCancellationRequested || _exiting || IsBusy) return false;
+        ReadInstallation();
+        RefreshOutput();
+        if (restore && (!ShowPreviousVersion || _installation.PreviousVersion != version))
+        {
+            Status = TextValue.Resource("UpdatesRestoreUnavailable");
+            return false;
+        }
+        if (!restore && (!IsReady || _installation.StagedVersion != version)) return false;
+        var active = HasActivity();
+        if (!active && !_service.Installer.IsInUse) return true;
+        Status = TextValue.Resource(active ? "UpdatesBusy" : "UpdatesOtherInstance");
+        if (!_waiting) _ = WaitForIdleAsync(_lifetime.Token);
+        return false;
     }
 
     private async Task WaitForIdleAsync(CancellationToken token)
@@ -449,7 +511,8 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
             while (HasActivity() || _service.Installer.IsInUse)
                 await Task.Delay(TimeSpan.FromSeconds(2), _clock, token);
             // An earlier click does not authorize an unexpected restart after a call.
-            if (!_exiting && IsReady) Status = InitialStatus();
+            if (!_exiting && !IsBusy && Status.ResourceKey is "UpdatesBusy" or "UpdatesOtherInstance")
+                Status = InitialStatus();
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         finally { _waiting = false; }

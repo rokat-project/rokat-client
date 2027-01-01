@@ -18,15 +18,18 @@ public sealed partial class UpdateSettingsViewModel
     private StableRelease? _server;
     private bool _canOpenPanel;
     private string? _dismissedRecoveryToastVersion;
+    private bool _restoreFailed;
 
     public bool ShowRecoveryNotice => _installation.FailedVersion is { } failed && failed != _preferences.DismissedFailure;
-    public bool ShowRecoveryToast => ShowRecoveryNotice && _installation.FailedVersion != _dismissedRecoveryToastVersion;
+    public bool ShowRecoveryToast => _restoreFailed || ShowRecoveryNotice && _installation.FailedVersion != _dismissedRecoveryToastVersion;
     public object? RecoveryToastEventKey { get; private set; }
+    public TextValue RecoveryToastMessage => _restoreFailed ? TextValue.Resource("UpdatesRestoreKeptCurrent") : RecoveryNotice;
     public TextValue RecoveryNotice => TextValue.Resource("UpdatesRestored", _installation.FailedVersion ?? "");
 
     [RelayCommand]
     private void DismissRecoveryToast()
     {
+        _restoreFailed = false;
         _dismissedRecoveryToastVersion = _installation.FailedVersion;
         OnPropertyChanged(nameof(ShowRecoveryToast));
     }
@@ -209,28 +212,12 @@ public sealed partial class UpdateSettingsViewModel
         await ConfirmAndRestartAsync();
     }
 
-    private async Task ConfirmAndRestartAsync()
-    {
-        var version = _installation.StagedVersion!;
-        if (ConfirmRestart is null || !await ConfirmRestart(version) || _lifetime.IsCancellationRequested ||
-            IsBusy || _exiting) return;
-
-        // A second instance can change the pending package while the confirmation is open.
-        ReadInstallation();
-        RefreshOutput();
-        if (IsReady && _installation.StagedVersion == version)
-        {
-            _showActionResult = true;
-            await RequestRestartAsync(version);
-        }
-    }
-
     private void RefreshNotices()
     {
         foreach (var name in new[] { nameof(ShowClientNotice), nameof(ShowServerNotice), nameof(ClientNotice),
                      nameof(ClientNotesTitle), nameof(ShowUpdateAction), nameof(ShowAboutNotes), nameof(ShowAboutActions), nameof(CanHideClient), nameof(ShowServerGuide), nameof(HasServerRelease),
                      nameof(HasNotices), nameof(ShowBothNotices), nameof(NoticeSummary), nameof(ServerVersion),
-                     nameof(ShowRecoveryNotice), nameof(ShowRecoveryToast), nameof(RecoveryToastEventKey), nameof(RecoveryNotice), nameof(TargetVersion),
+                     nameof(ShowRecoveryNotice), nameof(ShowRecoveryToast), nameof(RecoveryToastEventKey), nameof(RecoveryToastMessage), nameof(RecoveryNotice), nameof(TargetVersion),
                      nameof(ShowNoticeNotes), nameof(ShowNoticeAction), nameof(NoticeAction),
                      nameof(ShowVersions), nameof(ShowNoticeMessage), nameof(ShowNoticeProgress), nameof(ClientIcon),
                      nameof(ActionIcon) })

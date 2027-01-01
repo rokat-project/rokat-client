@@ -498,6 +498,14 @@
     <data name="UpdatesPreparedShort" xml:space="preserve"><value>Готово к установке · {0}</value></data>
     <data name="UpdatesDownloadVersion" xml:space="preserve"><value>Скачать Rokat {0}</value></data>
     <data name="UpdatesDownloadingShort" xml:space="preserve"><value>Скачивание</value></data>
+    <data name="UpdatesPreviousVersion" xml:space="preserve"><value>Предыдущая версия</value></data>
+    <data name="UpdatesRestoreAction" xml:space="preserve"><value>Вернуться к {0}</value></data>
+    <data name="UpdatesRestoreQuestion" xml:space="preserve"><value>Вернуться к Rokat {0}?</value></data>
+    <data name="UpdatesRestoreExplanation" xml:space="preserve"><value>Rokat перезапустится. Профиль, настройки и история сообщений сохранятся.</value></data>
+    <data name="UpdatesRestoreUnavailable" xml:space="preserve"><value>Предыдущая версия больше недоступна или не прошла проверку.</value></data>
+    <data name="UpdatesRestoreChecking" xml:space="preserve"><value>Проверяем предыдущую версию…</value></data>
+    <data name="UpdatesRestoreKeptCurrent" xml:space="preserve"><value>Не удалось вернуться к предыдущей версии. Rokat снова открыл текущую версию.</value></data>
+    <data name="UpdatesRestoreFailed" xml:space="preserve"><value>Не удалось запустить восстановление. Проверьте права на папку приложения и повторите попытку.</value></data>
     <data name="UpdatesRestartQuestion" xml:space="preserve"><value>Установить Rokat {0}?</value></data>
     <data name="UpdatesRestartExplanation" xml:space="preserve"><value>Для установки нужно перезапустить Rokat.</value></data>
     <data name="UpdatesHeaderBoth" xml:space="preserve"><value>Клиент и сервер устарели</value></data>
@@ -536,7 +544,7 @@
     <data name="UpdatesHideClient" xml:space="preserve"><value>Скрыть обновление клиента</value></data>
     <data name="UpdatesHideServer" xml:space="preserve"><value>Скрыть обновление сервера</value></data>
     <data name="UpdatesHideRecovery" xml:space="preserve"><value>Скрыть сообщение о восстановлении</value></data>
-    <data name="UpdatesRestored" xml:space="preserve"><value>Rokat {0} не запустился. Восстановлена предыдущая версия. Обновление можно повторить вручную.</value></data>
+    <data name="UpdatesRestored" xml:space="preserve"><value>Выполнен возврат к предыдущей версии. Обновление до Rokat {0} можно повторить вручную.</value></data>
     <data name="UpdatesVerificationFailed" xml:space="preserve"><value>Пакет не прошёл проверку. Скачайте его ещё раз.</value></data>
     <data name="UpdatesWriteDenied" xml:space="preserve"><value>Нет прав на запись. Вручную распакуйте portable-версию в доступную для записи папку.</value></data>
     <data name="UpdatesNoSpace" xml:space="preserve"><value>Освободите место на дисках установки и загрузки.</value></data>
