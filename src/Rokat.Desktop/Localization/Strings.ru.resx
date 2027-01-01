@@ -362,7 +362,7 @@
     <data name="DesktopNotificationsGroup" xml:space="preserve"><value>На этом компьютере</value></data>
     <data name="DesktopNotificationsEventSoundsGroup" xml:space="preserve"><value>Звуки событий</value></data>
     <data name="DesktopNotificationsEventSoundVolume" xml:space="preserve"><value>Громкость уведомлений</value></data>
-    <data name="DesktopNotificationsPushToTalkSounds" xml:space="preserve"><value>Звуки режима «Говорить при удержании»</value></data>
+    <data name="DesktopNotificationsPushToTalkSounds" xml:space="preserve"><value>Звуки рации</value></data>
     <data name="DesktopNotificationsPushToTalkSoundsHint" xml:space="preserve"><value>Воспроизводить сигнал в начале и конце передачи голоса.</value></data>
     <data name="DesktopNotificationsEnabled" xml:space="preserve"><value>Показывать уведомления</value></data>
     <data name="DesktopNotificationsMessageText" xml:space="preserve"><value>Показывать фрагмент сообщения</value></data>
@@ -1583,7 +1583,7 @@
 
     <!-- Voice - Connection and audio errors -->
     <data name="VoiceError_Unavailable" xml:space="preserve"><value>Не удалось подключить голос</value></data>
-    <data name="VoiceError_Hotkey" xml:space="preserve"><value>Привязка PTT недоступна. Микрофон отключён</value></data>
+    <data name="VoiceError_Hotkey" xml:space="preserve"><value>Не удалось настроить управление режимом рации. Микрофон отключён.</value></data>
     <data name="VoiceError_MediaDisabled" xml:space="preserve"><value>На сервере отключено медиа</value></data>
     <data name="VoiceError_MediaTransition" xml:space="preserve"><value>Переподключение к голосовой комнате</value></data>
     <data name="VoiceError_MediaJoinRestricted" xml:space="preserve"><value>Вход в эту голосовую комнату ограничен модератором</value></data>
@@ -1654,7 +1654,7 @@
     <data name="VoiceNamedSystemDevice" xml:space="preserve"><value>Системное · {0}</value></data>
 
     <!-- Audio settings - Voice activation and push to talk -->
-    <data name="VoicePushToTalk" xml:space="preserve"><value>Говорить при удержании</value></data>
+    <data name="VoicePushToTalk" xml:space="preserve"><value>Режим рации</value></data>
     <data name="VoiceAwaitKey" xml:space="preserve"><value>Ожидание…</value></data>
     <data name="VoiceAssignKeyHint" xml:space="preserve"><value>Назначить клавишу или кнопку мыши</value></data>
     <data name="VoiceAwaitKeyHint" xml:space="preserve"><value>Зажмите клавиши или кнопки мыши, кроме основной. Отпустите одну для записи. Esc — отмена.</value></data>
@@ -1670,7 +1670,7 @@
     <data name="VoiceSpeechSensitivity" xml:space="preserve"><value>Чувствительность к речи</value></data>
     <data name="VoiceSpeechSensitivityHint" xml:space="preserve"><value>Высокая чувствительность улавливает тихую речь, но чаще реагирует на шум.</value></data>
     <data name="VoiceSpeechActivation" xml:space="preserve"><value>Передавать звук, только когда я говорю</value></data>
-    <data name="VoiceSpeechActivationPushToTalk" xml:space="preserve"><value>Активация по речи приостановлена. Включён режим «Говорить при удержании».</value></data>
+    <data name="VoiceSpeechActivationPushToTalk" xml:space="preserve"><value>Активация по речи приостановлена, пока включён режим рации.</value></data>
     <data name="VoiceSpeechActivationState_Preparing" xml:space="preserve"><value>Активация по речи запускается. Пока звук не передаётся.</value></data>
     <data name="VoiceSpeechActivationState_Active" xml:space="preserve"><value>В паузах звук не передаётся.</value></data>
     <data name="VoiceSpeechActivationState_Unavailable" xml:space="preserve"><value>Активация по речи не работает. Звук не передаётся. Отключите её, чтобы говорить. Для повтора включите снова.</value></data>
