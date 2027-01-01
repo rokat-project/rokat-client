@@ -15,7 +15,16 @@ public sealed record PortableUpdateState(
     string? FailedVersion = null,
     string? PendingDataDirectory = null,
     string? SuccessfulVersion = null,
-    string? SuccessfulUpdateId = null);
+    string? SuccessfulUpdateId = null)
+{
+    // A trial may be resumed by another process. Its intent is separate from the last committed result.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? PendingManualRestore { get; init; }
+
+    // Older installations recorded only FailedVersion, which also prevents an automatic retry.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? WasManualRestore { get; init; }
+}
 
 /// <summary>Records the files installed from a verified archive.</summary>
 public sealed record PortableUpdateReceipt(PortableUpdateFile[] Files);

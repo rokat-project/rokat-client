@@ -45,7 +45,7 @@ internal sealed class DesktopUpdateInstaller : IUpdateInstaller
         var successful = status.SuccessfulVersion == ClientBuild.Version;
         return new InstalledUpdateState(status.StagedVersion, status.FailedVersion,
             successful ? status.SuccessfulVersion : null, successful ? status.SuccessfulUpdateId : null,
-            status.PendingVersion == ClientBuild.Version, status.PreviousVersion);
+            status.PendingVersion == ClientBuild.Version, status.PreviousVersion, status.WasManualRestore);
     }
 
     public async Task StageAsync(DownloadedRelease package, bool retry, CancellationToken token)

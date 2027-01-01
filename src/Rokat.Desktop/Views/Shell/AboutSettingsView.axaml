@@ -187,7 +187,8 @@
                 <TextBlock IsVisible="{Binding ShowSuccessfulUpdate}" Text="{loc:Text {Binding SuccessfulUpdateNotice}}"
                            Foreground="{DynamicResource RokatSuccessBrush}" TextWrapping="Wrap" />
                 <TextBlock IsVisible="{Binding ShowRollbackDetail}" Text="{loc:Text {Binding RecoveryNotice}}"
-                           Foreground="{DynamicResource RokatErrorBrush}" TextWrapping="Wrap" />
+                           Classes="aboutUpdateStatus" Classes.positive="{Binding IsManualRecovery}"
+                           Classes.error="{Binding IsAutomaticRecovery}" TextWrapping="Wrap" />
                 <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding ShowAboutActions}">
                   <Button x:Name="UpdateAbout" Classes="accent" IsVisible="{Binding ShowUpdateAction}" Command="{Binding UpdateOrCancelCommand}">
                     <TextBlock Text="{loc:Text {Binding UpdateAction}}" TextWrapping="Wrap" />

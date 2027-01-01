@@ -45,7 +45,8 @@ public static class PortableUpdateEnvironment
             !File.Exists(Path.Combine(store.VersionPath(previous), "Rokat.Updater.exe")))
             previous = null;
         return new PortableUpdateStatus(state.StagedVersion, state.FailedVersion,
-            confirmed ? state.SuccessfulVersion : null, confirmed ? state.SuccessfulUpdateId : null, state.Pending, previous);
+            confirmed ? state.SuccessfulVersion : null, confirmed ? state.SuccessfulUpdateId : null, state.Pending, previous,
+            state.Pending is null && state.FailedVersion is not null ? state.WasManualRestore : null);
     }
 
     /// <summary>Checks the selected backup before the desktop gives up its running session.</summary>
@@ -224,4 +225,4 @@ public static class PortableUpdateEnvironment
 /// <summary>Describes the portable updater's local state.</summary>
 public sealed record PortableUpdateStatus(string? StagedVersion, string? FailedVersion,
     string? SuccessfulVersion = null, string? SuccessfulUpdateId = null, string? PendingVersion = null,
-    string? PreviousVersion = null);
+    string? PreviousVersion = null, bool? WasManualRestore = null);

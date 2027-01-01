@@ -38,7 +38,7 @@ public static class PortableLauncher
             store.TryResumeCleanup(state);
             if (restoreRequested)
             {
-                state = PrepareRecovery(store, state, arguments);
+                state = PrepareRecovery(store, state, arguments, manual: true);
                 arguments = (string[])[.. arguments.Skip(1)];
             }
             else if (state.Pending is null)
@@ -52,7 +52,7 @@ public static class PortableLauncher
                     error is FileNotFoundException or DirectoryNotFoundException or Win32Exception { NativeErrorCode: 193 })
                 {
                     store.Log("Current executable missing or invalid. Checking the previous release.");
-                    state = PrepareRecovery(store, state, arguments);
+                    state = PrepareRecovery(store, state, arguments, manual: false);
                 }
             }
 
@@ -101,7 +101,7 @@ public static class PortableLauncher
     }
 
     internal static PortableUpdateState PrepareRecovery(PortableUpdateStore store, PortableUpdateState state,
-        IReadOnlyList<string> arguments)
+        IReadOnlyList<string> arguments, bool manual)
     {
         if (state.Pending is not null) throw new PortableUpdateBusyException();
         if (state.Previous is not { } previous || !SemanticVersion.IsBelow(previous, state.Current))
@@ -119,6 +119,7 @@ public static class PortableLauncher
             var recovery = state with
             {
                 Pending = previous,
+                PendingManualRestore = manual,
                 PendingDataDirectory = profile,
                 StagedVersion = previous
             };
@@ -238,12 +239,14 @@ public static class PortableLauncher
                                     Current = installed,
                                     Previous = recovering ? null : state.Current,
                                     Pending = null,
+                                    PendingManualRestore = null,
                                     PendingDataDirectory = null,
                                     AttemptToken = null,
                                     AttemptPid = null,
                                     AttemptStartTicks = null,
                                     StagedVersion = null,
                                     FailedVersion = recovering ? state.Current : null,
+                                    WasManualRestore = recovering ? state.PendingManualRestore : null,
                                     // Publish success only with the atomic commit, never with the trial acknowledgement.
                                     SuccessfulVersion = updated ? installed : null,
                                     SuccessfulUpdateId = updated ? token : null
@@ -329,6 +332,7 @@ public static class PortableLauncher
             store.WriteState(state with
             {
                 Pending = null,
+                PendingManualRestore = null,
                 PendingDataDirectory = null,
                 StagedVersion = null,
                 AttemptToken = null,

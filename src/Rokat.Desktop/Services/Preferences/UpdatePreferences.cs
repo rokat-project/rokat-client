@@ -6,9 +6,10 @@ using Serilog;
 
 namespace Rokat.Desktop.Services.Preferences;
 
-/// <summary>Stores only the update mode and check outcome, readable before profile unlock. Dismissals stay in the protected shell file.</summary>
+/// <summary>Stores update preferences and local recovery notice dismissals available before profile unlock.</summary>
 internal sealed record UpdatePreferences(UpdateMode Mode = UpdateMode.Automatic, DateTimeOffset? CheckedAt = null,
-    bool ClientFound = false, string? DismissedFailure = null, ReleaseCheckFailure LastFailure = ReleaseCheckFailure.None, string? SeenSuccessfulUpdateId = null)
+    bool ClientFound = false, string? DismissedFailure = null, ReleaseCheckFailure LastFailure = ReleaseCheckFailure.None,
+    string? SeenSuccessfulUpdateId = null, string? DismissedManualRestore = null)
 {
     private static string FilePath => DesktopDataDirectory.File("update-preferences.json");
 

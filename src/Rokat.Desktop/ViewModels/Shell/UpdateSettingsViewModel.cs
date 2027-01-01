@@ -81,19 +81,19 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
     public bool IsUpdateAvailable => Status.ResourceKey == "UpdatesAvailable" || ShowManualInstallDetail;
     public TextValue AboutStatus => IsUpdateAvailable && TargetVersion is { } version
         ? TextValue.Resource("AboutUpdateAvailable", version) : Status;
-    public bool IsPositiveStatus => Status?.ResourceKey is "UpdatesCurrent" or "UpdatesReady" or "UpdatesSucceeded";
+    public bool IsPositiveStatus => Status?.ResourceKey is "UpdatesCurrent" or "UpdatesReady" or "UpdatesSucceeded" or "UpdatesManualRestore";
     public bool IsWarningStatus => Status?.ResourceKey is "UpdatesBusy" or "UpdatesOtherInstance" or
         "UpdatesNoStable" or "UpdatesCheckNetwork" or "UpdatesCheckTimeout" or "UpdatesCheckUnavailable" or
         "UpdatesCheckNoRelease" or "UpdatesCheckMissingKeys" or "UpdatesCheckVerificationFailed" or "UpdatesCheckFailed";
     public bool IsErrorStatus => Status?.ResourceKey is "UpdatesDownloadFailed" or "UpdatesVerificationFailed" or
-        "UpdatesWriteDenied" or "UpdatesNoSpace" or "UpdatesInstallFailed" or "UpdatesRestored" or
+        "UpdatesWriteDenied" or "UpdatesNoSpace" or "UpdatesInstallFailed" or "UpdatesAutomaticRestore" or
         "UpdatesRestoreUnavailable" or "UpdatesRestoreFailed" or "UpdatesRestoreKeptCurrent";
     public bool ShowDownloadProgress => IsDownloading && Status?.ResourceKey == "UpdatesDownloading";
     public bool ShowIndeterminateProgress => IsBusy && !ShowDownloadProgress;
     public bool ShowSuccessfulUpdate => _successfulVersion is not null && _installation.FailedVersion is null &&
         Status?.ResourceKey != "UpdatesSucceeded";
     public TextValue SuccessfulUpdateNotice => TextValue.Resource("UpdatesSucceeded", _successfulVersion ?? "");
-    public bool ShowRollbackDetail => !IsBusy && _installation.FailedVersion is not null && Status?.ResourceKey != "UpdatesRestored";
+    public bool ShowRollbackDetail => !IsBusy && RecoveryVersion is not null && Status?.ResourceKey != RecoveryNotice.ResourceKey;
     public bool ShowPreviousVersion => !_installation.IsTrialPending && _installation.PreviousVersion is not null &&
         _service.Installer.IsAvailable;
     public TextValue RestorePreviousAction => TextValue.Resource("UpdatesRestoreAction", _installation.PreviousVersion ?? "");
@@ -312,8 +312,8 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
             }
             if (!explicitInstall && (!_supportsAutomaticUpdates || !UpdatePolicy.ShouldStage(_preferences.Mode, _client, _installation)))
             {
-                Status = _installation.FailedVersion == _client.Manifest.Version
-                    ? TextValue.Resource("UpdatesRestored", _installation.FailedVersion)
+                Status = RecoveryVersion == _client.Manifest.Version
+                    ? RecoveryNotice
                     : TextValue.Resource("UpdatesAvailable", _client.Manifest.Version);
                 return;
             }
@@ -337,9 +337,9 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
                     Status = TextValue.Resource("UpdatesPreparing");
                 }, DispatcherPriority.Default, operation.Token).GetTask(), operation.Token);
             ReadInstallation();
-            if (IsReady && _preferences.DismissedFailure is not null)
+            if (IsReady && (_preferences.DismissedFailure is not null || _preferences.DismissedManualRestore is not null))
             {
-                _preferences = _preferences with { DismissedFailure = null };
+                _preferences = _preferences with { DismissedFailure = null, DismissedManualRestore = null };
                 _preferences.Save();
             }
             Status = IsReady ? InitialStatus() : TextValue.Resource("UpdatesInstallFailed");
@@ -368,7 +368,7 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
     private TextValue InitialStatus()
     {
         if (_installation.IsReady) return TextValue.Resource("UpdatesReady", _installation.StagedVersion!);
-        if (_installation.FailedVersion is { } failed) return TextValue.Resource("UpdatesRestored", failed);
+        if (RecoveryVersion is not null) return RecoveryNotice;
         if (_successfulVersion is { } updated) return TextValue.Resource("UpdatesSucceeded", updated);
         return _preferences.CheckedAt is null ? TextValue.Resource("UpdatesUnchecked") :
             _preferences.ClientFound ? TextValue.Resource("UpdatesLastSuccess") : FailedCheckStatus(_preferences.LastFailure);
@@ -397,7 +397,7 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
 
     private void ReadInstallation()
     {
-        var previousFailure = _installation.FailedVersion;
+        var previousRecovery = (RecoveryVersion, _installation.WasManualRestore);
         try { _installation = _service.Installer.ReadStatus(); }
         catch (Exception error) when (error is IOException or InvalidDataException or UnauthorizedAccessException)
         {
@@ -412,9 +412,9 @@ public sealed partial class UpdateSettingsViewModel : ObservableObject, IDisposa
             _preferences.Save();
         }
         if (_installation.FailedVersion is not null) _successfulVersion = null;
-        if (previousFailure != _installation.FailedVersion)
+        if (previousRecovery != (RecoveryVersion, _installation.WasManualRestore))
         {
-            RecoveryToastEventKey = _installation.FailedVersion is null ? null : new object();
+            RecoveryToastEventKey = RecoveryVersion is null ? null : new object();
             _dismissedRecoveryToastVersion = null;
         }
     }

@@ -11,12 +11,18 @@
     <Style Selector="LucideIcon.indicator">
       <Setter Property="Foreground" Value="{DynamicResource RokatWarningBrush}" />
     </Style>
+    <Style Selector="TextBlock.positive">
+      <Setter Property="Foreground" Value="{DynamicResource RokatSuccessBrush}" />
+    </Style>
     <Style Selector="TextBlock.critical">
       <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
     </Style>
     <Style Selector="LucideIcon.product">
       <Setter Property="Foreground" Value="{DynamicResource RokatMutedBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="LucideIcon.positive">
+      <Setter Property="Foreground" Value="{DynamicResource RokatSuccessBrush}" />
     </Style>
     <Style Selector="LucideIcon.critical">
       <Setter Property="Foreground" Value="{DynamicResource RokatErrorBrush}" />
@@ -61,8 +67,10 @@
           <StackPanel>
             <Grid x:Name="RecoveryNotice" IsVisible="{Binding ShowRecoveryNotice}"
                   ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9" Margin="6,0,0,0">
-              <LucideIcon Kind="RotateCcw" Size="17" VerticalAlignment="Top" Margin="0,6,0,0" />
-              <TextBlock Grid.Column="1" Classes="settingsHelp" Margin="0,5,0,0"
+              <LucideIcon Kind="{Binding RecoveryIcon}" Size="17" VerticalAlignment="Top" Margin="0,6,0,0"
+                          Classes.positive="{Binding IsManualRecovery}" Classes.critical="{Binding IsAutomaticRecovery}" />
+              <TextBlock Grid.Column="1" Classes="settingsHelp" Margin="0,5,0,0" TextWrapping="Wrap"
+                         Classes.positive="{Binding IsManualRecovery}" Classes.critical="{Binding IsAutomaticRecovery}"
                          Text="{loc:Text {Binding RecoveryNotice}}" />
               <Button Grid.Column="2" Classes="iconButton" VerticalAlignment="Top"
                       Command="{Binding HideRecoveryCommand}" ToolTip.Tip="{loc:Text UpdatesHideRecovery}">

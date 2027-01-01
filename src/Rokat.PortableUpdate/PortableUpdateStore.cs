@@ -88,12 +88,14 @@ internal sealed class PortableUpdateStore
         var restored = state with
         {
             Pending = null,
+            PendingManualRestore = null,
             PendingDataDirectory = null,
             AttemptToken = null,
             AttemptPid = null,
             AttemptStartTicks = null,
             StagedVersion = null,
             FailedVersion = failed,
+            WasManualRestore = failed is not null ? false : null,
             SuccessfulVersion = null,
             SuccessfulUpdateId = null
         };

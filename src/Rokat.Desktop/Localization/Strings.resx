@@ -545,6 +545,8 @@
     <data name="UpdatesHideServer" xml:space="preserve"><value>Hide server update</value></data>
     <data name="UpdatesHideRecovery" xml:space="preserve"><value>Hide recovery notice</value></data>
     <data name="UpdatesRestored" xml:space="preserve"><value>Returned to the previous version. You can retry the update to Rokat {0} manually.</value></data>
+    <data name="UpdatesManualRestore" xml:space="preserve"><value>Returned to Rokat {0}.</value></data>
+    <data name="UpdatesAutomaticRestore" xml:space="preserve"><value>Could not start Rokat {0}. The previous version was restored.</value></data>
     <data name="UpdatesVerificationFailed" xml:space="preserve"><value>The package failed verification. Download it again.</value></data>
     <data name="UpdatesWriteDenied" xml:space="preserve"><value>No write access. Extract the portable release manually to a writable folder.</value></data>
     <data name="UpdatesNoSpace" xml:space="preserve"><value>Free up space on the installation and download drives.</value></data>

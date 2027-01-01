@@ -20,24 +20,40 @@ public sealed partial class UpdateSettingsViewModel
     private string? _dismissedRecoveryToastVersion;
     private bool _restoreFailed;
 
-    public bool ShowRecoveryNotice => _installation.FailedVersion is { } failed && failed != _preferences.DismissedFailure;
-    public bool ShowRecoveryToast => _restoreFailed || ShowRecoveryNotice && _installation.FailedVersion != _dismissedRecoveryToastVersion;
+    private string? RecoveryVersion => _installation.IsTrialPending ? null : _installation.FailedVersion;
+    public bool IsManualRecovery => RecoveryVersion is not null && _installation.WasManualRestore == true;
+    public bool IsAutomaticRecovery => RecoveryVersion is not null && _installation.WasManualRestore == false;
+    public LucideIconKind RecoveryIcon => IsManualRecovery ? LucideIconKind.CircleCheck :
+        IsAutomaticRecovery ? LucideIconKind.CircleExclamationPoint : LucideIconKind.RotateCcw;
+    public bool ShowRecoveryNotice => RecoveryVersion is { } version &&
+        version != (IsManualRecovery ? _preferences.DismissedManualRestore : _preferences.DismissedFailure);
+    public bool ShowRecoveryToast => _restoreFailed || ShowRecoveryNotice && RecoveryVersion != _dismissedRecoveryToastVersion;
     public object? RecoveryToastEventKey { get; private set; }
+    public bool IsRecoveryToastError => _restoreFailed || IsAutomaticRecovery;
+    public bool IsRecoveryToastInformational => !_restoreFailed && _installation.WasManualRestore is null;
     public TextValue RecoveryToastMessage => _restoreFailed ? TextValue.Resource("UpdatesRestoreKeptCurrent") : RecoveryNotice;
-    public TextValue RecoveryNotice => TextValue.Resource("UpdatesRestored", _installation.FailedVersion ?? "");
+    public TextValue RecoveryNotice => _installation.WasManualRestore switch
+    {
+        true => TextValue.Resource("UpdatesManualRestore", CurrentVersion),
+        false => TextValue.Resource("UpdatesAutomaticRestore", RecoveryVersion ?? ""),
+        _ => TextValue.Resource("UpdatesRestored", RecoveryVersion ?? "")
+    };
 
     [RelayCommand]
     private void DismissRecoveryToast()
     {
         _restoreFailed = false;
-        _dismissedRecoveryToastVersion = _installation.FailedVersion;
+        _dismissedRecoveryToastVersion = RecoveryVersion;
         OnPropertyChanged(nameof(ShowRecoveryToast));
     }
 
     [RelayCommand]
     private void HideRecovery()
     {
-        _preferences = _preferences with { DismissedFailure = _installation.FailedVersion };
+        if (RecoveryVersion is not { } version) return;
+        _preferences = IsManualRecovery
+            ? _preferences with { DismissedManualRestore = version }
+            : _preferences with { DismissedFailure = version };
         _preferences.Save();
         RefreshNotices();
     }
@@ -104,7 +120,8 @@ public sealed partial class UpdateSettingsViewModel
     public LucideIconKind ClientIcon => IsReady ? LucideIconKind.Check : LucideIconKind.Monitor;
     public LucideIconKind ActionIcon => IsBusy ? LucideIconKind.X : IsReady ? LucideIconKind.RefreshCw :
         _service.Installer.IsAvailable ? LucideIconKind.Download : LucideIconKind.ExternalLink;
-    public TextValue NoticeSummary => ShowRecoveryNotice ? TextValue.Resource("UpdatesHeaderRecovery") :
+    public TextValue NoticeSummary => ShowRecoveryNotice && _installation.WasManualRestore is null ? TextValue.Resource("UpdatesHeaderRecovery") :
+        ShowRecoveryNotice ? RecoveryNotice :
         ShowBothNotices ? TextValue.Resource("UpdatesHeaderBoth") :
         ShowClientNotice ? TextValue.Resource(IsReady ? "UpdatesReady" : "UpdatesAvailable", TargetVersion) :
         TextValue.Resource(ShowServerNotice ? "UpdatesHeaderServer" : "SettingsUpdates");
@@ -217,6 +234,7 @@ public sealed partial class UpdateSettingsViewModel
         foreach (var name in new[] { nameof(ShowClientNotice), nameof(ShowServerNotice), nameof(ClientNotice),
                      nameof(ClientNotesTitle), nameof(ShowUpdateAction), nameof(ShowAboutNotes), nameof(ShowAboutActions), nameof(CanHideClient), nameof(ShowServerGuide), nameof(HasServerRelease),
                      nameof(HasNotices), nameof(ShowBothNotices), nameof(NoticeSummary), nameof(ServerVersion),
+                     nameof(IsManualRecovery), nameof(IsAutomaticRecovery), nameof(RecoveryIcon), nameof(IsRecoveryToastError), nameof(IsRecoveryToastInformational),
                      nameof(ShowRecoveryNotice), nameof(ShowRecoveryToast), nameof(RecoveryToastEventKey), nameof(RecoveryToastMessage), nameof(RecoveryNotice), nameof(TargetVersion),
                      nameof(ShowNoticeNotes), nameof(ShowNoticeAction), nameof(NoticeAction),
                      nameof(ShowVersions), nameof(ShowNoticeMessage), nameof(ShowNoticeProgress), nameof(ClientIcon),

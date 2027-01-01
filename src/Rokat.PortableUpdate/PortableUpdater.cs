@@ -102,7 +102,12 @@ public static class PortableUpdater
             store.QueueCleanup("stage", oldStage);
             store.QueueCleanup("version", oldStage);
         }
-        store.WriteState(state with { StagedVersion = version, FailedVersion = retry ? null : state.FailedVersion });
+        store.WriteState(state with
+        {
+            StagedVersion = version,
+            FailedVersion = retry ? null : state.FailedVersion,
+            WasManualRestore = retry ? null : state.WasManualRestore
+        });
         store.TryResumeCleanup(store.ReadState());
         store.Log("Staged " + version);
     }
@@ -121,7 +126,7 @@ public static class PortableUpdater
                 var state = store.ReadState();
                 if (state.Current != current || state.Previous != previous)
                     throw new InvalidDataException("The selected backup is no longer available.");
-                PortableLauncher.PrepareRecovery(store, state, arguments);
+                PortableLauncher.PrepareRecovery(store, state, arguments, manual: true);
             }
 
             // Own the trial so a failed first launch can reopen the requesting desktop.

@@ -545,6 +545,8 @@
     <data name="UpdatesHideServer" xml:space="preserve"><value>Скрыть обновление сервера</value></data>
     <data name="UpdatesHideRecovery" xml:space="preserve"><value>Скрыть сообщение о восстановлении</value></data>
     <data name="UpdatesRestored" xml:space="preserve"><value>Выполнен возврат к предыдущей версии. Обновление до Rokat {0} можно повторить вручную.</value></data>
+    <data name="UpdatesManualRestore" xml:space="preserve"><value>Выполнен возврат к Rokat {0}.</value></data>
+    <data name="UpdatesAutomaticRestore" xml:space="preserve"><value>Не удалось запустить Rokat {0}. Восстановлена предыдущая версия.</value></data>
     <data name="UpdatesVerificationFailed" xml:space="preserve"><value>Пакет не прошёл проверку. Скачайте его ещё раз.</value></data>
     <data name="UpdatesWriteDenied" xml:space="preserve"><value>Нет прав на запись. Вручную распакуйте portable-версию в доступную для записи папку.</value></data>
     <data name="UpdatesNoSpace" xml:space="preserve"><value>Освободите место на дисках установки и загрузки.</value></data>
