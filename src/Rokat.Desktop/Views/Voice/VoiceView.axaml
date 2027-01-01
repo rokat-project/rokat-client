@@ -190,6 +190,35 @@
                   </ui:StatusStack>
                 </StackPanel>
               </Border>
+              <Border Classes="settingsDisclosure" Classes.expanded="{Binding IsComfortNoiseEnabled}">
+                <StackPanel Classes="settingsSection">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <Grid Classes="settingsLabel" ColumnDefinitions="Auto,*">
+                      <LucideIcon Kind="AudioLines" Classes="settingsIcon" />
+                      <StackPanel Grid.Column="1" Classes="settingsDescription">
+                        <TextBlock Text="{loc:Text VoiceComfortNoise}" Classes="settingsTitle" />
+                        <TextBlock Text="{loc:Text VoiceComfortNoiseHint}" Classes="settingsHelp" />
+                      </StackPanel>
+                    </Grid>
+                    <ToggleSwitch Grid.Column="1" IsChecked="{Binding IsComfortNoiseEnabled, Mode=TwoWay}"
+                                  AutomationProperties.Name="{loc:Text VoiceComfortNoise}"
+                                  Classes="settingsSwitch" VerticalAlignment="Center" />
+                  </Grid>
+                  <settings:SettingsReveal IsExpanded="{Binding IsComfortNoiseEnabled}">
+                    <StackPanel Classes="settingsField settingsSliderField settingsDisclosureContent">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <TextBlock Text="{loc:Text VoiceComfortNoiseVolume}" Classes="settingsTitle"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{loc:Text {Binding ComfortNoiseVolumePercent, StringFormat={}{0:0}%}}"
+                                   Classes="settingsValue" />
+                      </Grid>
+                      <Slider Classes="settingsSlider" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                              AutomationProperties.Name="{loc:Text VoiceComfortNoiseVolume}"
+                              Value="{Binding ComfortNoiseVolumePercent, Mode=TwoWay}" />
+                    </StackPanel>
+                  </settings:SettingsReveal>
+                </StackPanel>
+              </Border>
               <Border Classes="settingsDisclosure" Classes.expanded="{Binding IsOtherApplicationsDuckingEnabled}">
                 <StackPanel Classes="settingsSection">
                   <ToggleSwitch Classes="settingsSwitch" IsChecked="{Binding IsOtherApplicationsDuckingEnabled, Mode=TwoWay}">

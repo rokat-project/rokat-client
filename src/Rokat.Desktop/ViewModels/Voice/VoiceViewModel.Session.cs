@@ -120,6 +120,7 @@ public sealed partial class VoiceViewModel
         media.SetDpdfNetAttenuationLimit(DpdfNetAttenuationLimitDb);
         media.SetWebRtcSettings(BuildWebRtcSettings());
         media.SetOutputGain((float)(OutputVolume / 100));
+        media.SetComfortNoiseGain(ComfortNoiseGain);
         media.SetMicrophoneTestMuted(_microphoneTest is not null);
         return media;
     }

@@ -20,6 +20,8 @@ internal sealed class DesktopAudioPreferences
     public string OutputId { get; set; } = "default";
     public double MicrophoneGainPercent { get; set; } = 100;
     public double OutputGainPercent { get; set; } = 100;
+    public bool IsComfortNoiseEnabled { get; set; }
+    public double ComfortNoiseVolumePercent { get; set; } = 10;
     public double EventSoundGainPercent { get; set; } = 100;
     public bool PushToTalkSoundsEnabled
     {
@@ -62,6 +64,7 @@ internal sealed class DesktopAudioPreferences
         value.OutputGainPercent = double.IsFinite(value.OutputGainPercent)
             ? Math.Clamp(value.OutputGainPercent, 0, 200)
             : 100;
+        value.ComfortNoiseVolumePercent = NormalizeComfortNoiseVolume(value.ComfortNoiseVolumePercent);
         value.EventSoundGainPercent = NormalizeEventSoundGain(value.EventSoundGainPercent);
         value.OtherApplicationsVolumePercent = double.IsFinite(value.OtherApplicationsVolumePercent)
             ? Math.Clamp(value.OtherApplicationsVolumePercent, 0, 100)
@@ -83,6 +86,7 @@ internal sealed class DesktopAudioPreferences
 
     public void Save()
     {
+        ComfortNoiseVolumePercent = NormalizeComfortNoiseVolume(ComfortNoiseVolumePercent);
         EventSoundGainPercent = NormalizeEventSoundGain(EventSoundGainPercent);
         WebRtc = WebRtc.WithExclusiveNoiseSuppression(DpdfNetEnabled);
         NormalizeNeuralProcessingParameters();
@@ -128,6 +132,9 @@ internal sealed class DesktopAudioPreferences
     {
         return double.IsFinite(value) ? Math.Clamp(value, 0, 200) : 100;
     }
+
+    internal static double NormalizeComfortNoiseVolume(double value) =>
+        double.IsFinite(value) ? Math.Clamp(value, 0, 100) : 10;
 
     private void NormalizeNeuralProcessingParameters()
     {

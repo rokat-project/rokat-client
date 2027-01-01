@@ -1687,6 +1687,9 @@
     <data name="SettingsActivation" xml:space="preserve"><value>Активация</value></data>
 
     <!-- Audio settings - Microphone and echo checks -->
+    <data name="VoiceComfortNoise" xml:space="preserve"><value>Комфортный шум</value></data>
+    <data name="VoiceComfortNoiseHint" xml:space="preserve"><value>Тихий белый шум в паузах слышите только вы.</value></data>
+    <data name="VoiceComfortNoiseVolume" xml:space="preserve"><value>Громкость комфортного шума</value></data>
     <data name="VoiceCheckListen" xml:space="preserve"><value>Слушать себя</value></data>
     <data name="VoiceCheckProcessed" xml:space="preserve"><value>С обработкой</value></data>
     <data name="VoiceCheckOriginal" xml:space="preserve"><value>Без обработки</value></data>

@@ -33,6 +33,8 @@ public sealed partial class VoiceViewModel
     private VoiceNoiseSuppressionState? _microphoneTestNoiseState;
     private readonly OutputPreviewSession _outputPreview = new();
     [ObservableProperty] public partial double OutputVolume { get; set; }
+    [ObservableProperty] public partial bool IsComfortNoiseEnabled { get; set; }
+    [ObservableProperty] public partial double ComfortNoiseVolumePercent { get; set; }
     [ObservableProperty] public partial bool IsOtherApplicationsDuckingEnabled { get; set; }
     [ObservableProperty] public partial double OtherApplicationsVolumePercent { get; set; } = 80;
 
@@ -267,6 +269,9 @@ public sealed partial class VoiceViewModel
                 or nameof(WebRtcHighPassEnabled) or nameof(WebRtcPreAmpEnabled) or nameof(WebRtcPreAmpGain):
                 ApplyWebRtcPreferences();
                 break;
+            case nameof(IsComfortNoiseEnabled) or nameof(ComfortNoiseVolumePercent):
+                SaveComfortNoisePreferences();
+                break;
             case nameof(IsOtherApplicationsDuckingEnabled) or nameof(OtherApplicationsVolumePercent):
                 SaveOtherApplicationsDuckingPreferences();
                 break;
@@ -297,6 +302,19 @@ public sealed partial class VoiceViewModel
         var gain = (float)(_audioPreferences.OutputGainPercent / 100);
         _media?.SetOutputGain(gain);
         _microphoneTest?.SetOutputGain(gain);
+    }
+
+    private float ComfortNoiseGain => IsComfortNoiseEnabled
+        ? (float)(DesktopAudioPreferences.NormalizeComfortNoiseVolume(ComfortNoiseVolumePercent) / 100)
+        : 0;
+
+    private void SaveComfortNoisePreferences()
+    {
+        if (_loadingAudioPreferences || _disposed) return;
+        _audioPreferences.IsComfortNoiseEnabled = IsComfortNoiseEnabled;
+        _audioPreferences.ComfortNoiseVolumePercent = ComfortNoiseVolumePercent;
+        _audioPreferences.Save();
+        _media?.SetComfortNoiseGain(ComfortNoiseGain);
     }
 
     private void SaveOtherApplicationsDuckingPreferences()

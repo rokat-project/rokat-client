@@ -185,6 +185,8 @@ public sealed partial class VoiceViewModel : ObservableObject, IAsyncDisposable
         _loadingAudioPreferences = true;
         MicrophoneVolume = _audioPreferences.MicrophoneGainPercent;
         OutputVolume = _audioPreferences.OutputGainPercent;
+        IsComfortNoiseEnabled = _audioPreferences.IsComfortNoiseEnabled;
+        ComfortNoiseVolumePercent = _audioPreferences.ComfortNoiseVolumePercent;
         PushToTalkKeys = _audioPreferences.PushToTalkKeys;
         PushToTalk = _audioPreferences.PushToTalk;
         AutomaticSoundLevelingEnabled = _audioPreferences.AutomaticSoundLevelingEnabled;

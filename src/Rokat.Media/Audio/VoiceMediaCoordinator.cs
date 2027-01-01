@@ -46,6 +46,8 @@ public sealed class VoiceMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
     private float _screenPlaybackGain = 1f;
     private readonly Dictionary<string, float> _participantGains = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SpeakingActivity> _speaking = new(StringComparer.Ordinal);
+    private float _comfortNoiseGain;
+    private bool _comfortNoiseSessionActive;
     private long _remoteFrames;
 
     public VoiceMediaCoordinator(IMediaSession session, IMicrophoneCapture microphone,
@@ -131,6 +133,40 @@ public sealed class VoiceMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
     public void SetOutputGain(float gain)
     {
         (_playback as IAudioOutputVolumeControl)?.SetOutputGain(gain);
+    }
+
+    public void SetComfortNoiseGain(float gain)
+    {
+        if (!float.IsFinite(gain) || gain is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(gain));
+        lock (_remoteSync)
+        {
+            _comfortNoiseGain = gain;
+            UpdateComfortNoise();
+        }
+    }
+
+    /// <summary>Silences the background until the next voice start, even if video or transport cleanup blocks.</summary>
+    public void StopComfortNoise()
+    {
+        lock (_remoteSync)
+        {
+            _comfortNoiseSessionActive = false;
+            UpdateComfortNoise();
+        }
+    }
+
+    private void OnConnectionStateChanged(object? sender, MediaConnectionStateChangedEventArgs args)
+    {
+        lock (_remoteSync) UpdateComfortNoise();
+    }
+
+    // Under _remoteSync. The mixer hears remote tracks, but never our own microphone.
+    private void UpdateComfortNoise()
+    {
+        if (_playback is not IAudioComfortNoiseControl control) return;
+        var listening = _comfortNoiseSessionActive && _session.State == MediaConnectionState.Connected &&
+                        !_speaking.ContainsKey(string.Empty);
+        control.SetComfortNoiseGain(listening ? _comfortNoiseGain : 0);
     }
 
     private void OnNoiseSuppressionChanged(object? sender, EventArgs args)
@@ -271,6 +307,13 @@ public sealed class VoiceMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
                 {
                     progress.Stage = MediaJoinStage.Microphone;
                     await StartMicrophoneAsync(microphoneDeviceId, cancellationToken).ConfigureAwait(false);
+                }
+
+                _session.StateChanged += OnConnectionStateChanged;
+                lock (_remoteSync)
+                {
+                    _comfortNoiseSessionActive = true;
+                    UpdateComfortNoise();
                 }
             }
             catch
@@ -1069,6 +1112,8 @@ public sealed class VoiceMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
     {
         var lifetime = _lifetime;
         if (lifetime is null) return;
+        _session.StateChanged -= OnConnectionStateChanged;
+        StopComfortNoise();
         _session.TrackSubscribed -= OnTrackSubscribed;
         _session.TrackUnsubscribed -= OnTrackUnsubscribed;
         await lifetime.CancelAsync();
@@ -1247,6 +1292,7 @@ public sealed class VoiceMediaCoordinator : IAsyncDisposable, IMediaQueueDiagnos
 
             changed = wasSpeaking != speaking;
             active = speaking;
+            if (changed && identity.Length == 0) UpdateComfortNoise();
         }
 
         if (changed) SpeakingChanged?.Invoke(this, new ParticipantSpeakingChangedEventArgs(identity, active));

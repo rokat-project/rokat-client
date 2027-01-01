@@ -1687,6 +1687,9 @@
     <data name="SettingsActivation" xml:space="preserve"><value>Activation</value></data>
 
     <!-- Audio settings - Microphone and echo checks -->
+    <data name="VoiceComfortNoise" xml:space="preserve"><value>Comfort noise</value></data>
+    <data name="VoiceComfortNoiseHint" xml:space="preserve"><value>Play quiet white noise in pauses. Only you can hear it.</value></data>
+    <data name="VoiceComfortNoiseVolume" xml:space="preserve"><value>Comfort noise volume</value></data>
     <data name="VoiceCheckListen" xml:space="preserve"><value>Listen to myself</value></data>
     <data name="VoiceCheckProcessed" xml:space="preserve"><value>Processed</value></data>
     <data name="VoiceCheckOriginal" xml:space="preserve"><value>Unprocessed</value></data>

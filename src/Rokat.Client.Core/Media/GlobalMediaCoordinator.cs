@@ -935,6 +935,7 @@ public sealed partial class GlobalMediaCoordinator : IAsyncDisposable
 
     private async Task RetireLocalMediaForReconnectAsync(bool clearVideoSelection)
     {
+        _voice.StopComfortNoise();
         if (Video is not null)
         {
             // Stop consumers before clearing selection. Their RTC room may already be closed.
@@ -1225,6 +1226,11 @@ public sealed partial class GlobalMediaCoordinator : IAsyncDisposable
     public void SetOutputGain(float gain)
     {
         _voice.SetOutputGain(gain);
+    }
+
+    public void SetComfortNoiseGain(float gain)
+    {
+        _voice.SetComfortNoiseGain(gain);
     }
 
     public Task<VideoSources> GetVideoSourcesAsync(string? screenSourceId = null,
@@ -1879,6 +1885,7 @@ public sealed partial class GlobalMediaCoordinator : IAsyncDisposable
     /// <summary>Retires local owners before bounded server cleanup and returns its safe diagnostic.</summary>
     private async Task<string?> CloseCurrentCoreAsync(bool leaveServer = true)
     {
+        _voice.StopComfortNoise();
         string? cleanupError = null;
         var directCall = _directCall is not null;
         var sessionId = _grant?.SessionId ?? CurrentVoice?.SessionId;
@@ -2417,6 +2424,7 @@ public sealed partial class GlobalMediaCoordinator : IAsyncDisposable
 
     private async Task StopLocalMediaImmediatelyAsync()
     {
+        _voice.StopComfortNoise();
         if (Video is not null)
             try
             {

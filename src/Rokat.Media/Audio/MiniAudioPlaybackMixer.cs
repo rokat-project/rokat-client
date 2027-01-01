@@ -9,11 +9,12 @@ namespace Rokat.Media.Audio;
 
 /// <summary>Mixes bounded remote and local audio tracks directly into a MiniAudio playback callback.</summary>
 public sealed partial class MiniAudioPlaybackMixer : IAudioPlaybackMixer, IAudioRenderReferenceSource,
-    IAudioOutputVolumeControl, IMediaQueueDiagnostics
+    IAudioOutputVolumeControl, IAudioComfortNoiseControl, IMediaQueueDiagnostics
 {
     private readonly Lock _sync = new();
     private readonly MiniAudioContext _context;
     private readonly AudioPlaybackMixerOptions _options;
+    private readonly PlaybackComfortNoise _comfortNoise;
     private readonly Dictionary<string, MiniAudioPlaybackTrack> _tracks = new(StringComparer.Ordinal);
     private readonly Dictionary<string, float> _pendingGains = new(StringComparer.Ordinal);
     private MiniAudioPlaybackTrack[] _renderTracks = [];
@@ -37,7 +38,7 @@ public sealed partial class MiniAudioPlaybackMixer : IAudioPlaybackMixer, IAudio
     private MiniAudioDevice? _device;
     private OutputPeakLimiter? _outputLimiter;
     private string? _outputDeviceId;
-    private bool _deafened;
+    private volatile bool _deafened;
     private float _outputGain = 1f;
     private int _disposed;
 
@@ -45,6 +46,7 @@ public sealed partial class MiniAudioPlaybackMixer : IAudioPlaybackMixer, IAudio
     {
         _options = options ?? new AudioPlaybackMixerOptions();
         _options.Validate();
+        _comfortNoise = new PlaybackComfortNoise(_options.SampleRate, _options.Channels);
         _context = new MiniAudioContext();
     }
 
@@ -158,6 +160,8 @@ public sealed partial class MiniAudioPlaybackMixer : IAudioPlaybackMixer, IAudio
         track?.Dispose();
         return ValueTask.CompletedTask;
     }
+
+    public void SetComfortNoiseGain(float gain) => _comfortNoise.Gain = gain;
 
     public void SetOutputGain(float gain)
     {
@@ -340,6 +344,7 @@ public sealed partial class MiniAudioPlaybackMixer : IAudioPlaybackMixer, IAudio
         var sounds = Volatile.Read(ref _renderSounds);
         foreach (var track in tracks) track.Render(samples);
         foreach (var sound in sounds) sound.Render(samples);
+        _comfortNoise.Mix(samples, _deafened);
         _outputLimiter?.Process(samples, _options.Channels);
         if (_options.Channels == 2)
             for (var index = 0; index < samples.Length; index++)
