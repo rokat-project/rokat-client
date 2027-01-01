@@ -39,7 +39,6 @@
                           Background="{DynamicResource RokatOverlayBrush}">
                     <Image Source="{Binding Image}" Stretch="UniformToFill" />
                   </Border>
-                  <LucideIcon Kind="MonitorPlay" Size="16" IsVisible="{Binding IsScreen}" />
                   <LucideIcon Kind="Video" Size="16" IsVisible="{Binding IsCamera}" />
                   <TextBlock Text="{loc:Text {Binding DisplayName}}" MaxWidth="160" TextTrimming="CharacterEllipsis"
                              FontSize="{DynamicResource RokatSecondaryFontSize}" VerticalAlignment="Center" />
